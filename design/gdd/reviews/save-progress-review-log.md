@@ -148,3 +148,118 @@ Reviewed-Content-Hash: design/gdd/menus-screens.md 05010ff2c1d492878daf78bee5d90
 Reviewed-Content-Hash: design/gdd/campaign-level-data.md 9ae28ab7df06f5a9268a3971f228afb17f33cace
 Reviewed-Content-Hash: design/gdd/game-concept.md 5f59d626512352792d034532184266656d283cde
 Reviewed-Content-Hash: docs/engine-reference/godot/breaking-changes.md 9b8d8f98f4813a2374bc8e43598bc9b6e2191a3a
+
+## Review — 2026-11-29 — Verdict: NEEDS REVISION
+Review mode: lean · Workflow: standard
+Scope signal: M
+Specialists: none (lean mode; session my-game-tower-war-20, after the 2026-11-29 reward-chain changeset)
+Blocking items: 2 | Recommended: 11
+Summary: The cross review's C1 (`add_currency` owner) and C5 (the four named blocks, migration order, held-goals load rule, Delete text) are resolved and every cited rule number in the other GDDs is correct. Two contract gaps remain that four UAT-2 GDDs lean on: nothing tells the block owners that Delete progress reset the profile, and the GDD does not say whether a reported block is replaced or merged, while rule 5 ("only Delete lowers anything") contradicts the load corrections of rule 10.
+Prior verdict resolved: Yes (the prior verdict was APPROVED; the GDD changed on 2026-11-29)
+Findings:
+- [BLOCKING] Rule 11 / Interactions direction rule: `delete_progress()` starts a fresh profile, Save calls no system and raises no reset event, yet Currencies AC23, Unit Cards AC24, Faction Collection AC17 and Stars rule 9 need their working copies emptied
+- [BLOCKING] Rules 5, 6, 10: how a reported named block is stored (replace or merge) is not stated; "only Delete lowers anything" contradicts rule 10's rewrite of best stars and Currencies rule 12's lowered totals; `active` keeps the last value, not the highest
+- [RECOMMENDED] Rule 10: "best stars is rewritten" names no actor (it must be Save at load)
+- [RECOMMENDED] Rule 10: a beaten level with no held goal ends at 0 stars while beaten (Stars & Rewards rule 9 owns the choice)
+- [RECOMMENDED] Rule 9: fix one order for the four UAT-2 steps and the schema version they end at
+- [RECOMMENDED] Rule 8: level data and economy data must be loaded before migration (the Stars & Rewards step reads them and runs once)
+- [RECOMMENDED] Rule 6: the block call and its getter have no names
+- [RECOMMENDED] States and Transitions: still no read-only state (carried from 2026-11-22)
+- [RECOMMENDED] Header, Dependencies, Cross-References: stale statuses (Approved 2026-11-22; "Stars & Rewards has no GDD yet"; Campaign Level Data "In Review"; "Consistency to fix")
+- [RECOMMENDED] Cross-References: no rows for Currencies & Economy, Unit Cards & Upgrades, Faction Collection & Unlocks or the cited Stars & Rewards rules; the Screen Flow downstream row omits `delete_progress()`
+- [RECOMMENDED] Acceptance Criteria: AC5 and AC28 do not check that the four blocks are gone after a delete
+- [RECOMMENDED] Registry: `held_stars` does not list save-progress.md in `referenced_by`
+- [RECOMMENDED] Carried from 2026-11-22, still open: stars and time merged independently; Settings file rules; AC5 tag split; "None" above the upstream table; purpose of `plays`
+Reviewed-Content-Hash: design/gdd/save-progress.md 24493996d32a40106aac49888ca8763ebf821e1f
+Reviewed-Content-Hash: design/registry/entities.yaml 5b2da14477235f6fbf1b299655efde7af8c8e7ca
+Reviewed-Content-Hash: .claude/skills/design-review/SKILL.md c1afa55116b1c2f752e01f9d6deb637beae8e7a9
+Reviewed-Content-Hash: design/gdd/currencies-economy.md db1ccc74161da4e08f48ea7c3f11efd65be17e91
+Reviewed-Content-Hash: design/gdd/stars-rewards.md 3949ac93f29c444d49ae639673273575b226efa5
+Reviewed-Content-Hash: design/gdd/unit-cards-upgrades.md 475102cf2e4d05be21f86da6cc2794e6944146c5
+Reviewed-Content-Hash: design/gdd/faction-collection-unlocks.md 834bc4ca54b3bf3a008b1bae3ee7f0f1b073730f
+Reviewed-Content-Hash: design/gdd/level-state-match-flow.md ddff5db2a4a6a372b09ea5763d6ac22d992e43b2
+Reviewed-Content-Hash: design/gdd/world-map-regions.md 182fe9dbde888ce2044545a767046634ba89ee35
+Reviewed-Content-Hash: design/gdd/menus-screens.md f3c59677b533c2f075cd7908b655373c014a7db1
+Reviewed-Content-Hash: design/gdd/screen-flow-scene-manager.md 18ace6decf10af0df7576ac8398e874d435b9b87
+
+## Revision — 2026-11-29 — after the lean review of the same day (session my-game-tower-war-20)
+Status after revision: In Review (pending re-review in a fresh session). User-approved.
+Addressed:
+- [BLOCKING] Reset signal (user's decision): `delete_progress()` raises the event `profile_reset` before it returns, never at launch; the four block owners listen and re-read their block (rule 11, direction rule, Interactions and Depended-on-by rows); AC31
+- [BLOCKING] Block storage (user's decision): a named block is replaced as reported, never merged; `report_block(name, data)` and `block(name)` named (rule 6); rule 5 covers Save's own fields and names rule 10's load corrections as the exception; AC30
+- [RECOMMENDED] Rule 10: Save itself rewrites best stars at load by counting the goals; owners run their own block checks when they read
+- [RECOMMENDED] States: Read-only row added; a newer file leads to it
+- [RECOMMENDED] Rule 8: level data and economy data load before the profile
+- [RECOMMENDED] Header, Dependencies and Cross-References statuses brought up to date; four Cross-References rows added (Stars & Rewards block, Currencies & Economy, Unit Cards & Upgrades, Faction Collection & Unlocks); Screen Flow downstream row names `delete_progress()`
+Not addressed: the order of the four UAT-2 migration steps and the final schema version (architecture; Faction Collection & Unlocks Open Question 7); a beaten level with no held goal reading 0 stars (Stars & Rewards rule 9); the registry's `held_stars` referenced_by; the five items carried from 2026-11-22
+Follow-on wording sent to the sessions holding Currencies & Economy, Unit Cards & Upgrades, Faction Collection & Unlocks and Stars & Rewards (not applied here). The file is now about 41.9 KB, over the 40 KB whole-read bar: read it by section.
+
+## Review — 2026-11-29 — Verdict: NEEDS REVISION
+Review mode: lean · Workflow: standard
+Scope signal: M
+Specialists: none (lean mode; re-review of the same day's revision, fresh session)
+Blocking items: 1 | Recommended: 9
+Summary: Both prior blockers are resolved: `profile_reset` (rule 11, AC31) and "a block is replaced, not merged" (rules 5 and 6, AC30) agree with the four UAT-2 owners. One new contract gap: rule 9 calls a migration step a function on a copy, while Stars & Rewards' step pays through the live wallet's `add_currency` before any owner has read its block, so where the one-time grant lands, and what a failed step leaves behind, is undefined.
+Prior verdict resolved: Yes
+Findings:
+- [BLOCKING] Rule 9 / direction rule / Edge Cases (migration fails halfway): how a migration step pays into the wallet is undefined (pure function on the copy vs `add_currency` on a wallet that has not read its block); a failed step could lose or double the grant; owner-written steps are an unnamed exception to "calls no system"
+- [RECOMMENDED] Rule 10: "a held goal on a level that is not beaten is cleared" names no actor, while Save only reads inside the block
+- [RECOMMENDED] Edge Cases (Delete, locked file): with no later change nothing is written and the old progress loads again
+- [RECOMMENDED] Rule 11 / States / AC28: "a fresh profile is written" contradicts Fresh ("nothing on disk yet")
+- [RECOMMENDED] Rule 9: order of the four UAT-2 steps and the final schema version still open (Faction Collection OQ7; Currencies AC22 leans on it)
+- [RECOMMENDED] Rule 6: call list omits `record_level_played` and `set_first_run_done`
+- [RECOMMENDED] Rule 10: a block name the build does not know is not covered
+- [RECOMMENDED] Carried from 2026-11-22: stars and time merged independently; Settings file rules; AC5 tag split; "None" above the upstream table; purpose of `plays`
+- [RECOMMENDED] Edge Cases l.108: `save_size_warning_kb` has no home (no Tuning Knobs, no registry entry)
+- [RECOMMENDED] Other docs: Unit Cards l.65 and AC23 and Currencies l.260 still say Save "merges" a block; four owners list Save as "Approved"
+Reviewed-Content-Hash: design/gdd/save-progress.md 8d41166c9bef65f0842a197cb14e974434ebad2e
+Reviewed-Content-Hash: design/registry/entities.yaml c4d2d81c1a4e6111d3effd55c48073ed30a18838
+Reviewed-Content-Hash: .claude/skills/design-review/SKILL.md c1afa55116b1c2f752e01f9d6deb637beae8e7a9
+Reviewed-Content-Hash: design/gdd/currencies-economy.md d8e3e9ac98217cda1dd46c6faf1e36dd34315680
+Reviewed-Content-Hash: design/gdd/stars-rewards.md d68e02387dd25cb10e59979e6563b80084a01be3
+Reviewed-Content-Hash: design/gdd/unit-cards-upgrades.md 0c31360ceea334332ae874c0ef6d394c3ea774d2
+Reviewed-Content-Hash: design/gdd/faction-collection-unlocks.md 5918734c168b2dc864898a96c74e8c20ea9d1698
+Reviewed-Content-Hash: design/gdd/level-state-match-flow.md ddff5db2a4a6a372b09ea5763d6ac22d992e43b2
+Reviewed-Content-Hash: design/gdd/world-map-regions.md 182fe9dbde888ce2044545a767046634ba89ee35
+Reviewed-Content-Hash: design/gdd/screen-flow-scene-manager.md 18ace6decf10af0df7576ac8398e874d435b9b87
+Reviewed-Content-Hash: design/gdd/collection-upgrade-screens.md a5f3d0cd30cfb02e62156dbbce92f60f07012c9f
+Reviewed-Content-Hash: design/gdd/systems-index.md 90e726ced7827d6616c2b6daf423e35d890e86e3
+
+## Revision — 2026-11-29 — after the second lean review of the same day
+Status after revision: In Review (pending re-review in a fresh session). User-approved.
+Addressed:
+- [BLOCKING] Migration steps (user's decision): a step is a pure function on the copy of the file, calls no live system and raises no event; the Stars & Rewards step adds its grants to the copy's `wallet` block itself and never calls `add_currency`; owners read their blocks only after the load ends; a failed step throws the copy away (rules 6 and 9, direction rule, Edge Cases); AC32
+- [RECOMMENDED] Rule 10 (user's decision): Save never changes a block; its count ignores goals on a level that is not beaten; Stars & Rewards clears them when it reads its block; AC29 reworded
+- [RECOMMENDED] Delete (user's decision): if a file could not be deleted the profile is Dirty and the end-of-frame flush overwrites it; otherwise Fresh with nothing on disk (rule 11, States, Edge Cases, AC28); AC33
+- [RECOMMENDED] Rule 6 call list completed; rule 10 keeps a block with an unknown name untouched (AC30)
+Not addressed: the order of the four UAT-2 steps and the final schema version (architecture); the five items carried from 2026-11-22; `save_size_warning_kb`'s home; the other documents' wording
+Follow-on wording owed to other sessions (not applied here): Stars & Rewards rule 10 and its Currencies row (l.73), and Currencies & Economy l.53: the migration step writes the totals into the `wallet` block of the file copy and does not call `add_currency`; Stars & Rewards rule 9: it clears goals on a level that is not beaten when it reads its block and reports the block again; Unit Cards l.65, AC23 and Currencies l.260: "merge" becomes "stores the block as reported".
+
+## Review — 2026-11-29 — Verdict: APPROVED
+Review mode: lean · Workflow: standard
+Scope signal: M
+Specialists: none (lean mode)
+Blocking items: 0 | Recommended: 9
+Prior verdict resolved: Yes
+Summary: Re-review (session 53, fresh Fable game-designer agent) after the revision for the unknown-goal-name blocker (user decision 2026-11-29: Stars & Rewards registers goal names via register_goal_names(names, beaten_goal); Save counts only registered names). Resolved on both sides (Save rule 10, AC29; Stars rule 9, Interactions, Dependencies, AC25, AC28); no new contradiction. Full report kept in session 53 scratchpad re-reviews/save-progress.md.
+- [RECOMMENDED] Rules 9-10: the order of migration and the rule 10 checks is unstated (Stars AC18 depends on checks after the last migration step)
+- [RECOMMENDED] Rule 10: a late or missing register_goal_names call skips the check silently (no log line)
+- [RECOMMENDED] Rule 11, Edge Cases l.112, AC33: "the old progress cannot load again" is untrue when only the backup could not be deleted
+- [RECOMMENDED] ACs: "a corrected load is Dirty and written" and another of today's changes have no criterion
+- [RECOMMENDED] Rule 2: an older-version settings file is not covered
+- [RECOMMENDED] stars-rewards.md rule 9 / AC25: an unknown goal name can be lost at the next report (block replaced as reported)
+- [RECOMMENDED] screen-flow-scene-manager.md l.144, l.187 name only the UAT-1 delete_progress() path
+- [RECOMMENDED] Stale "Save & Progress Approved/In Review" wording in Currencies l.260, Unit Cards l.220, Faction Collection l.166 (now correct: Approved)
+- [RECOMMENDED] Carried: order of the four UAT-2 migration steps and final schema version (OQ7)
+Receipt note: stamped minutes after the review read the files.
+Reviewed-Content-Hash: design/gdd/save-progress.md 0c02e71c3e6fca0610d011c969921bdbb6cf87f5
+Reviewed-Content-Hash: design/registry/entities.yaml 95d5d43822560063cbd3f1890dbc810b1318eb53
+Reviewed-Content-Hash: .claude/skills/design-review/SKILL.md c1afa55116b1c2f752e01f9d6deb637beae8e7a9
+Reviewed-Content-Hash: design/gdd/stars-rewards.md 5570b4eb8215591c1e0b9e3d664bac5512e3aaf1
+Reviewed-Content-Hash: design/gdd/currencies-economy.md d180527fe2b12a5cc229f0554256dac8ea8bc109
+Reviewed-Content-Hash: design/gdd/unit-cards-upgrades.md 4f04101b5f71dafb237b31227267aa65cd38b06f
+Reviewed-Content-Hash: design/gdd/faction-collection-unlocks.md 5918734c168b2dc864898a96c74e8c20ea9d1698
+Reviewed-Content-Hash: design/gdd/screen-flow-scene-manager.md 037bf6a3e84efd4efef5a25e9dc0a8607f4b0084
+Reviewed-Content-Hash: design/gdd/world-map-regions.md 86129a645f102973ac452e6311950a68a2acf893
+Reviewed-Content-Hash: design/gdd/campaign-level-data.md 53aeba11277857758149ef485b060b3644faf295
+Reviewed-Content-Hash: design/gdd/systems-index.md 728f8603d77630ccff86e0901f1907759ddc8671

@@ -62,7 +62,7 @@ In a match the veteran counter of each kind is a whole number from 0 to `veteran
 | Unit Roster & Stats | in | The list of kinds (one card each), each kind's tier and base `strength`; the bound U3 a veteran's strength must respect | Unit Roster owns the kinds and the bounds; this GDD owns what a card adds |
 | Troop Marching & Clashes | out | `veteran_for_launch(owner, kind_id)` at each launch; on yes the pawn's strength is the kind's + `veteran_bonus` and it carries a veteran mark | Troop Marching owns the launch and the pawn; this GDD owns the count and the answer |
 | Currencies & Economy | out | Reads `card_upgrade_cost(card_id, to_level)`; calls `can_afford` and `spend_currency(gold, cost)` | Currencies & Economy owns the cost and the spend; this GDD owns card levels and what they give |
-| Save & Progress | both | Out: the `cards` block, reported on every upgrade and written by Save's flush; one migration step. In: the block on load | Save & Progress owns the file, the merge and the flush; this GDD owns the block's shape and its validation |
+| Save & Progress | both | Out: the `cards` block, reported on every upgrade and written by Save's flush; one migration step. In: the block on load | Save & Progress owns the file and the flush and stores the block as reported (its rule 6); this GDD owns the block's shape and its validation |
 | Faction Collection & Unlocks | in | `is_owned(race)`: whether a race is owned (rule 3) | That GDD owns the owned set and answers; this GDD owns the limit |
 | Factions | in | The player's active race at match build (rule 14); the races that exist | Factions |
 | Level HUD | out | The veteran mark on a pawn, to draw the trim | Level HUD draws; this GDD says which pawn |
@@ -265,7 +265,7 @@ This system has no screen of its own. It supplies:
 | Rules 1, 11; F2, F3; C3, C4 | Unit Roster & Stats rules 2, 3, 10, 12; F1; U1, U3; Open Question 6 | Kinds and tiers; `unit_power`; strength at most 3; cards add on top of U1, capped here at 0.25 |
 | Rules 6–10; edge cases | Troop Marching & Clashes rules 7, 10, 12, 16, 17; M4 | Clash and arrival by strength; the `UnitStats` record; no randomness; launch order |
 | Rules 4, 5, 17; cost section | Currencies & Economy rules 7, 9, 10, 11, 14; F5 | `spend_currency`, one write per purchase, no refunds, `card_upgrade_cost` |
-| Rules 15, 16 | Save & Progress rules 3, 5, 6, 9, 10 | Named block, merge keeps the higher value, one flush, read-only sessions, validation |
+| Rules 15, 16 | Save & Progress rules 3, 5, 6, 9, 10 | Named block stored as reported (this system reports the higher level), one flush, read-only sessions, validation |
 | Rules 3, 14 | Factions rules 1–3; Faction Collection & Unlocks rule 3 | Races, the starter race, the active race, the owned set (`is_owned`) |
 | F1 example | Rope Links F2 | Launch times on one rope |
 | Boundary findings | Troop Generation I3, F4; Stars & Rewards time goals; Keep Levels `level_drop_margin` | Capture pace with veterans; margin warning |
@@ -315,7 +315,7 @@ This system has no screen of its own. It supplies:
 
 - **AC21 [Integration: Save & Progress] (rule 15)**: GIVEN `human_t1` at level 3 and `human_t2` at level 2, WHEN the app is closed and reopened, THEN both levels are as left and every other card is level 1; the `cards` block holds exactly those two entries.
 - **AC22 [Logic] (rule 15, validation)**: GIVEN a saved block with `human_t1` 9, `human_t2` 0, `human_t3` 2.5 and `orc_t1` 3, WHEN it loads, THEN `human_t1` is 5, `human_t2` and `human_t3` are level 1, the `orc_t1` entry is kept and ignored (it writes no log line), three log lines are written and the file is not treated as damaged.
-- **AC23 [Integration: Save & Progress] (rule 15, migration and merge)**: GIVEN a UAT-1 save with no `cards` block, WHEN it loads, THEN the block is created empty and every card is level 1. GIVEN a card at level 4, WHEN a level of 2 is set for it, THEN the change is refused, the level is 4 and the `cards` block reported to Save & Progress holds 4.
+- **AC23 [Integration: Save & Progress] (rule 15, migration; a level never falls)**: GIVEN a UAT-1 save with no `cards` block, WHEN it loads, THEN the block is created empty and every card is level 1. GIVEN a card at level 4, WHEN a level of 2 is set for it, THEN the change is refused, the level is 4 and the `cards` block reported to Save & Progress holds 4.
 - **AC24 [Integration: Save & Progress, Currencies & Economy] (rule 16)**: GIVEN cards above level 1, WHEN `delete_progress()` is confirmed, THEN every card is level 1 and the balance is 0. GIVEN a read-only session, WHEN a card is upgraded, THEN the level rises in that session and is level 1 again after a restart.
 
 **Formulas and data**

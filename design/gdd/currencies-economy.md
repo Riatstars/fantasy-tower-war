@@ -26,7 +26,7 @@ Currencies & Economy defines the two things the player earns between matches and
 2. **What each buys in the UAT build.** Gold buys unit card upgrades and nothing else. Diamonds unlock `diamonds` races (Factions rule 1) and nothing else. God power upgrades are a second gold sink after UAT; the split is decided then (systems index, 2026-11-22).
 3. **Where each comes from in the UAT build.** Gold: `star_gold` once for each goal of each level the first time it is held, and `win_gold` for every win, the first and every replay (the player's decision, 2026-11-25; Stars & Rewards rule 6). Diamonds: `region_diamonds` once per region, when it is first recorded as conquered (the player's decision, 2026-11-22). A loss or a quit pays nothing. There is no other source: no purchase, no ad, no daily gift.
 4. **No conversion.** Gold never becomes diamonds and diamonds never become gold. Each currency paces one kind of progress: gold paces card levels by levels won, diamonds pace races by regions conquered. Replay gold is the one source with no limit, so a conversion would let replays buy races.
-5. **The wallet is four totals** (the player's decision, 2026-11-25): `gold_earned`, `gold_spent`, `diamonds_earned`, `diamonds_spent`. Each only ever rises, so Save & Progress rule 5 (progress only grows) holds as written. What the player holds is `balance(currency)` = earned − spent (F1); the balance is never stored.
+5. **The wallet is four totals** (the player's decision, 2026-11-25): `gold_earned`, `gold_spent`, `diamonds_earned`, `diamonds_spent`. Each only ever rises in play. That is this GDD's rule: Save & Progress stores the block as reported (its rule 6). The one exception is the load check of rule 12, which may lower a total. What the player holds is `balance(currency)` = earned − spent (F1); the balance is never stored.
 6. **Adding.** `add_currency(currency, amount)` adds `amount` to that currency's earned total and returns ok. `amount` must be a whole number of 1 or more and `currency` must be `gold` or `diamonds`; otherwise nothing changes, the call is logged and returns refused. Only the systems in rule 3 call it.
 7. **Spending.** `spend_currency(currency, amount)` is all or nothing. If `amount` is a whole number of 1 or more and `balance(currency)` ≥ `amount`, it adds `amount` to the spent total and returns ok. Otherwise nothing changes and it returns refused with a reason: `short` (the balance is too low) or `invalid` (a bad amount or currency, logged). There is no partial spend and no debt. `can_afford(currency, amount)` answers the same test and changes nothing.
 8. **Balance cap.** A balance never passes `balance_cap` (999,999). An add that would pass it adds only the part that fits; the rest is lost and logged, and the call still returns ok. The cap exists so the counter has a fixed width (six digits) and the totals stay far inside whole-number range; the campaign's whole gold income must stay below it (invariant E4).
@@ -50,7 +50,7 @@ None. The wallet is four numbers with no modes; every call is answered from the 
 | System | Direction | Data | Interface owner |
 |--------|-----------|------|-----------------|
 | Save & Progress | both | Out: the `wallet` block (four totals), reported on every change and written by Save's flush; one migration step. In: the block on load | Save & Progress owns the file and the flush and stores the block as reported (its rule 6); this GDD owns the block's shape, its only-rise rule and its validation |
-| Stars & Rewards | in | Reads `star_gold(level_id)`, `win_gold(level_id)`, `region_diamonds(region_id)`. Calls `add_currency(gold, …)` inside `score_win` and `add_currency(diamonds, …)` inside `score_conquest`, which World Map & Regions calls immediately before a region's first conquest record; its migration step calls `add_currency` for an old save | Stars & Rewards decides when and how often; this GDD owns the amounts and the wallet |
+| Stars & Rewards | in | Reads `star_gold(level_id)`, `win_gold(level_id)`, `region_diamonds(region_id)`. Calls `add_currency(gold, …)` inside `score_win` and `add_currency(diamonds, …)` inside `score_conquest`, which World Map & Regions calls immediately before a region's first conquest record; its migration step does not call `add_currency`: it adds an old save's star gold and region diamonds to the totals in the file copy's `wallet` block itself, by this GDD's amounts and `balance_cap` (Save & Progress rule 9) | Stars & Rewards decides when and how often; this GDD owns the amounts and the wallet |
 | Unit Cards & Upgrades | in | Reads `card_upgrade_cost(card, to_level)`; calls `can_afford` and `spend_currency(gold, cost)` | This GDD owns the cost and the spend; Unit Cards & Upgrades owns card levels and what they give |
 | Faction Collection & Unlocks (no GDD yet, provisional) | in | Reads `race_unlock_cost(race_id)`; calls `can_afford` and `spend_currency(diamonds, cost)` | This GDD owns the price and the spend; Faction Collection & Unlocks owns the purchase flow and the owned set |
 | Factions | in (data) | The race records: which races are `diamonds` races and their `order`, used to check that every such race has a price (E5) | Factions owns the records; this GDD owns the price |
@@ -257,7 +257,7 @@ Three to seven upgrades in five levels: about one per level won, the target, and
 
 | System | Hard / Soft | Direction | What this system needs | Status |
 |--------|-------------|-----------|------------------------|--------|
-| Save & Progress | Hard | both | Storage for the `wallet` block, the merge, the end-of-frame flush, one migration step, Delete progress | Approved; it already expects this block (its rules 3 and 9) |
+| Save & Progress | Hard | both | Storage for the `wallet` block (stored as reported), the end-of-frame flush, one migration step, Delete progress and `profile_reset` | Approved; it already expects this block (its rules 3 and 9) |
 | Campaign Level Data | Soft (data) | in | Level and region ids, each level's region and the region's `order`; the counts behind F3 and F4 | Approved. Without it the lookups return none |
 | Factions | Soft (data) | in | Which loaded races are `diamonds` races (E5) | In Design (session 39) |
 | Unit Roster & Stats | Soft (data) | in | Each unit kind's id and tier, which pick a card's `tier_cost_percent` (F5) | Approved |
@@ -321,7 +321,7 @@ The layouts are Collection & Upgrade Screens' and the Win overlay's; this GDD fi
 
 | This Document References | Target GDD | Specific Element | Nature |
 |--------------------------|-----------|------------------|--------|
-| Storage, merge, flush, migration, validation, Delete progress | `save-progress.md` | Rules 3, 5, 6, 7, 9, 10, 11 | Storage contract |
+| Storage (the block is stored as reported), flush, migration, validation, Delete progress | `save-progress.md` | Rules 3, 5, 6, 7, 9, 10, 11 | Storage contract |
 | When gold and diamonds are paid; the goals; the old-save re-score | `stars-rewards.md` | Rules 6, 7, 10; F3 `win_payout`; F4 `replay_ratio` | Caller of `add_currency`; reader of the amounts |
 | Which races are bought with diamonds | `factions.md` | Rules 1, 2, 11; Open Question 6 | Data read; price owned here |
 | Level and region ids, region `order`, level counts | `campaign-level-data.md` | Rules 1, 12; the Green Vale content table | Data read |
@@ -385,4 +385,4 @@ The layouts are Collection & Upgrade Screens' and the Win overlay's; this GDD fi
 | 5 | Sources and sinks after UAT: purchases, rewarded ads, a revive paid in gems, god power upgrades and the gold split | This GDD (amended), economy-designer | Store build planning |
 | 6 | The coin and gem icons: colours that are neither of the two golds at rest nor the player's blue, and a gem that is not a slot dot | art-director | Art bible §5 onward, then `/asset-spec` |
 | 7 | Whether `replay_percent` 10 is the right trickle, or farming replaces progress | Playtest | UAT-2 |
-| 8 | Whether the World Map shows the two counters, or only the collection screens do | World Map & Regions UX spec | `/ux-design world-map` |
+| 8 | ~~Whether the World Map shows the two counters, or only the collection screens do~~ Closed 2026-11-29 by `design/ux/world-map.md`: no wallet counters on the map; the Collection screen shows both (Collection & Upgrade Screens rule 13) | World Map & Regions UX spec | Closed |
