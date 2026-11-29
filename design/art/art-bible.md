@@ -88,7 +88,7 @@ Heights are in logical pixels on the 720 × 1280 table. They assume one art pixe
 | Beast or summon | 22–30 | 30 long, 16 across | No rider: pricked ears (wolf) or wings raised in a V (griffin) |
 | Monster garrison | 28–36 | up to 40 | Bottom-heavy: a slime's dome, a goblin's ears, an orc's hunch and tusks |
 
-Each keep level adds about 30 px of height and 25 px of width, so a keep's rope capacity reads from its shape alone (Keep Levels). A keep sprite plus its 28 px plaque fits inside the 156 px touch circle; only the guardian castle is bigger. A neutral keep is the same building in green, with one garrison figure at its gate. Pawns stay 16 px wide or less across the lane, so two opposite streams 16 px apart still read as two streams. At 66 px spacing each pawn keeps clear ground around it. If unit kinds are worth different troop values, size follows value.
+Each keep level adds about 30 px of height and 25 px of width, so a keep's rope capacity reads from its shape alone (Keep Levels). The 156 px touch circle covers a keep's body: it reaches 113 px above the base, so an L3 castle's spires rise 11 px above it, and the 31 px plaque (Level HUD F3 at the 24 px font) hangs below it (Level HUD H1, F3). Only the guardian castle is wider than the circle. A neutral keep is the same building in green, with one garrison figure at its gate. Pawns stay 16 px wide or less across the lane, so two opposite streams 16 px apart still read as two streams. At 66 px spacing each pawn keeps clear ground around it. If unit kinds are worth different troop values, size follows value.
 
 ### Owner marks as shape
 

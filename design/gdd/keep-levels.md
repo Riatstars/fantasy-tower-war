@@ -211,7 +211,7 @@ None open. The registry's F2 entry was updated to the step-down form on 2026-11-
 
 ## Visual/Audio Requirements
 
-`art-director` not consulted — Lean mode. Review manually before production. No art bible exists yet; the look follows the brief (anime pixel art, barracks → keep → castle).
+`art-director` not consulted — Lean mode. Review manually before production. The look follows `design/art/art-bible.md` (§3 table silhouettes and owner marks; §4 palette): anime pixel art, barracks → keep → castle. Where a line below differs from the art bible, the art bible wins.
 
 **Visual**
 - **Three silhouettes, one per level**, readable at phone size without the plaque: level 1 a low wooden barracks with a single banner; level 2 a stone keep, taller, with a stable building beside it; level 3 a castle with towers and a glowing summoning circle at its foot. Each level adds height and width, so a bigger keep reads as stronger from across the map.

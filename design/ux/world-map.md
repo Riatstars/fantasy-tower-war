@@ -120,8 +120,8 @@ The level names and node positions in the wireframe are placeholders (only "Cros
 | Fog shape | M | Art overlay per region | Flat cool fog over `fog_shape`, no detail | No (a tap does nothing) | — |
 | "More to come" mark | M | Art and text, at the region's `banner_anchor` | The mark plus one strings line | No | New: *inert marker* |
 | Level node | M | Tap target | Art 80 px across; tap circle 96 px across, centred on `node` with no `keep_hit_lift`; node centres at least 104 px apart. Locked: dim, nameless. Unlocked: lit, named. Beaten: blue banner, named | Yes, in Idle | New: *map node* |
-| Node name tag | M | Text label | Parchment tag in Ink Brown, 24 px type (provisional), 8 px below the node art | No (the tap circle only) | — |
-| Held stars (UAT-2) | M | 3 icons, 20 px each | Win, time and clean, in a fixed order, between the node art and its name tag | No | Shared with the Win overlay's star row |
+| Node name tag | M | Text label | Parchment tag in Ink Brown, 24 px type (provisional), in a fixed box 180 px wide and 2 lines tall (30 px line height, a data value, provisional: 60 px), centred on the node. Its top edge is 68 px below the node's centre: the art's bottom edge (40 px), a 4 px gap, the 20 px held-star row and a 4 px gap. The offset is the same in UAT-1, when the star row is empty, so no tag moves when stars ship (decided 2026-11-29) | No (the tap circle only) | — |
+| Held stars (UAT-2) | M | 3 icons, 20 px each | Win, time and clean, in a fixed order, in a 20 px row between the node art and its name tag: 4 px below the art, 4 px above the tag. The row's space is reserved from UAT-1 and stays empty until UAT-2 | No | Shared with the Win overlay's star row |
 | Current-node pulse | M | Animated ring | Accent gold, scales 1.0 → 1.15 → 1.0 over 1.2 s, repeating | No | New: *attention pulse* |
 | Highlight outline | M | Steady ring | 4 px Info White ring with a dark edge, around the node art | No | — |
 | Lock hint tag | T | Transient tag | "Beat [current name] first" on parchment (the current node's name, GDD rule 8), one line, at most 440 px wide, with a pointer to the node | No (taps pass through to the map) | New: *pointer tag* |
@@ -131,7 +131,7 @@ The level names and node positions in the wireframe are placeholders (only "Cros
 | Conquest sequence | Q | Full-screen moment | Region splash, banners sweeping in, the region name; from UAT-2 the diamond line, drawn when `conquest_reward(region)` is 1 or more, read when the sequence starts (World Map GDD rule 6, 2026-11-29) | A tap skips it | — |
 | Fog clear | Q | Full-screen moment | The next region's fog lifting; its nodes appear dim, the first one lighting last | A tap skips it | — |
 
-All the sizes above are data (a `world_map` UI data file, GDD rule 14), not code. The five new patterns are flagged for the interaction pattern library. The 104 px node spacing and the two no-node corners are this spec's input to Campaign Level Data bound B5 (its Open Question 8).
+All the sizes above are data (a `world_map` UI data file, GDD rule 14), not code. The five new patterns are flagged for the interaction pattern library. The 104 px node spacing, the two no-node corners and the fixed name-tag box (its 30 px line height included, as data) are this spec's input to Campaign Level Data bound B5 (B5c–B5e, adopted 2026-11-29; its Open Question 8 is closed). The keys B5 reads from the `world_map` file, with their baselines (registered in `design/registry/entities.yaml`, added 2026-11-29): `node_min_spacing` 104; `settings_no_node_x_min` 552 and `settings_no_node_y_max` 168; `collection_no_node_x_min` 512 and `collection_no_node_y_min` 1,072; `node_art_size` 80; `star_row_height` 20; `tag_top_offset` 68; `tag_width` 180; `tag_lines` 2; `tag_line_height` 30. The four corner keys are stored, and are changed with the button hit areas they follow. World Map GDD rule 14 does not list these keys yet (Campaign Level Data edit 14).
 
 ### Information Hierarchy
 
@@ -141,7 +141,7 @@ All the sizes above are data (a `world_map` UI data file, GDD rule 14), not code
 | 2 | What changed since the last visit | A new blue banner, a node lit, the steady outline on the node the player came from | Yes |
 | 3 | Owned territory against fog | Blue and gold on conquered regions; flat cool fog elsewhere; the "More to come" mark | Yes |
 | 4 | Node details | The name on Unlocked and Beaten nodes; held stars under the banner (UAT-2) | Yes |
-| 5 | Secondary controls | The Collection button and its mark (UAT-2); the Settings button (Vertical Slice) | Yes, except during a sequence |
+| 5 | Secondary controls | The Collection button and its mark (UAT-2); the Settings button (Vertical Slice) | In Idle only: not during a sequence, nor while a pending sequence waits under a message box |
 | 6 | Why a node is locked | The "Beat [current name] first" tag | Only after a tap, for `hint_time` |
 
 Rank 1 is the only element that moves while the map is at rest, so the eye goes there first. No counters appear on the map: the wallet lives on the Collection screen.
@@ -154,7 +154,7 @@ Rank 1 is the only element that moves while the map is at rest, so the eye goes 
 
 | State | What the player sees | Input |
 |---|---|---|
-| **Deriving** | Nothing distinct. It takes under a frame and happens behind Screen Flow's fading transition cover. If a message box is open, the map waits here, drawn as below, under the box | Nodes ignored |
+| **Deriving** | Nothing distinct. It takes under a frame and happens behind Screen Flow's fading transition cover. If a message box is open and a region is pending, the map waits here under the box, drawn with the waiting region Open (see the note under this table) and without the Settings and Collection buttons, which are drawn only in Idle (GDD rule 6) | Nodes ignored |
 | **Celebrating** | Zone Q: the conquest sequence for region R. Zones S and C hidden | A tap skips to the final frame |
 | **Clearing** | Zone Q: `region_after(R)`'s fog lifting; its nodes appear dim, the first lighting last. Zones S and C hidden | A tap skips to the end |
 | **Idle** | The map at rest: one pulse, one outline, buttons shown | Full |
@@ -186,7 +186,7 @@ Rank 1 is the only element that moves while the map is at rest, so the eye goes 
 
 | Variant | Trigger | What changes |
 |---|---|---|
-| **Message over the map** | "Could not be saved" (Save rule 14), or a level that failed to load (Screen Flow rule 11) | A Screen Flow message box over the map. Map input is blocked until it closes; a pending sequence starts on the frame it closes |
+| **Message over the map** | "Could not be saved" (Save rule 14), or a level that failed to load (Screen Flow rule 11) | A Screen Flow message box over the map. Map input is blocked until it closes; a pending sequence starts on the frame it closes, and until then the two buttons are not drawn (they are drawn only in Idle) |
 | **Loading** | — | None of its own. Everything is drawn behind the transition cover, so the map never shows a spinner or a partly drawn state |
 | **Nothing playable** | No level survived campaign load | The map is never shown: Screen Flow shows the load-failure message over the Title instead |
 | **Not 9:16** | Taller or wider screens | The map is letterboxed or pillarboxed with a Deep Wood fill; buttons anchor to the safe area. The tap circles scale with the map but never drop below 96 logical px |
@@ -311,9 +311,9 @@ All text comes from the strings data file, with **30% room** (the project rule i
 
 | Element | Limit | Rule | Priority |
 |---|---|---|---|
-| Node name tag | At most 180 px wide, 2 lines, at 24 px type | Wraps, never shrinks below 24 px. A content check warns when two name tags overlap (an addition to B5's development warnings, Open Question 6) | **HIGH**: 104 px node spacing leaves little room |
+| Node name tag | A fixed box 180 px wide and 2 lines at 24 px type (30 px line height: 60 px), top edge 68 px below the node's centre | Wraps, never shrinks below 24 px. A name that needs a third line is caught in the strings pass (the loader does not measure text). Campaign Level Data B5e warns in development when two levels' tag boxes overlap: node centres less than 180 px apart across and less than 60 px apart down | **HIGH**: two nodes at the 104 px minimum spacing overlap their tags unless they are at least 60 px apart vertically |
 | Lock hint "Beat [current name] first" | 1 line, at most 440 px | One whole-sentence string with a `{current}` placeholder (the current level's name, GDD rule 8 / F3), never pieced together, so word order can change. Wraps to 2 lines rather than shrink | **HIGH** |
-| Collection button label | 136 px wide, 1 line | Shrinks to 20 px type at the smallest, then truncates | **HIGH** |
+| Collection button label | 136 px wide, 1 line | Laid out at 24 px; a string that overflows shrinks to `min_font_px` (18) at the smallest, then truncates (the game-wide text rule, decided 2026-11-29) | **HIGH** |
 | "More to come" mark | At most 300 px, 2 lines | Lettered inside the mark's art panel | Medium |
 | Region name in the conquest sequence | At most 600 px, 1 line | Banner art stretches horizontally | Medium |
 | Diamond amount (UAT-2) | Up to 4 digits | Locale-aware number formatting | Low |
@@ -338,6 +338,7 @@ Evidence: **[UI]** items need a retained screenshot in `production/qa/evidence/`
 - [ ] **Collection mark (UAT-2) [UI]:** with an affordable, unseen race, the button shows the gem mark right after the conquest record, and it does not loop. With none, there is no mark.
 - [ ] **Error state:** with Save set to fail its next write, the "could not be saved" box appears over the map only after the sequence (and its fog clear) has ended, and map input is blocked until Continue.
 - [ ] **Touch size:** every node tap circle measures at least 96 logical px across and none overlap; tapping 46 px from a node's centre opens it, and tapping 50 px away does not.
+- [ ] **Name tags [UI]:** every tag's top edge is 68 px below its node's centre in both the UAT-1 and the UAT-2 build; in UAT-2 the held stars sit in the 20 px row between the art and the tag; no two tags overlap on the shipped map, and Campaign Level Data B5e reports no warning for the shipped data.
 - [ ] **Accessibility [UI]:** in a greyscale screenshot, Locked, Unlocked, Beaten, current and highlighted nodes can each be told apart. With reduced motion on, nothing on the map moves at rest and the current node shows its four rays.
 - [ ] **Aspect:** on a 19.5:9 phone the map is letterboxed with Deep Wood and the button corners sit inside the safe area, with nothing cut off.
 
@@ -352,7 +353,7 @@ Evidence: **[UI]** items need a retained screenshot in `production/qa/evidence/`
 | 3 | Art bible §7 (type, iconography) isn't written: the 24 px type and the ring styles are provisional | art-director | Before the UAT-1 build |
 | 4 | Closed (2026-11-29): no start panel; a node tap opens the level (World Map GDD rule 8). The rival-race request moved to World Map GDD Open Question 7 | — | — |
 | 5 | Closed (2026-11-29): the World Map GDD now states the Collection button hides during sequences and that a waiting region is drawn Open (rule 6, AC19) | — | — |
-| 6 | Campaign Level Data B5 to adopt the 104 px spacing, the no-node zones and the name-tag overlap warning (sent to session c7, 2026-11-29) | Session c7 | CLD review |
+| 6 | Closed (2026-11-29): Campaign Level Data B5 adopts the 104 px spacing, the no-node zones and the name-tag overlap warning as B5c–B5e, with a fixed tag box (180 px × 2 lines, top edge 68 px below the node's centre). The region-area check left the loader for the art pass | — | — |
 | 7 | One-handed reach for nodes near the top once regions 2–5 have levels (with GDD OQ5, readability of a fixed map) | game-designer | Before region 2 content |
 | 8 | Linked specs not yet written: `design/ux/collection.md`, `design/ux/settings.md`; the held-star icons are shared with the Win overlay (`/ux-design menus`) | ux-designer | Pre-Production |
 | 9 | Five new patterns for the interaction pattern library: map node, attention pulse, pointer tag, attention badge, inert marker | ux-designer (`/ux-design patterns`) | Pre-Production |

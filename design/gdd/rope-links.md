@@ -278,7 +278,7 @@ None open. The three edits listed here earlier (Touch & Mouse Input's hit-test p
 
 ## Visual/Audio Requirements
 
-`art-director` not consulted — Lean mode. Review manually before production. No art bible yet; the look follows the brief: glowing rune ropes between keeps that snap and fade when cut.
+`art-director` not consulted — Lean mode. Review manually before production. The look follows `design/art/art-bible.md` (§2 glow budget; §3 owner marks: round beads on a solid line for the player, barbed chevrons on a dashed line for the rival; §4 palette): glowing rune ropes between keeps that snap and fade when cut. Where a line below differs from the art bible, the art bible wins.
 
 **Visual**
 - **The rope** is a taut line of pixel runes in the owner's colour (royal blue and gold for the player, crimson and black for the rival), pinned at both keeps with a small rune pin. The runes drift slowly from origin to target so the direction reads without an arrow.

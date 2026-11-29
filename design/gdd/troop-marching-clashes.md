@@ -310,7 +310,7 @@ None open. The twelve edits proposed here on 2026-11-22 were applied in the othe
 
 ## Visual/Audio Requirements
 
-`art-director` not consulted — Lean mode. No art bible yet; the look follows the brief.
+`art-director` not consulted — Lean mode. Review manually before production. The look follows `design/art/art-bible.md`. Where a line below differs from the art bible, the art bible wins.
 
 | Moment | Visual | Audio |
 |--------|--------|-------|

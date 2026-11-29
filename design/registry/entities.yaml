@@ -425,7 +425,7 @@ formulas:
     variables:
       - dist
       - keep_hit_radius
-    output_range: [156, 1258]
+    output_range: [156, 1226]
     expression: "min over keep pairs of dist(k_i, k_j); I2 holds when min_spacing >= 2 * keep_hit_radius"
     notes: "Touch and Mouse Input calls this measurement keep_spacing (its F5); same value. Measured per level by the loader to enforce Touch and Mouse Input invariant I2 (its F5). Green Vale: 262, 206, 226, 220, 180 px against a 156 px bound. A level that fails is Rejected at load; Touch's per-level radius fallback runs only for a runtime radius change."
     added: 2026-11-22
@@ -514,11 +514,11 @@ formulas:
       - digit_aspect
       - plaque_pad_px
       - plaque_min_height_px
-    output_range: [38, 68]  # width over plaque_font_px 16-40 at digit_aspect 0.48, 1-2 digits
+    output_range: [42, 68]  # width over plaque_font_px 24-40 at digit_aspect 0.48, 1-2 digits
     expression: "digit = round_half_up(plaque_font_px * digit_aspect); width = plaque_pad_px + digit * digits(troops); height = max(plaque_min_height_px, plaque_font_px + 7)"
-    notes: "Level HUD F3. Baseline 41-52 px wide, 30 px tall; at font 30, 44-58 px wide, 37 px tall. Registered 2026-11-22 (cross-GDD review B21)."
+    notes: "Level HUD F3. Baseline (font 24) 42-54 px wide, 31 px tall; at font 30, 44-58 px wide, 37 px tall. Registered 2026-11-22 (cross-GDD review B21)."
     added: 2026-11-22
-    revised: ""
+    revised: 2026-11-29
   - name: time_format
     status: active
     source: design/gdd/menus-screens.md
@@ -1004,6 +1004,7 @@ constants:
       - design/gdd/touch-mouse-input.md
       - design/gdd/rope-links.md
       - design/gdd/campaign-level-data.md
+      - design/gdd/level-hud.md
     value: 78
     unit: px
     notes: "Touch area radius per level (Touch & Mouse Input F1b): max(keep_hit_radius, min(touch_radius_setting, smallest_spacing / 2)). Equals keep_hit_radius with no accessibility setting. Only Input's hit test reads it; F6, R2, I2, B2, B6 and longest_rope use keep_hit_radius."
@@ -1309,6 +1310,7 @@ constants:
     source: design/gdd/menus-screens.md
     referenced_by:
       - design/gdd/menus-screens.md
+      - design/gdd/stars-rewards.md
     value: 0.25
     unit: seconds
     notes: "Range 0.1-0.5. Per new star on the UAT-2 Win overlay; never holds the buttons; a tap elsewhere jumps to the end (Menus rule 4)."
@@ -1319,6 +1321,7 @@ constants:
     source: design/gdd/menus-screens.md
     referenced_by:
       - design/gdd/menus-screens.md
+      - design/gdd/stars-rewards.md
     value: 0.6
     unit: seconds
     notes: "Range 0.3-1.0. Gold line count-up after the star fill on the UAT-2 Win overlay; never holds the buttons (Menus rule 4)."
@@ -1329,6 +1332,7 @@ constants:
     source: design/gdd/menus-screens.md
     referenced_by:
       - design/gdd/menus-screens.md
+      - design/gdd/level-hud.md
     value: 18
     unit: px
     notes: "Range 16-24. Smallest size frame text scales down to before it truncates with an ellipsis (Menus edge cases)."
@@ -1367,10 +1371,11 @@ constants:
     referenced_by:
       - design/gdd/level-hud.md
       - design/gdd/troop-generation.md
-    value: 23
+    value: 24
     unit: px
+    notes: "Range 24-40. Raised from 23 by the game-wide text rule (24 px laid out, user, 2026-11-29)."
     added: 2026-11-22
-    revised: ""
+    revised: 2026-11-29
   - name: plaque_min_height_px
     status: active
     source: design/gdd/level-hud.md
@@ -1387,6 +1392,7 @@ constants:
     referenced_by:
       - design/gdd/level-hud.md
       - design/gdd/campaign-level-data.md
+      - design/gdd/menus-screens.md
     value: 100
     unit: px
     added: 2026-11-22
@@ -1397,6 +1403,7 @@ constants:
     referenced_by:
       - design/gdd/level-hud.md
       - design/gdd/campaign-level-data.md
+      - design/gdd/menus-screens.md
     value: 60
     unit: px
     added: 2026-11-22
@@ -1410,6 +1417,27 @@ constants:
     value: 2.4
     unit: seconds
     added: 2026-11-22
+    revised: ""
+  - name: pause_hit_px
+    status: active
+    source: design/gdd/level-hud.md
+    referenced_by:
+      - design/gdd/level-hud.md
+      - design/gdd/campaign-level-data.md
+    value: 96
+    unit: px
+    notes: "Side of the Pause button's square hit area (x 616-712, y 0-96). Exempt from the top band's shrink; guarded by Level HUD invariant H2, measured at keep_hit_radius (user, 2026-11-29)."
+    added: 2026-11-29
+    revised: ""
+  - name: armed_ghost_delay
+    status: active
+    source: design/gdd/level-hud.md
+    referenced_by:
+      - design/gdd/level-hud.md
+    value: 3.0
+    unit: seconds
+    notes: "Range 1-10. Time with no press while Armed before the ghost drag shows, counted in unpaused rendered time; restarts on release while still Armed (Level HUD rule 13, AC28; user, 2026-11-29)."
+    added: 2026-11-29
     revised: ""
   - name: capture_troops
     status: active
@@ -1437,10 +1465,133 @@ constants:
     source: design/gdd/campaign-level-data.md
     referenced_by:
       - design/gdd/campaign-level-data.md
+      - design/gdd/rope-links.md
+      - design/gdd/troop-marching-clashes.md
     value: 15
     unit: keeps
     notes: "Most keeps a level may hold (Campaign Level Data B8); Rope Links F5 and Troop Marching F9 size their worst cases on it (15 keeps x 3 ropes)."
     added: 2026-11-22
+    revised: ""
+  - name: node_min_spacing
+    status: active
+    source: design/ux/world-map.md
+    referenced_by:
+      - design/ux/world-map.md
+      - design/gdd/campaign-level-data.md
+    value: 104
+    unit: px
+    notes: "Smallest distance between two node centres on the world map: the 96 px tap circle plus an 8 px gap (World Map UX spec, Component Inventory). A world_map UI data file key; Campaign Level Data B5c warns below it."
+    added: 2026-11-29
+    revised: ""
+  - name: settings_no_node_x_min
+    status: active
+    source: design/ux/world-map.md
+    referenced_by:
+      - design/ux/world-map.md
+      - design/gdd/campaign-level-data.md
+    value: 552
+    unit: px
+    notes: "Left edge of the Settings no-node corner: the button's hit area (x 608-704) less 56 px, a node's 48 px tap radius plus an 8 px gap (World Map UX spec, Layout Zones). A world_map UI data file key; Campaign Level Data B5d warns on a node centre with x at or above it and y at or below settings_no_node_y_max."
+    added: 2026-11-29
+    revised: ""
+  - name: settings_no_node_y_max
+    status: active
+    source: design/ux/world-map.md
+    referenced_by:
+      - design/ux/world-map.md
+      - design/gdd/campaign-level-data.md
+    value: 168
+    unit: px
+    notes: "Bottom edge of the Settings no-node corner: the button's hit area (y 16-112) plus 56 px. See settings_no_node_x_min."
+    added: 2026-11-29
+    revised: ""
+  - name: collection_no_node_x_min
+    status: active
+    source: design/ux/world-map.md
+    referenced_by:
+      - design/ux/world-map.md
+      - design/gdd/campaign-level-data.md
+    value: 512
+    unit: px
+    notes: "Left edge of the Collection no-node corner: the button's hit area (x 568-704) less 56 px (World Map UX spec, Layout Zones). A world_map UI data file key; Campaign Level Data B5d warns on a node centre with x at or above it and y at or above collection_no_node_y_min. Reserved from UAT-1."
+    added: 2026-11-29
+    revised: ""
+  - name: collection_no_node_y_min
+    status: active
+    source: design/ux/world-map.md
+    referenced_by:
+      - design/ux/world-map.md
+      - design/gdd/campaign-level-data.md
+    value: 1072
+    unit: px
+    notes: "Top edge of the Collection no-node corner: the button's hit area (y 1,128-1,264) less 56 px. See collection_no_node_x_min."
+    added: 2026-11-29
+    revised: ""
+  - name: node_art_size
+    status: active
+    source: design/ux/world-map.md
+    referenced_by:
+      - design/ux/world-map.md
+      - design/gdd/campaign-level-data.md
+    value: 80
+    unit: px
+    notes: "Width and height of a level node's art on the world map (World Map UX spec, Component Inventory); the tap circle is 96 px across. A world_map UI data file key."
+    added: 2026-11-29
+    revised: ""
+  - name: star_row_height
+    status: active
+    source: design/ux/world-map.md
+    referenced_by:
+      - design/ux/world-map.md
+      - design/gdd/campaign-level-data.md
+    value: 20
+    unit: px
+    notes: "Height of the held-star row between a node's art and its name tag (World Map UX spec, Component Inventory). Reserved from UAT-1, drawn from UAT-2. A world_map UI data file key."
+    added: 2026-11-29
+    revised: ""
+  - name: tag_top_offset
+    status: active
+    source: design/ux/world-map.md
+    referenced_by:
+      - design/ux/world-map.md
+      - design/gdd/campaign-level-data.md
+    value: 68
+    unit: px
+    notes: "A name tag's top edge is this far below its node's centre: half of node_art_size (40), a 4 px gap, star_row_height (20) and a 4 px gap (World Map UX spec, Component Inventory). The same in UAT-1 and UAT-2. A world_map UI data file key; Campaign Level Data B5e."
+    added: 2026-11-29
+    revised: ""
+  - name: tag_width
+    status: active
+    source: design/ux/world-map.md
+    referenced_by:
+      - design/ux/world-map.md
+      - design/gdd/campaign-level-data.md
+    value: 180
+    unit: px
+    notes: "Width of every node name-tag box, centred on the node, whatever the name (World Map UX spec, Component Inventory). A world_map UI data file key; Campaign Level Data B5e."
+    added: 2026-11-29
+    revised: ""
+  - name: tag_lines
+    status: active
+    source: design/ux/world-map.md
+    referenced_by:
+      - design/ux/world-map.md
+      - design/gdd/campaign-level-data.md
+    value: 2
+    unit: lines
+    notes: "Lines in every node name-tag box (World Map UX spec, Component Inventory): the box is tag_lines x tag_line_height tall, 60 px at baseline. A world_map UI data file key; Campaign Level Data B5e."
+    added: 2026-11-29
+    revised: ""
+  - name: tag_line_height
+    status: active
+    source: design/ux/world-map.md
+    referenced_by:
+      - design/ux/world-map.md
+      - design/gdd/campaign-level-data.md
+    value: 30
+    unit: px
+    notes: "Line height of the node name tag's 24 px type (World Map UX spec, Component Inventory). Provisional until art bible section 7. A world_map UI data file key; Campaign Level Data B5e."
+    added: 2026-11-29
     revised: ""
   - name: balance_cap
     status: active
@@ -1609,6 +1760,16 @@ constants:
     unit: seconds
     notes: "Range 1.0 to 4.0. How long the unlock reveal stays unless a tap or Back ends it (Collection and Upgrade Screens rule 8)."
     added: 2026-11-26
+    revised: ""
+  - name: reveal_min_time
+    status: active
+    source: design/gdd/collection-upgrade-screens.md
+    referenced_by:
+      - design/gdd/collection-upgrade-screens.md
+    value: 0.3
+    unit: seconds
+    notes: "Range 0 to 1.0. How long an unlock reveal ignores taps and Back after it starts, so the tap on Yes or a stray second tap cannot skip it; the reveal starts when the confirmation box has finished closing (Collection and Upgrade Screens rule 8; decided 2026-11-29). Never more than reveal_time."
+    added: 2026-11-29
     revised: ""
   - name: upgrade_flare_time
     status: active

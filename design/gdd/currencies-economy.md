@@ -301,7 +301,7 @@ The wallet draws nothing and plays nothing; it raises `currency_changed` and the
 
 - **A gain is watched.** The count rises to its new value in view of the player instead of jumping, so the reward is seen arriving. The screen that shows it owns the timing.
 - **A purchase is instant and certain.** The spend and its result happen on the frame of the tap: the count falls, the thing bought changes, and nothing waits on a spinner. A purchase never half-happens (rule 9).
-- **Short is known before the tap.** A price the player cannot pay looks unaffordable before they touch it. Tapping it says how much is missing, and never opens a shop: nothing is for sale.
+- **Short is known before the tap.** A price the player cannot pay looks unaffordable before they touch it. How much is missing is always shown beside it (the "N more" line), not only after a tap; a tap on the disabled button nudges that line once and never opens a shop: nothing is for sale (decided 2026-11-29, `design/ux/collection.md`).
 - **Nothing is ever taken back.** No tax, no decay, no loss on defeat, no refund to regret. A balance only falls when the player chooses to spend it.
 
 ## UI Requirements

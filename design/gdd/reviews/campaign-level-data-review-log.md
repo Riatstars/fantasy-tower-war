@@ -206,3 +206,78 @@ Prior verdict resolved: Yes
 Findings:
 - none
 Reviewed-Content-Hash: design/gdd/campaign-level-data.md ec5408f1966c365ddc0248bbe7d7eb494068469f
+
+## Review — 2026-11-29 — Verdict: NEEDS REVISION
+Review mode: lean · Workflow: standard
+Scope signal: M
+Specialists: none (lean mode)
+Blocking items: 5 | Recommended: 11
+Prior verdict resolved: n/a (first pass since the 2026-11-26 cross-GDD flag)
+Summary: Session 53, Fable level-designer agent. C6 resolved; the design is sound and its arithmetic recomputes.
+- [BLOCKING] B5 / OQ8 did not adopt the World Map UX spec (fixed: B5a, B5c-B5e; B5b an art-pass check and a fixed 180 px x 2-line tag box with the UAT-2 star row reserved, user decisions 2026-11-29; AC9c; OQ8 closed)
+- [BLOCKING] Duplicate AC14b-d (fixed: AC14e-g)
+- [BLOCKING] Citations of text that does not exist (fixed)
+- [BLOCKING] keep_hit_radius range 48-120 contradicted its owner (fixed: 48-90)
+- [BLOCKING] Dependencies not bidirectional for Level HUD, Unit Roster & Stats, Faction Collection & Unlocks (fixed)
+- [RECOMMENDED] 11 items, applied; rule 13 proof at unit card level 1 and loaded ids only (user decisions 2026-11-29)
+Receipt note: stamped right after the review, before the revision.
+Reviewed-Content-Hash: design/gdd/campaign-level-data.md bebcb032b99be10cc46b6249f5c71444ed208aca
+Reviewed-Content-Hash: design/registry/entities.yaml 56f55fcee9ad89bc98d22209db730717ff36170d
+Reviewed-Content-Hash: .claude/skills/design-review/SKILL.md c1afa55116b1c2f752e01f9d6deb637beae8e7a9
+Reviewed-Content-Hash: design/ux/world-map.md 95ee778332932bf70c6529a3b5073efceb929a07
+Reviewed-Content-Hash: design/gdd/gdd-cross-review-2026-11-26.md 2fc82b5cef9b1df49a905422e4b1147e4628e88f
+Reviewed-Content-Hash: design/gdd/world-map-regions.md 4dddf751d788e862c3a8a64de670594d96221f2d
+Reviewed-Content-Hash: design/gdd/rope-links.md 4d5f475dd6a00d149e9ce7cc4383c8749fe07999
+Reviewed-Content-Hash: design/gdd/touch-mouse-input.md 05a780ed0f2cae84a413e0a0502e50e4b2a13475
+Reviewed-Content-Hash: design/gdd/keep-levels.md a2d108347a1e51c7cc69b47bdbcdaa66f653f428
+Reviewed-Content-Hash: design/gdd/rival-ai.md a268b219681f1dd819a58406efd766d011efc2c8
+Reviewed-Content-Hash: design/gdd/level-state-match-flow.md ddff5db2a4a6a372b09ea5763d6ac22d992e43b2
+Reviewed-Content-Hash: design/gdd/save-progress.md 40a7b531da799908f59e8d1d204cd7e495f1cc90
+Reviewed-Content-Hash: design/gdd/troop-marching-clashes.md 0c3e54851a4da9ed59b5bb51815cde2a7a074b41
+Reviewed-Content-Hash: design/gdd/stars-rewards.md d80bf055100072aca29ff615f7e4b6b478603b0f
+Reviewed-Content-Hash: design/gdd/currencies-economy.md d8e3e9ac98217cda1dd46c6faf1e36dd34315680
+Reviewed-Content-Hash: design/gdd/faction-collection-unlocks.md 5918734c168b2dc864898a96c74e8c20ea9d1698
+Reviewed-Content-Hash: design/gdd/unit-roster-stats.md ab3543c1c3e7ddc8ef085c8829eb582bc2d8c0a1
+Reviewed-Content-Hash: design/gdd/level-hud.md 3dab75f45bb02b94181989b121b60885218cd977
+Reviewed-Content-Hash: design/gdd/troop-generation.md 72af1dc0428b02c63f64581a5493a96f5511376d
+Reviewed-Content-Hash: design/gdd/factions.md 4bb70bfe8a635475dbfd322e6083875ea33a1e61
+Reviewed-Content-Hash: design/gdd/screen-flow-scene-manager.md bfc1801b73d360524a93f7f0e995fb88d4b4cdaf
+Reviewed-Content-Hash: design/gdd/systems-index.md 0a0d41b3688b630919d0308a782ccfc66b7f398d
+
+## Review — 2026-11-29 — Verdict: NEEDS REVISION
+Review mode: lean · Workflow: standard
+Scope signal: M
+Specialists: none (lean mode)
+Blocking items: 3 | Recommended: 9
+Prior verdict resolved: Yes (all five)
+Summary: Re-review (session 53, fresh Fable level-designer agent). Content, F1-F3, B2, B6 (H1, H2) and AC5-AC9c re-derive from prototypes/tower-war/config.js.
+- [BLOCKING] B6 / H2: radius differed from Level HUD H2 (user decision 2026-11-29: H2 at keep_hit_radius; a press inside the Pause square goes to Pause; being fixed)
+- [BLOCKING] AC20: "11 logical px" stale (12 at plaque_font_px 24; being fixed)
+- [BLOCKING] B5 cites a world_map data file and sizes World Map rule 14 does not name; corner bounds have no keys (being fixed)
+- [RECOMMENDED] 9 items
+Receipt note: not stamped; the revision began as soon as the review ended.
+
+## Review — 2026-11-29 — Verdict: APPROVED
+Review mode: lean · Workflow: standard
+Scope signal: M
+Specialists: none (lean mode)
+Blocking items: 0 | Recommended: 8
+Prior verdict resolved: Yes (all three)
+Summary: Round-3 re-review (session 53, fresh Fable level-designer agent). H2 at keep_hit_radius with AC9d, AC20 12 px, B5 citing the UX spec with eleven registered world_map keys; every Green Vale B5/B6/H1/H2 number re-derives from config.js. The review found one blocking item, AC9d mis-stating which warnings its test keeps raise; it was fixed with the reviewer's wording and the same reviewer confirmed it (APPROVED after the AC9d fix). Header Status was set to Approved before the stamp. Full report kept in session 53 scratchpad re-reviews-3/campaign-level-data.md.
+- [RECOMMENDED] B5e l.171: a name tag can cover another node (same x, 104 px down) and no check sees it
+- [RECOMMENDED] B5e: is tag_top_offset read from data or computed from node art size
+- [RECOMMENDED] F2: keep_hit_radius above ~82.9 px raises H2 on gv-04 / gv-03, well inside the 48-90 range
+- [RECOMMENDED] Edits list: edit 13 is mostly applied (Level HUD Interactions row remains)
+- [RECOMMENDED] Interactions l.92: owner cell should add H2 and the Pause square
+- [RECOMMENDED] Dependencies l.210: Save & Progress status now Approved
+- [RECOMMENDED] Registry: plaque_font_px referenced_by lacks this GDD
+- [RECOMMENDED] Header: "Last Verified 2026-11-22" stale
+Reviewed-Content-Hash: design/gdd/campaign-level-data.md 38e9a803665643cfc5505612257675fc5548f873
+Reviewed-Content-Hash: design/registry/entities.yaml 0261a201f418c9adaaac65fc00e617f84accc113
+Reviewed-Content-Hash: .claude/skills/design-review/SKILL.md c1afa55116b1c2f752e01f9d6deb637beae8e7a9
+Reviewed-Content-Hash: design/ux/world-map.md c2069c21dbdc2a23d1eb66bb2c5f19821d1df06e
+Reviewed-Content-Hash: design/gdd/level-hud.md fb4dca8afc458635c681b29735b629a3360c4195
+Reviewed-Content-Hash: design/gdd/touch-mouse-input.md 639301a91b668d9bf0cbb4e4dfafcb3db95f4ed9
+Reviewed-Content-Hash: design/gdd/world-map-regions.md 86129a645f102973ac452e6311950a68a2acf893
+Reviewed-Content-Hash: design/gdd/systems-index.md d121c3bf4dc8b7b41b39f9cc662f8c86b6e7130e
+Reviewed-Content-Hash: prototypes/tower-war/config.js 3568e00bd4b74dba537024bce9fab97661938481

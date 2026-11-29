@@ -61,7 +61,7 @@ back button and background events would have no single place to be handled.
    - in the confirmation box: answers No;
    - in Settings: closes it (back to where it was opened);
    - in a message box: Continue;
-   - in the Collection (UAT-2): goes to the World Map; during its unlock reveal, Back ends the reveal instead (Collection & Upgrade Screens rule 8);
+   - in the Collection (UAT-2): goes to the World Map; during its unlock reveal, Back is ignored for the reveal's first `reveal_min_time` (0.3 s) and after that ends the reveal instead, never leaving the screen (Collection & Upgrade Screens rule 8);
    - on the World Map and on the Title: ignored.
 
    While Level State reports `pause_allowed` false (its Ending, from the deciding step until the result
@@ -102,7 +102,7 @@ back button and background events would have no single place to be handled.
 | Title | Tap Start | World Map |
 | World Map | Tap an unlocked level node | Level (payload: level id) |
 | World Map | Collection button (UAT-2) | Collection |
-| Collection | Its Back control, Back | World Map (during its unlock reveal, Back ends the reveal instead) |
+| Collection | Its Back control, Back | World Map (during its unlock reveal, Back is ignored for `reveal_min_time`, then ends the reveal instead) |
 | Collection | Unlock on a race the player can afford | Confirmation overlay (Unlock), over the Collection |
 | Confirmation (Unlock) | Yes | Collection (the Collection calls Faction Collection & Unlocks' `unlock`; the reveal is the Collection's own) |
 | Confirmation (Unlock) | No, Back | Collection |
@@ -140,6 +140,7 @@ Any trigger not in this table is ignored. While a transition is in progress ever
 | Touch & Mouse Input | both | In: `back_pressed` (Esc, treated as Back) and `pause_pressed` (P, treated as the Pause button). Out: input lock during transitions; which screen is current, so input is routed to it | Touch & Mouse Input |
 | Level HUD | in | `pause_pressed` from the HUD's Pause button (its rule 11), the same event as Input's P key; the HUD hides the button while Level State reports `pause_allowed` false (added 2026-11-22) | Level HUD raises; Screen Flow acts |
 | Audio | out | "Screen changed" and "overlay opened" events so music can change | Screen Flow raises, Audio reacts |
+| World Map & Regions, Collection & Upgrade Screens | (through Menus & Screens) | The moment an overlay, the confirmation box or a message box has finished closing (added 2026-11-29): Menus & Screens raises `overlay_closed(kind)` on the frame its `overlay_fade` close ends (Menus & Screens Interactions, Visual/Audio). The World Map starts a waiting conquest sequence on it (its rule 6); the Collection starts the unlock reveal on it once no message box is open (its rule 8) | Menus & Screens raises; Screen Flow owns the fade timing; the screens react |
 | Settings, Collection & Upgrade Screens | out | Settings' entries are in the table; its GDD adds its contents. The Collection's entries (UAT-2) are in the table; it asks for the confirmation box for an unlock | Their own GDDs |
 | Save & Progress | both | In: one-time message events (restored from backup, could not be read, newer version, could not be saved), each shown as a message box; the Delete progress confirmation is Screen Flow's box. Out: on Yes in the UAT-1 newer-version confirmation, Screen Flow calls Save's `delete_progress()` (its one write, the direction-rule exception, rule 12). Progress is written by Level State and Stars & Rewards before the result overlay opens; Screen Flow records nothing else | Save & Progress raises and deletes; Screen Flow shows and calls `delete_progress()` |
 
@@ -158,7 +159,7 @@ None. This system defines no numeric rule: its rules are about which screen foll
 - **If the app goes to the background on the Title, World Map, Settings or an overlay**: nothing changes; if a Pause is already open it stays open.
 - **If the phone shows a system dialog or call that takes focus without sending a background event**: Mobile Platform Integration reports it as a background event; Screen Flow treats it the same way (Core Rule 7). Until that GDD exists this is a provisional contract.
 - **If the match ends on the same step as a Back or background event**: that step is the deciding step, so `pause_allowed` is already false and Pause does not open; the result overlay is requested after Level State's end delay.
-- **If World Map & Regions is playing a conquest or fog-clear sequence**: Settings (Vertical Slice) is not offered on the map until the sequence ends; no message can be raised during a sequence, because World Map writes nothing then (World Map & Regions rules 6 and 9: it records after the fog clear and defers its map-position write until Idle), and World Map starts a sequence only when no overlay or message box is open (its rule 6).
+- **If World Map & Regions is playing a conquest or fog-clear sequence**: Settings (Vertical Slice) and the Collection button (UAT-2) are not offered on the map until the last sequence has ended and the map is Idle (World Map & Regions rule 6: both buttons are drawn only in Idle), so no overlay opens over a sequence and the map is not left during one; no message can be raised during a sequence, because World Map writes nothing then (World Map & Regions rules 6 and 9: it records after the fog clear and defers its map-position write until Idle), and World Map starts a sequence only when no overlay or message box is open (its rule 6).
 - **If Level State asks for a result overlay twice**: the second report is ignored; the first overlay stays.
 - **If *Next level* is requested but there is no next level, it is in another region, or it is locked** (a stale or forged request): ignored and logged; the button is not shown in that case.
 - **If a screen is requested that does not exist in this build** (for example Settings before Vertical Slice): ignored and logged, and a development build stops as for Rule 2; no button should offer it.

@@ -208,3 +208,42 @@ Reviewed-Content-Hash: design/gdd/stars-rewards.md 06a5508c1b64e7f454d02e5f8330a
 Reviewed-Content-Hash: design/gdd/menus-screens.md 30785c884d3ce0887874e26e7f2fb98cda61df24
 Reviewed-Content-Hash: design/gdd/systems-index.md c1538ea6f13c15eb059833d6e70295ae1886e837
 Reviewed-Content-Hash: design/art/art-bible.md 4f1539e1dd7e942c345b39861830a39fe77ba283
+
+## Review — 2026-11-29 — Verdict: NEEDS REVISION
+Review mode: lean · Workflow: standard
+Scope signal: M
+Specialists: none (lean mode)
+Blocking items: 3 | Recommended: 13
+Prior verdict resolved: n/a (re-review after the 2026-11-29 revision to match design/ux/level-hud.md)
+Summary: Session 53, fresh Fable ux-designer agent. F1, F3, H1 bands 97/87/77 and H2 clearances 4.93 / 5.17 px recompute.
+- [BLOCKING] H2 radius keep_touch_radius vs Campaign Level Data B6 and the registry keep_hit_radius (user decision 2026-11-29: H2 at keep_hit_radius; a press inside the Pause square goes to Pause; being fixed)
+- [BLOCKING] Ghost drag (rule 13): no criterion, no clock, restart on release missing (being fixed: AC28, armed_ghost_delay)
+- [BLOCKING] Clash sparks "gold" vs art bible and Troop Marching "steel" (being fixed)
+- [RECOMMENDED] 13 items
+Receipt note: not stamped; the revision began as soon as the review ended.
+
+## Review — 2026-11-29 — Verdict: APPROVED
+Review mode: lean · Workflow: standard
+Scope signal: M
+Specialists: none (lean mode)
+Blocking items: 0 | Recommended: 4 (each a design choice)
+Prior verdict resolved: Yes (all three)
+Summary: Round-3 re-review (session 53, fresh Fable ux-designer agent). H2 at keep_hit_radius, steel sparks and the ghost clock resolved; F1-F3, H1 (213; bands 97/87/77) and H2 (4.93 / 5.17 px) recompute. It found one blocking item: rule 13 hid the ghost "on any press" but Input published no press to the HUD, and a Pause or Resume tap read as a press contradicted AC28. Fixed with the reviewer's changeset (Input publishes pointer_active, UI-control presses never set it; rule 13, AC28, both Interactions rows, the UX spec), applied by session 53 (the reviewer declined to edit on a relayed approval) together with 5 recommended edits (AC29 fixture, bar_width_px 300-584, F3 wording, art bible l.91, registry). The same reviewer re-read all 14 applied edits: APPROVED after the rule 13 press fix. Header Status was set to Approved before the stamp. Full report kept in session 53 scratchpad re-reviews-3/level-hud.md.
+- [RECOMMENDED] Beat "never suppressed" vs the capture case that drops it (level-hud l.155, l.214; troop-generation l.245): which rule wins
+- [RECOMMENDED] "+N" colour and outline on terrain (art-director)
+- [RECOMMENDED] Ghost target when the level has no neutral keep, or F6 would redirect it
+- [RECOMMENDED] F1: the rival's 1 px minimum with no neutrals (changes the registered strength_bar formula); also the player's Heraldic Gold slot rune vs the art bible
+Reviewed-Content-Hash: design/gdd/level-hud.md d5269449416b393034009ae0fa2ed8b0f2797f78
+Reviewed-Content-Hash: design/registry/entities.yaml a9d9fde8efa81ffdaaecaae268a578ade8673801
+Reviewed-Content-Hash: .claude/skills/design-review/SKILL.md c1afa55116b1c2f752e01f9d6deb637beae8e7a9
+Reviewed-Content-Hash: design/ux/level-hud.md 9061d2eda54e0f111fabfa65b1479fbcb364cccc
+Reviewed-Content-Hash: design/gdd/touch-mouse-input.md 7dfc316c63fdab93996a242ec9428d451de6228d
+Reviewed-Content-Hash: design/gdd/campaign-level-data.md 38e9a803665643cfc5505612257675fc5548f873
+Reviewed-Content-Hash: design/gdd/menus-screens.md 254cdaf126470bcca0288f3532524abbe1b63615
+Reviewed-Content-Hash: design/gdd/troop-marching-clashes.md 17fa15fb9c75407ca1571cd22c51e361c88bd269
+Reviewed-Content-Hash: design/gdd/troop-generation.md 72af1dc0428b02c63f64581a5493a96f5511376d
+Reviewed-Content-Hash: design/gdd/keep-levels.md c880fa233635ab531891c0c7b4307992aa3685b5
+Reviewed-Content-Hash: design/gdd/level-state-match-flow.md fecf03f1ab9bef845559ddf4ef1be12a95f79ab0
+Reviewed-Content-Hash: design/art/art-bible.md f67093c8e2f6049484dd6b25f61f285e14bd2b05
+Reviewed-Content-Hash: prototypes/tower-war/config.js 3568e00bd4b74dba537024bce9fab97661938481
+Reviewed-Content-Hash: design/gdd/reviews/level-hud-review-log.md 144cc604dec0bf236d8ee195014fb16ebab2e24b
