@@ -39,7 +39,7 @@ Faction Collection & Unlocks keeps the player's collection of races: which ones 
 14. **The collection view.** `collection()` returns, for each loaded race in `order`: its id, its state, and for a Locked race its price and the answer of `can_unlock`. It is the one read the Collection screen needs; names, crests and trait text come from Factions.
 15. **The rival is not bound by the collection.** The rival plays its region's race whether or not the player owns it (Factions rule 12), so the player may meet a race before unlocking it.
 16. **Old saves.** This GDD adds one migration step (Save & Progress rule 9) that creates `collection` with `unlocked` empty and `active` `human`. It reads no other block and grants nothing, so its place among the UAT-2 steps does not matter.
-17. **Delete progress and read-only sessions.** `delete_progress()` gives a fresh profile: `unlocked` empty, `active` `human`. In a session where Save & Progress refuses to write (its rule 9) unlocks and choices work in memory and are not kept, like the diamonds spent on them.
+17. **Delete progress and read-only sessions.** `delete_progress()` gives a fresh profile: `unlocked` empty, `active` `human`. This system listens to Save & Progress' `profile_reset` (its rule 11) and reads its block again. No `active_race_changed` is raised for a reset. In a session where Save & Progress refuses to write (its rule 9) unlocks and choices work in memory and are not kept, like the diamonds spent on them.
 18. **Not this system's.** What a race is and does belongs to Factions; the price and the wallet to Currencies & Economy; the layout, the confirmation box and every animation to Collection & Upgrade Screens; card levels to Unit Cards & Upgrades. This system answers who the player owns, who they lead, and whether an unlock went through.
 
 ### States and Transitions
@@ -219,11 +219,11 @@ Collection & Upgrade Screens owns the layout. This GDD requires the following on
 | design/art/art-bible.md | §1 | Splash art is the payoff |
 | game-concept.md | Pillar 3; § Army | Diamonds show as unlocked races |
 
-**Edits other documents need as a result of this GDD** (none applied; each is another session's document or waits for the player's approval):
+**Edits other documents need as a result of this GDD** (3 applied 2026-11-29 after the cross-GDD review; each of the others is another session's document or waits for the player's approval):
 
 1. `factions.md` (session 39): rule 11, the Interactions row and the Dependencies row for this GDD are no longer provisional; the edge case "the saved active race is not owned" is settled by rule 11 here (replaced by `human`, reported as a change and written at the end of that frame).
 2. `currencies-economy.md` (session 7a): the rows for this GDD are no longer provisional (Interactions, Depended on by, Cross-References). Adopt C1 as an invariant of its own (the cheapest `diamonds` race costs no more than the first region with levels pays), so its loader checks and repairs it with E1–E5; until then C1 is log-only here. E5 already covers the reach of the whole campaign, and `race_unlock_cost` already returns none for a race with no price.
-3. `save-progress.md`: name the `collection` block (`unlocked`, `active`) and its migration step among the UAT-2 blocks.
+3. `save-progress.md` (applied 2026-11-29): name the `collection` block (`unlocked`, `active`) and its migration step among the UAT-2 blocks.
 4. `screen-flow-scene-manager.md`: the confirmation box is also used for an unlock, with the text in UI Requirements; its rule on screens says the Faction Collection and card-upgrade screens "join in Alpha", and they are MVP (UAT-2).
 5. `campaign-level-data.md` (session 7a): name this GDD as a reader of the region list, its `order` and which regions have levels (soft).
 6. `design/registry/entities.yaml` (session 7a): register the formulas `unlock_shortfall` and `collection_reach` (variables `diamonds_available`, `race_unlock_cost`); add this GDD to `referenced_by` of `race_unlock_cost`, `race_cost`, `region_diamonds`, `diamonds_available`, `balance` and `balance_cap`.

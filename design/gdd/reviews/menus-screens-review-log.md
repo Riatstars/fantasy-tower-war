@@ -100,3 +100,76 @@ Reviewed-Content-Hash: design/gdd/campaign-level-data.md 9ae28ab7df06f5a9268a397
 Reviewed-Content-Hash: design/gdd/touch-mouse-input.md ae3160009d7bceb2d0857fcdaf7236602ed146c8
 Reviewed-Content-Hash: design/gdd/level-hud.md 7cfd316d24c5f36fa273a5aa2d0e3535b4019c93
 Reviewed-Content-Hash: design/art/art-bible.md 4f1539e1dd7e942c345b39861830a39fe77ba283
+
+## Review — 2026-11-29 — Verdict: NEEDS REVISION
+Review mode: lean · Workflow: standard
+Scope signal: M
+Specialists: none (lean mode; review run on a Fable game-designer agent, session my-game-tower-war-c7)
+Blocking items: 1 | Recommended: 10
+Summary: Re-review after /review-all-gdds 2026-11-26 (C2) and the reward-chain changeset of 2026-11-29. C2 is resolved: rule 4, rule 12, the Stars row and AC18 match Stars & Rewards' `win_report()` on source, goal order, the four look names, the no-time-goal case, one gold line, no diamond line and the UAT-1 fallback; no new contradiction with Level State, Save, World Map, Currencies or Collection & Upgrade Screens. One shared gap blocked: "a goal this attempt met shown as met" had no look, no rule and no test, and the keeps-lost line was undefined for a held `clean`. Revised the same day (user-approved): four looks only (new F4 star look, F5 reward lines), plus all 10 recommendations; Stars & Rewards wording sent to the session holding it.
+Prior verdict resolved: Partly (C2 yes; of the 2026-11-22 recommendations, F3 done in the GDD, task-list moot, Level HUD dependency, `min_font_px` and AC15 still open until this revision)
+Findings:
+- [BLOCKING] Rule 4 / AC18: "shown as met even when already held" has no fifth look; AC18 expects held-and-met and held-and-not-met to draw the same; keeps-lost line undefined for a held `clean` (fixed: four looks only, F4, F5, AC18 cases)
+- [RECOMMENDED] Rule 12 / AC18: the "calls only" list omits Campaign Level Data lookups; "that getter" lost its referent (fixed)
+- [RECOMMENDED] Rule 4: when `win_report()` is read, and an empty or absent report (fixed: read once on open, edge cases)
+- [RECOMMENDED] Rule 4 / F5: gold line wording, zero cases, number format, `balance_cap`; where `star_time` sits (fixed: F5)
+- [RECOMMENDED] Header / Dependencies: stale status and dates; Level HUD, Faction Collection & Unlocks, Collection & Upgrade Screens missing; bidirectional check stale; index row 13 lacks Stars (fixed)
+- [RECOMMENDED] Registry: `time_format` still the float form; F3 negative `t`; `min_font_px` not tabled or registered (fixed)
+- [RECOMMENDED] Rule 11: splash sentence contradicts the art bible, World Map and Collection (third time logged; fixed)
+- [RECOMMENDED] Visual/Audio: star fill and gold count-up have no timing or input rule (fixed: `star_fill_time`, `gold_count_time`, AC19)
+- [RECOMMENDED] AC6: second clause loose (fixed)
+- [RECOMMENDED] AC15: judged by eye (fixed: contrast ratios)
+- [RECOMMENDED] Edge cases: a held `time` on a level that later has no `star_time` (fixed: held wins, F4)
+Notes: the target and registry stamps below are rebuilt copies of the bytes as reviewed (the revision was applied after the review; rebuilt menus-screens.md is 36,709 bytes, the reviewed size); the other files are stamped as they stood when this entry was written.
+Reviewed-Content-Hash: design/gdd/menus-screens.md f3c59677b533c2f075cd7908b655373c014a7db1
+Reviewed-Content-Hash: design/registry/entities.yaml c4d2d81c1a4e6111d3effd55c48073ed30a18838
+Reviewed-Content-Hash: .claude/skills/design-review/SKILL.md c1afa55116b1c2f752e01f9d6deb637beae8e7a9
+Reviewed-Content-Hash: design/gdd/stars-rewards.md d68e02387dd25cb10e59979e6563b80084a01be3
+Reviewed-Content-Hash: design/gdd/level-state-match-flow.md ddff5db2a4a6a372b09ea5763d6ac22d992e43b2
+Reviewed-Content-Hash: design/gdd/screen-flow-scene-manager.md 18ace6decf10af0df7576ac8398e874d435b9b87
+Reviewed-Content-Hash: design/gdd/save-progress.md 40a7b531da799908f59e8d1d204cd7e495f1cc90
+Reviewed-Content-Hash: design/gdd/world-map-regions.md a783eaa461727bde1c147ff79f06a51390bf1253
+Reviewed-Content-Hash: design/gdd/currencies-economy.md d8e3e9ac98217cda1dd46c6faf1e36dd34315680
+Reviewed-Content-Hash: design/gdd/collection-upgrade-screens.md a5f3d0cd30cfb02e62156dbbce92f60f07012c9f
+Reviewed-Content-Hash: design/gdd/faction-collection-unlocks.md 5918734c168b2dc864898a96c74e8c20ea9d1698
+Reviewed-Content-Hash: design/gdd/campaign-level-data.md bebcb032b99be10cc46b6249f5c71444ed208aca
+Reviewed-Content-Hash: design/gdd/touch-mouse-input.md 05a780ed0f2cae84a413e0a0502e50e4b2a13475
+Reviewed-Content-Hash: design/gdd/level-hud.md 3dab75f45bb02b94181989b121b60885218cd977
+Reviewed-Content-Hash: design/gdd/systems-index.md d26c708e4a7ec78864616a17ac833afbf0ca11e3
+Reviewed-Content-Hash: design/gdd/game-concept.md 936cf985fc96e306679c0fef7894f898eb4f728c
+Reviewed-Content-Hash: design/art/art-bible.md 4f1539e1dd7e942c345b39861830a39fe77ba283
+Reviewed-Content-Hash: design/ux/world-map.md 46ab9a55122dcdc64a7fc56a82ddf63dc6e6cc8c
+Reviewed-Content-Hash: design/gdd/gdd-cross-review-2026-11-26.md 2fc82b5cef9b1df49a905422e4b1147e4628e88f
+
+## Review — 2026-11-29 — Verdict: APPROVED
+Review mode: lean · Workflow: standard
+Scope signal: M
+Specialists: none (lean mode)
+Blocking items: 0 | Recommended: 7
+Prior verdict resolved: Yes
+Summary: Re-review (session 53, Fable ux-designer agent). The prior blocker (four star looks only, F4, AC19) and the 10 applied items hold; registry values and ranges match; no rule conflict with the nine named GDDs. Full report kept in session 53 scratchpad design-reviews/menus-screens.md.
+- [RECOMMENDED] Rule 4 / AC19: when the star fill starts is unstated, and no AC checks star_fill_time or gold_count_time
+- [RECOMMENDED] Edits list: add an edit for Screen Flow l.230 / l.233 (applied 2026-11-29 by session 53, user-approved)
+- [RECOMMENDED] Level HUD dependency is one-directional (its Interactions row says none; its "Depended on by" omits Menus)
+- [RECOMMENDED] Rule 11 "the strength bar's row" vs "the strip" (l.62, 162, 183): neither measurable nor tested
+- [RECOMMENDED] Dependencies: stale World Map status; edit 9 not marked applied; Stars & Rewards rows l.75, l.186 omit two lines
+- [RECOMMENDED] Registry referenced_by for star_fill_time and gold_count_time lacks stars-rewards.md
+- [RECOMMENDED] Currencies & Economy (gold number format) missing from Dependencies and Interactions; no AC for the thousands format
+Receipt note: screen-flow-scene-manager.md is stamped after the l.230 / l.233 wording fix this review recommended (applied while it ran); all other files as they stood minutes after the review.
+Reviewed-Content-Hash: design/gdd/menus-screens.md d7b82413eb8870b2a3d433b12b045fec171aa09e
+Reviewed-Content-Hash: design/registry/entities.yaml 56f55fcee9ad89bc98d22209db730717ff36170d
+Reviewed-Content-Hash: .claude/skills/design-review/SKILL.md c1afa55116b1c2f752e01f9d6deb637beae8e7a9
+Reviewed-Content-Hash: design/gdd/screen-flow-scene-manager.md bfc1801b73d360524a93f7f0e995fb88d4b4cdaf
+Reviewed-Content-Hash: design/gdd/level-state-match-flow.md ddff5db2a4a6a372b09ea5763d6ac22d992e43b2
+Reviewed-Content-Hash: design/gdd/save-progress.md 40a7b531da799908f59e8d1d204cd7e495f1cc90
+Reviewed-Content-Hash: design/gdd/world-map-regions.md 4dddf751d788e862c3a8a64de670594d96221f2d
+Reviewed-Content-Hash: design/gdd/campaign-level-data.md bebcb032b99be10cc46b6249f5c71444ed208aca
+Reviewed-Content-Hash: design/gdd/touch-mouse-input.md 05a780ed0f2cae84a413e0a0502e50e4b2a13475
+Reviewed-Content-Hash: design/gdd/stars-rewards.md d80bf055100072aca29ff615f7e4b6b478603b0f
+Reviewed-Content-Hash: design/gdd/level-hud.md 3dab75f45bb02b94181989b121b60885218cd977
+Reviewed-Content-Hash: design/gdd/faction-collection-unlocks.md 5918734c168b2dc864898a96c74e8c20ea9d1698
+Reviewed-Content-Hash: design/gdd/currencies-economy.md d8e3e9ac98217cda1dd46c6faf1e36dd34315680
+Reviewed-Content-Hash: design/gdd/collection-upgrade-screens.md a5f3d0cd30cfb02e62156dbbce92f60f07012c9f
+Reviewed-Content-Hash: design/gdd/systems-index.md 0a0d41b3688b630919d0308a782ccfc66b7f398d
+Reviewed-Content-Hash: design/ux/world-map.md 95ee778332932bf70c6529a3b5073efceb929a07
+Reviewed-Content-Hash: design/gdd/reviews/menus-screens-review-log.md af15ca24fcb8bb6a74bdcfbbee6ccf38e36a8a95

@@ -90,6 +90,7 @@ A second pointer pressing while the state is not Idle or Locked is ignored and c
 | Rope Links | both | Out: `tie_released(from, to)`, `cut_tapped(rope)`, `cut_swiped(rope, t)`, the drag feedback and the swipe trail. In: the hit-test provider (every keep's centre point with its owner flag; the player's cuttable ropes as lane-adjusted segments) and `blocking_keep` (its F6) for target resolution. Preview legality (`tie_legal`) goes from Rope Links to Level HUD directly | Input defines the events; Rope Links supplies the provider and decides what each event means and whether it is legal |
 | Menus & Screens | out | The controls list text per device (UI Requirements; this GDD owns the key and draft wording, strings data file) and the touch minimum (I1) for its buttons. Menu buttons use the engine's UI controls; Input does not route them | Menus & Screens draws; this GDD owns the key and draft wording |
 | World Map & Regions | out | The touch minimum (I1) for level nodes. Nodes and fog use the engine's UI controls (rule 11); Input does not route them | World Map & Regions |
+| Collection & Upgrade Screens (UAT-2) | out | The touch minimum (I1) for its buttons and race cards. They use the engine's UI controls; Input does not route them | Collection & Upgrade Screens |
 | Level HUD | out | The drag feedback (including `over_origin`, rule 6) and the swipe trail, for drawing the rope preview and the swipe line; `hint_shown("cursor")` (rule 5). Preview legality comes from Rope Links, not Input | Level HUD draws |
 | Tutorial & Onboarding | out | The same gesture events, so the first-minute hint can tell that the first drag or cut was done | Tutorial & Onboarding |
 | Mobile Platform Integration | none | No direct link. App to background reaches Input as a lock from Screen Flow; a pointer cancelled by the operating system comes from the engine | Screen Flow and the engine |
@@ -283,6 +284,7 @@ Every system here that has a GDD (Screen Flow & Scene Manager, Rope Links, Level
 | Level HUD | Soft | The drag feedback and swipe trail for drawing the rope preview and the swipe line |
 | Menus & Screens | Soft | The controls list text per device and the touch minimum (I1) for its buttons |
 | World Map & Regions | Soft | The touch minimum (I1) for level nodes |
+| Collection & Upgrade Screens (UAT-2) | Soft | The touch minimum (I1) for its buttons and race cards |
 | Tutorial & Onboarding | Soft | Gesture events, to tell when the first drag or cut was done |
 | Campaign Level Data | Soft (a rule it must obey) | Invariant I2: keep spacing of at least twice `keep_hit_radius` |
 | Accessibility (Alpha) | Soft | `touch_radius_setting` (F1b) and `drag_threshold` as settings, within I1–I4 |

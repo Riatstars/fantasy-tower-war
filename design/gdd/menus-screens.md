@@ -1,9 +1,9 @@
 # Menus & Screens
 
-> **Status**: Approved (2026-11-22, lean /design-review; see its review log)
+> **Status**: In Review (revised 2026-11-29 after a lean /design-review: 1 blocking, 10 recommended; re-review pending)
 > **Author**: user + Claude
-> **Last Updated**: 2026-11-22
-> **Last Verified**: 2026-11-22
+> **Last Updated**: 2026-11-29
+> **Last Verified**: 2026-11-29
 > **Creative Director Review (CD-GDD-ALIGN)**: skipped — Lean mode
 > **Implements Pillar**: 3. Paint the map, grow the army (`design/gdd/game-concept.md` § Pillars): the Win overlay is where a level's reward is read; the Title and Pause keep the player "at the war table" (art bible §2)
 
@@ -11,7 +11,7 @@
 
 Menus & Screens draws every screen and overlay that is not the World Map or the Level: the Title, the Pause overlay, the Win and Lose overlays, the confirmation box, the message box and the transition cover (and, from the Vertical Slice, the Settings frame). It owns their layout, buttons and text, reads the result record and the stored best time to fill the Win and Lose overlays, and enables *Next level* from World Map's `is_unlocked`. It owns no flow (Screen Flow decides every move) and no data. It exists so a win is read as a reward and a loss as "again", in the frame register the art bible sets.
 
-> **Quick reference** — Layer: `Presentation` · Priority: `MVP` (UAT-1) · Key deps: `Screen Flow & Scene Manager, Level State & Match Flow, Save & Progress, World Map & Regions, Campaign Level Data, Touch & Mouse Input`
+> **Quick reference** — Layer: `Presentation` · Priority: `MVP` (UAT-1) · Key deps: `Screen Flow & Scene Manager, Level State & Match Flow, Save & Progress, World Map & Regions, Campaign Level Data, Touch & Mouse Input, Stars & Rewards (UAT-2)`
 
 ## Overview
 
@@ -24,16 +24,16 @@ Menus & Screens is the frame around the game: the screens and overlays the playe
 1. **Scope.** This GDD draws the Title, Pause, Win, Lose, Confirmation, Message box and the transition cover, and from the Vertical Slice the Settings frame (its contents are the Settings GDD's). The World Map screen is World Map & Regions'; the Level screen is Level HUD's; the UAT-2 Collection screens are their own GDD. Screen Flow owns every transition, payload and Back rule; this GDD never decides where a button goes, only how it looks and what it says. It owns no data: results come from Level State's record and Save & Progress, names from Campaign Level Data, unlock state from World Map.
 2. **The Title**: the heroes-and-gods splash (art bible §2) as the background; the game's name; a one-line tagline (placeholder "Rope your keeps. Take the table.", the prototype's; the writer owns it); the **Start** button (primary) going to the World Map (Screen Flow rule 9); the **controls list** for the current device (Touch & Mouse Input UI: touch — drag to tie, swipe or tap a rope to cut; computer — left-drag to tie, right-click or right-drag to cut); a small version string; a Settings button slot (Vertical Slice). There is no New game / Continue choice: one profile exists (Save & Progress), and Start always continues. Save's one-time messages show over the Title before anything else (Screen Flow rules 9, 12).
 3. **The Pause overlay**: the Level frozen beneath a Deep Wood dim at about 55% (art bible §4); a parchment panel with "Paused" and the level's title ("Green Vale 3 · Crossroads", Campaign Level Data); buttons **Resume** (primary), **Restart**, **Quit**; a Settings slot (Vertical Slice). Back and the Pause key both act as Resume (Screen Flow rule 6). Restart and Quit open the confirmation (rule 6 below; Restart keeps its confirmation, decided 2026-11-22).
-4. **The Win overlay**: the frozen table beneath a warm amber dim at about 45% so the conquered table shows through (art bible §2 Victory, §4); a header naming the level as taken ("Crossroads taken!"; the writer owns the form); **"Clear!"** above **this attempt's time** and the **best time**, as F1 ("Clear!" then "1:30.5 · best 1:12.0"; the same on every win, decided 2026-11-22: no "First clear!" or "New best!" variants); a **star row slot** that is empty in UAT-1 (decided 2026-11-22: no stars until Stars & Rewards exists; the slot keeps the layout stable); buttons **Next level** (primary, shown only when F2 is true) and **World Map**. Back acts as World Map (Screen Flow table). After a region's last level there is no *Next level* and the map plays the conquest (World Map rule 6).
+4. **The Win overlay**: the frozen table beneath a warm amber dim at about 45% so the conquered table shows through (art bible §2 Victory, §4); a header naming the level as taken ("Crossroads taken!"; the writer owns the form); **"Clear!"** above **this attempt's time** and the **best time**, as F1 ("Clear!" then "1:30.5 · best 1:12.0"; the same on every win, decided 2026-11-22: no "First clear!" or "New best!" variants); a **star row** in a fixed slot, filled from Stars & Rewards' read-only `win_report()` (its rule 8 and UI Requirements; decided 2026-11-26): three stars in the fixed order `win`, `time`, `clean`, each in one of four looks chosen by F4: *new* (first held by this win), *held* (held before this win, whatever this attempt did), *missed* or *unavailable* (the `time` star on a level with no `time` goal; never drawn as missed). There is no fifth look: what this attempt did is read from the lines under the time line (decided 2026-11-29): a **star time line** with the level's `star_time`, a **keeps-lost line** when the `clean` star draws missed, and a **gold line** (all three F5). There is no diamond line: diamonds show only in World Map's conquest sequence. The four star looks are Stars & Rewards' (its Visual/Audio) and the placement is the UX spec's. In a build without Stars & Rewards (UAT-1) the slot is empty and no gold line is drawn (decided 2026-11-22: the slot keeps the layout stable), so filling it never moves the buttons. The overlay reads `win_report()` once, when it opens, and draws from that copy until it closes (Stars & Rewards drops the report on the next `start(level_id)`, which *Next level* sends while the overlay is closing). The report is absent when the view model is given no Stars & Rewards provider (a UAT-1 build); an absent or empty report draws as UAT-1. From UAT-2 the new stars fill one by one (`star_fill_time` each), then the gold line counts up (`gold_count_time`); the buttons act from the end of the overlay fade and never wait for either, and a tap elsewhere on the overlay jumps both to their end. Buttons **Next level** (primary, shown only when F2 is true) and **World Map**. Back acts as World Map (Screen Flow table). After a region's last level there is no *Next level* and the map plays the conquest (World Map rule 6).
 5. **The Lose overlay**: a cool slate dim at about 60%, low contrast, no accent gold (art bible §2 Defeat: "regroup and go again, never shame"); a furled blue banner on a weathered card; a short header ("The keep fell."; writer); this attempt's time, shown and never stored (Level State rule 5); buttons **Retry** (primary, in blue and gold, the brightest thing on the card) and **World Map**. Back acts as World Map. The brief's revive (a rewarded ad or gems) is after UAT and would add one button here (Open Question 3).
 6. **The confirmation box**: one parchment box used for Quit, Restart, Delete progress and, from UAT-2, a race unlock (Screen Flow UI), with a text line per cause — Quit: "Leave this match? Its progress will be lost."; Restart: "Restart this level? Its progress will be lost."; Delete progress: Save & Progress' text; Unlock: Faction Collection & Unlocks' text, "Unlock the [race name] for [price] diamonds? This cannot be undone.", asked by Collection & Upgrade Screens (its rule 7) — and two buttons, **Yes** and **No**. **No is the default and matches Back**; No is drawn primary (the safe move is the forward move here), Yes in plain Dark Wood. Nothing destructive is ever one tap away.
 7. **The message box**: one text and a **Continue** button, over any screen (Screen Flow rules 11, 12). The newer-version message also has a **Delete progress** button (secondary), which opens the Delete confirmation (rule 6) with Save & Progress' newer-version text (its rule 11; UAT-1 has no Settings, decided 2026-11-22). Texts come from Save & Progress ("Your progress was restored from a backup", "Your progress could not be read and has been reset", "This save is from a newer version of the game. Progress this session will not be saved.", the write-failure text) and the load-failure error. Several messages show one after another (Screen Flow's queue). A message raised during Level State's Ending, while an overlay is open or during a transition waits, and shows over the next screen that has no overlay (Screen Flow rule 1), so a message box is never drawn over another overlay.
 8. **The transition cover**: one full-screen cover in dark wood and parchment, never black or white (Screen Flow Visual/Audio), faded in and out at Screen Flow's timings (about 0.15 s each). It carries no text or spinner in UAT-1; Screen Flow keeps it up while a screen loads.
 9. **Buttons.** Primary buttons are Royal Blue edged in Heraldic Gold; secondary buttons Dark Wood with a Light Wood bevel and a pressed state; Crimson is never a button colour (art bible §4). A button shows its press state on the frame of the tap (Screen Flow Game Feel). Every button is at least the touch minimum Touch & Mouse Input sets (about 9 mm; the accessibility GDD sets the final size). Every screen or overlay with a Back action shows a visible control for it (Screen Flow UI), so nothing depends on the phone's Back.
 10. **Text.** Every string on these screens comes from the strings data file (one plain file, one language in UAT-1; Localization is an after-UAT system, decided 2026-11-22) with room for 30% expansion kept for it; the strings data file holds the text; the GDD that defines a message owns its key, placeholders and draft wording; the writer owns the final wording; this GDD and Level HUD only draw it (Level HUD rule 15). The placeholders above are marked as such in the table. Times use F3's format. No text is drawn from code.
-11. **Layout.** Everything lays out inside the 720 × 1,280 portrait frame and respects the display's safe area. Overlay panels are centred, at most `panel_max_w` (600) px wide, and never cover the strength bar's row entirely on Pause (the player may read the state they paused in). The Title and overlays are the only places splash art appears (art bible Principle 3).
-12. **Read, never write.** The Win and Lose overlays read the result record Level State passes and the stored best time Save already merged, through Save's read-only getter `best_time(level_id)` (Level State rule 6 records before the overlay). This GDD never writes to any system and calls nothing else except World Map's `is_unlocked` (F2).
-13. **Data.** Dims, panel width (`panel_max_w`), `press_time` and button sizes are data (`menus.tres`); the fade times are Screen Flow's (`overlay_fade`, `cover_fade`, its Game Feel); strings are the table's. Nothing is hardcoded.
+11. **Layout.** Everything lays out inside the 720 × 1,280 portrait frame and respects the display's safe area. Overlay panels are centred, at most `panel_max_w` (600) px wide, and never cover the strength bar's row entirely on Pause (the player may read the state they paused in). Of the screens this GDD draws, only the Title and the Win overlay carry splash art (art bible Principle 3); the World Map's conquest sequence and the Collection's reveal are the other splash moments, owned by their GDDs.
+12. **Read, never write.** The Win and Lose overlays read the result record Level State passes and the stored best time Save already merged, through Save's read-only getter `best_time(level_id)` (Level State rule 6 records before the overlay). From UAT-2 the Win overlay also reads Stars & Rewards' read-only `win_report()` (rule 4; decided 2026-11-26), which describes the win Level State has just scored. This GDD never writes to any system. Of Save & Progress, Stars & Rewards, World Map and Level State it calls only three read-only getters: `best_time(level_id)`, `win_report()` and `is_unlocked` (F2). Campaign Level Data lookups (names, `next`, `region`) and the strings file are data reads.
+13. **Data.** Dims, panel width (`panel_max_w`), `press_time`, `star_fill_time`, `gold_count_time`, `min_font_px` and button sizes are data (`menus.tres`); the fade times are Screen Flow's (`overlay_fade`, `cover_fade`, its Game Feel); strings are the table's. Nothing is hardcoded.
 
 ### States and Transitions
 
@@ -58,7 +58,10 @@ During Opening and Closing, buttons are drawn but Screen Flow has input locked (
 | Campaign Level Data | in | Level name, region name and order for the Pause and result headers; `next(level)` | Campaign Level Data |
 | Touch & Mouse Input | in | Taps on buttons (through Screen Flow's routing); the controls list text per device; the touch minimum | Touch & Mouse Input |
 | Settings (Vertical Slice) | out | The Settings frame (panel, Close, Back) around the Settings GDD's contents; Delete progress hidden when opened from Pause | Settings owns contents |
-| Stars & Rewards (UAT-2) | in | Fills the Win overlay's star row and adds gold and diamond lines | Stars & Rewards |
+| Stars & Rewards (UAT-2) | in | `win_report()`, read-only, read once when the Win overlay opens, for its star row, star time line, keeps-lost line and gold line (rule 4, F4, F5). No diamond line: diamonds show in World Map's conquest sequence | Stars & Rewards owns the report; this GDD draws |
+| Level HUD | in | The strip's place, which the Pause panel never covers (edge case) | Level HUD |
+| Faction Collection & Unlocks (UAT-2) | in | The race-unlock confirmation text (rule 6) | Faction Collection & Unlocks |
+| Collection & Upgrade Screens (UAT-2) | out | The confirmation box for a race unlock (rule 6), button styles and `press_time` | Collection & Upgrade Screens asks; this GDD draws |
 | Audio (after UAT-1) | out | Events: `button_pressed`, `overlay_opened(kind)`, `overlay_closed(kind)` | Audio |
 | Strings data file | in | Every string on these screens (one plain file, one language in UAT-1) | The writer; Localization takes it over after UAT |
 | Accessibility (Alpha) | in | Button size and text size overrides; high-contrast dims | Accessibility |
@@ -102,7 +105,32 @@ The time_format formula is defined as:
 
 `format(t) = (n div 600) + ":" + two-digit ((n mod 600) div 10) + "." + (n mod 10)`
 
-**Variables:** `t` (float, s, to 0.1); `n` (int, whole tenths, ≥ 0). **Output Range:** "0:00.0" upward; a 3-minute level reads "3:00.0". **Example:** 90.5 → "1:30.5"; 72.0 → "1:12.0"; 60.3 → "1:00.3".
+**Variables:** `t` (float, s, to 0.1); `n` (int, whole tenths, ≥ 0). **Output Range:** "0:00.0" upward; a 3-minute level reads "3:00.0". `t` < 0 or not a number is a programming error: it is logged once and formatted as 0 ("0:00.0"). **Example:** 90.5 → "1:30.5"; 72.0 → "1:12.0"; 60.3 → "1:00.3".
+
+### F4. Star look (UAT-2)
+
+The star_look formula gives each of the three stars (`win`, `time`, `clean`, in that order) one look from the copy of `win_report()` read when the overlay opens. The first row that matches wins:
+
+| # | When | Look |
+|---|------|------|
+| 1 | the goal is *new* (first held by this win) | new |
+| 2 | the goal is *held* (held before this win), met this attempt or not | held |
+| 3 | the goal is `time` and the level's `star_time` is none | unavailable |
+| 4 | otherwise (the goal is not held) | missed |
+
+**Variables:** the report's per-goal *new* and *held* flags and its `star_time` (Stars & Rewards rule 8). The report's *met this attempt* flag changes no look (decided 2026-11-29: four looks only). **Output Range:** one of four looks per star; `win` is always *new* or *held* after a win. Row 2 before row 3 means a `time` goal held before a level lost its `star_time` draws *held* (Stars & Rewards keeps held goals when level data changes). **Example:** AC18's first report → `win` held, `time` held, `clean` new.
+
+### F5. Reward lines (UAT-2)
+
+Under F1's line, from the same report copy:
+
+| Line | Shown when | Draft text (writer owns; keys owned here) |
+|------|-----------|------------|
+| Star time | `star_time` ≠ none | "Star time " + format(`star_time`) (F3); key `win_star_time` |
+| Keeps lost | the `clean` star draws *missed* (F4) | "Keeps lost: [n]" with `n` = `keeps_lost`; key `win_keeps_lost` |
+| Gold | `total` > 0 | both parts > 0: "+[total] gold ([star] stars + [win] win)", key `win_gold_split`; one part > 0: "+[total] gold", key `win_gold` |
+
+**Variables:** `star_time` (s, whole tenths, or none); `keeps_lost` (int ≥ 0); `star` and `win` (int gold ≥ 0, the report's star gold and win gold); `total = star + win`. Numbers use Currencies & Economy's counter format (full amount, thousands separator). **Output Range:** 0 to 3 lines. A *missed* `clean` after a win means this attempt lost a keep, so the keeps-lost line always shows `n` ≥ 1; a `clean` held from an earlier win draws *held* and shows no keeps-lost line, whatever `keeps_lost` is. The gold line shows the full amount earned, even when `balance_cap` cut the add (Stars & Rewards edge case). **Example:** star 100, win 10 → "+110 gold (100 stars + 10 win)"; a replay that earns no new goal, win 10 → "+10 gold"; total 0 → no gold line.
 
 ### Timings and layout (data)
 
@@ -112,11 +140,14 @@ The time_format formula is defined as:
 | cover_fade | 0.15 s (each way) | 0.1–0.3 | Screen Flow (its Game Feel); read here, not restated as data |
 | press_time | 0.08 s | 0.05–0.15 | this GDD (`menus.tres`) |
 | panel_max_w | 600 px | 480–680 | this GDD (`menus.tres`, rule 11) |
+| star_fill_time | 0.25 s per new star | 0.1–0.5 | this GDD (`menus.tres`, rule 4; UAT-2) |
+| gold_count_time | 0.6 s | 0.3–1.0 | this GDD (`menus.tres`, rule 4; UAT-2) |
+| min_font_px | 18 px | 16–24 | this GDD (`menus.tres`, edge cases: the size text scales down to before it truncates) |
 | win_dim / lose_dim / pause_dim | 45% / 60% / 55% | ±10 points | art bible §4 |
 
 ### Boundary check
 
-Worked at the extremes (lens: systems-designer): F1 on a first clear shows `best = t`; `t` 0.0 (one step) formats "0:00.0"; a time over an hour formats "60:00.0" and beyond (no cap, matching Level State's no-timeout rule); F2 is false on a one-level campaign. No division except F3's by 60; no loop.
+Worked at the extremes (lens: systems-designer): F1 on a first clear shows `best = t`; `t` 0.0 (one step) formats "0:00.0"; a time over an hour formats "60:00.0" and beyond (no cap, matching Level State's no-timeout rule); F2 is false on a one-level campaign; F3 on a negative `t` logs and reads "0:00.0"; F4 on a report with no goal held but `win` cannot happen after a win (`win` is new or held); F5 on a total of 0 draws no gold line. No division except F3's integer `div` and `mod`; no loop.
 
 ## Edge Cases
 
@@ -133,24 +164,31 @@ Worked at the extremes (lens: systems-designer): F1 on a first clear shows `best
 - **If a result overlay is requested for a level with no stored result** (impossible after Level State rule 6, but the view model must not crash): `best` reads `t` and F1 shows "Clear!" / "t · best t".
 - **If the player wins the last level of the only region (gv-05 in UAT-1)**: the Win overlay shows no *Next level* and its header is unchanged; the conquest celebration is the map's, not the overlay's.
 - **If Settings (Vertical Slice) is opened from Pause**: the frame hides Delete progress (Save rule 11); the frame's Close returns to Pause (Screen Flow table).
+- **If a UAT-2 build's `win_report()` is empty or absent when the Win overlay opens** (impossible after Level State's `score_win`, but the view model must not crash): the slot draws as in UAT-1, with no star and no reward line; nothing is logged here.
+- **If Stars & Rewards drops or replaces the report while the Win overlay is still drawn** (*Next level* sends `start(level_id)` as the overlay closes): the overlay keeps the copy it read on opening, so the drawn row and lines never change.
+- **If a grant was cut by `balance_cap`**: the gold line shows the full amount earned, as the report gives it (F5; Stars & Rewards edge case); the wallet's counters elsewhere show what was actually added.
+- **If a level held its `time` goal and a later update removed its `star_time`**: the `time` star draws *held* (F4 row 2 before row 3) and no star time line is shown.
 
 ## Dependencies
 
 | System | Nature | Direction | What this GDD needs or gives | GDD status |
 |---|---|---|---|---|
-| Screen Flow & Scene Manager | Hard | both | Which screen to show and its payload; button taps as its named requests | In Review |
-| Level State & Match Flow | Hard | in | The result record | In Review |
+| Screen Flow & Scene Manager | Hard | both | Which screen to show and its payload; button taps as its named requests | Approved |
+| Level State & Match Flow | Hard | in | The result record | Approved |
 | Save & Progress | Hard | in | Best time; message texts; delete text | In Review |
-| World Map & Regions | Soft | in | `is_unlocked` for F2 | In Review |
-| Campaign Level Data | Soft | in | Names, order, `next` | In Review |
-| Touch & Mouse Input | Soft | in | Controls list text; touch minimum | In Review |
+| World Map & Regions | Soft | in | `is_unlocked` for F2 | Needs Revision |
+| Campaign Level Data | Soft | in | Names, order, `next`, `region` | Needs Revision |
+| Touch & Mouse Input | Soft | in | Controls list text; touch minimum | Approved |
+| Stars & Rewards (UAT-2) | Hard | in | `win_report()` for the Win overlay's star row, star time line, keeps-lost line and gold line (F4, F5) | Approved |
+| Level HUD | Soft | in | The strip's place, kept clear by the Pause panel | Approved |
+| Faction Collection & Unlocks (UAT-2) | Soft | in | The race-unlock confirmation text | Approved |
 | **Depended on by** | | | | |
+| Collection & Upgrade Screens (UAT-2) | Hard | out | The confirmation box for a race unlock; button styles; `press_time` | Needs Revision |
 | Settings (Vertical Slice) | Hard | out | The Settings frame | Not yet designed |
-| Stars & Rewards (UAT-2) | Hard | out | The Win overlay's star row slot and reward lines | Not yet designed |
 | Tutorial & Onboarding (after UAT) | Soft | out | A first-run panel over the Title | Not yet designed |
 | Accessibility (Alpha); Localization (after UAT) | Soft | out | Size hooks; the strings data file and its 30% room, which Localization takes over | Not yet designed |
 
-**Bidirectional check.** Screen Flow names Menus & Screens throughout (UI Requirements, AC21). Save & Progress names it (Interactions: "Draws the message boxes"). Level State names it (UI Requirements, Interactions). World Map names it (Interactions, Dependencies, `is_unlocked`). Campaign Level Data names it (Interactions: name and order). Touch & Mouse Input names it (Interactions, Dependencies: the controls list and the touch minimum). `systems-index.md` row 13 lists all six (re-checked 2026-11-22).
+**Bidirectional check.** Screen Flow names Menus & Screens throughout (UI Requirements, AC21). Save & Progress names it (Interactions: "Draws the message boxes"). Level State names it (UI Requirements, Interactions). World Map names it (Interactions, Dependencies, `is_unlocked`). Campaign Level Data names it (Interactions: name and order). Touch & Mouse Input names it (Interactions, Dependencies: the controls list and the touch minimum). Stars & Rewards names it (rule 8, Dependencies: `win_report()`). Faction Collection & Unlocks names it (Dependencies; its edit 8, the unlock text). Collection & Upgrade Screens names it (the confirmation box, `press_time`). Level HUD names it (Interactions: the overlays are Menus & Screens'). `systems-index.md` row 13 lists all nine this GDD depends on (re-checked 2026-11-29).
 
 ## Visual/Audio Requirements
 
@@ -168,12 +206,12 @@ Worked at the extremes (lens: systems-designer): F1 on a first clear shows `best
 |---|---|---|---|
 | Title | Pause, menus, Title: "safe and in control, at the war table" | A bright splash | Heroes-and-gods splash, the name in gold-edged letters, parchment controls list, blue Start |
 | Pause | same | Lamplit wood, low contrast | Deep Wood dim, parchment panel, three wood buttons, Resume in blue |
-| Win | Victory: "triumph and generosity" | Warm amber dim; golden-hour | The taken level's name, times in Ink Brown, an empty star row slot (UAT-1), Next level in blue and gold; the frozen table glows through |
+| Win | Victory: "triumph and generosity" | Warm amber dim; golden-hour | The taken level's name, times in Ink Brown, an empty star row slot (UAT-1; from UAT-2 the star row and the reward lines of F5), Next level in blue and gold; the frozen table glows through |
 | Lose | Defeat: "regroup and go again, never shame" | Cool slate dim, no accent gold | A furled blue banner on a weathered card, a short line, Retry in blue and gold as the brightest thing, World Map in wood |
 | Confirmation, Message | Pause row | Lamplit | A small parchment box; No or Continue in blue, Yes in wood |
 | Cover | — | Dark wood and parchment, never black | A full-screen panel; no text in UAT-1 |
 
-**Animation constraints:** overlays fade and scale slightly over `overlay_fade`; nothing bounces or overshoots (the frame is "steady, crafted"). The Win overlay may let the star row fill one by one from UAT-2 (§2 Victory row); in UAT-1 the slot is static. Text is the UI font at integer sizes.
+**Animation constraints:** overlays fade and scale slightly over `overlay_fade`; nothing bounces or overshoots (the frame is "steady, crafted"). From UAT-2 the Win overlay fills its new stars one by one over `star_fill_time` each, then counts the gold line up over `gold_count_time` (§2 Victory row); neither ever holds the buttons, and a tap elsewhere on the overlay jumps both to their end (rule 4). In UAT-1 the slot is static. Text is the UI font at integer sizes.
 
 **Audio** (Audio GDD, after UAT-1): a UI tick on every button, a soft wood thunk on overlay open, the Win fanfare and the Lose's hushed sting belong to the Audio GDD; the Title's music bed starts with the splash. Events raised: `button_pressed`, `overlay_opened(kind)`, `overlay_closed(kind)`.
 
@@ -193,7 +231,7 @@ Worked at the extremes (lens: systems-designer): F1 on a first clear shows `best
 |---|---|---|---|
 | Title | Splash, name, tagline, controls list (per device), version | Start (primary); Settings slot (VS) | — (Back ignored here) |
 | Pause | Dim, panel, "Paused", level title | Resume (primary), Restart, Quit; Settings slot (VS) | Resume |
-| Win | Amber dim, header, "Clear!", this time · best (F1), star row slot (empty UAT-1) | Next level (primary, F2), World Map | World Map |
+| Win | Amber dim, header, "Clear!", this time · best (F1); from UAT-2 the star row (F4) and the star time, keeps-lost and gold lines (F5) from `win_report()` (rule 4; the slot is empty in UAT-1) | Next level (primary, F2), World Map | World Map |
 | Lose | Slate dim, banner card, header, this time | Retry (primary), World Map | World Map |
 | Confirmation | Box, one text line per cause | No (primary, default), Yes | No |
 | Message box | Box, one text | Continue (primary); on the newer-version message also Delete progress (secondary) | Continue |
@@ -214,6 +252,10 @@ Every button meets the touch minimum (about 9 mm; accessibility GDD final). All 
 | World Map & Regions | Interactions (`is_unlocked`); Open Question 4 | F2; best time on the overlay (closed here) |
 | Campaign Level Data | Rule 2; F4 | Names, order, `next` |
 | Touch & Mouse Input | UI Requirements | The controls list per device; the touch minimum |
+| Stars & Rewards | Rule 8; Visual/Audio; Game Feel; UI Requirements; edge cases (`balance_cap`, `star_time` changed); AC20 | `win_report()`; the four star looks; the fill then the count-up; what the Win overlay shows about stars and gold |
+| Currencies & Economy | UI Requirements (counters) | The number format of the gold line |
+| Faction Collection & Unlocks | Dependencies; its edit 8 | The race-unlock confirmation text |
+| Level HUD | Edge cases (the strip kept on Pause) | Where the strip sits, so the Pause panel avoids it |
 | design/art/art-bible.md | §1 Principles 1 and 3; §2 Title, Pause, Victory, Defeat rows; §3 Frame UI grammar; §4 UI palette and dims | The frame register |
 | prototypes/tower-war/index.html | title, panel, button | The tagline and layout the UAT-1 screens start from |
 
@@ -225,6 +267,8 @@ Every button meets the touch minimum (about 9 mm; accessibility GDD final). All 
 5. `systems-index.md`: row 13 → Designed with the GDD link and the UX flag; add World Map & Regions, Campaign Level Data and Touch & Mouse Input (soft) to Depends On; progress tracker (UAT-1 13/13).
 6. `production/task-list.md`: close the Restart two-step question (kept).
 7. `design/registry/entities.yaml`: register `best_time_label` and `next_level_enabled` (formulas).
+8. `design/registry/entities.yaml` (2026-11-29): `time_format` on whole tenths (F3); register `star_look` (F4) and the constants `star_fill_time`, `gold_count_time`, `min_font_px`.
+9. `stars-rewards.md` (2026-11-29, sent to the session holding it): rule 8 says the *met this attempt* flag changes no look (F4); the "replay meets fewer goals" edge case and the Win overlay UI line read this attempt from the F5 lines; "gold lines" becomes "gold line".
 
 ## Acceptance Criteria
 
@@ -235,7 +279,7 @@ Baseline data: the Green Vale; `overlay_fade` 0.2 s; `press_time` 0.08 s; dims 5
 - **AC3 [Logic] (F2)**: GIVEN a win on gv-03, THEN *Next level* is shown and primary and *World Map* is shown; GIVEN a win on gv-05, THEN only *World Map* is shown; GIVEN a two-region test campaign and a win on region 1's last level (whose `next` is region 2's first level, unlocked), THEN only *World Map* is shown.
 - **AC4 [Logic] (F2 boundary)**: GIVEN a win on gv-03 but `is_unlocked(gv-04)` returns false, THEN *Next level* is hidden.
 - **AC5 [Logic] (F3)**: GIVEN 72.0 → "1:12.0"; 185.3 → "3:05.3"; 3,600.0 → "60:00.0".
-- **AC6 [Logic] (rule 4 boundary)**: GIVEN any win in UAT-1, THEN the star row slot is present in the layout and draws no star; GIVEN Stars & Rewards supplies 2 stars, THEN two stars draw in the same slot without the buttons moving.
+- **AC6 [Logic] (rule 4 boundary)**: GIVEN any win in a build without Stars & Rewards (UAT-1), THEN the star row slot is present in the layout and draws no star and no reward line; GIVEN a `win_report()` with `win` and `time` held and `clean` missed, THEN the row draws three stars (held, held, missed) and every button's position equals its position in the UAT-1 case; GIVEN a UAT-2 build whose `win_report()` is empty or absent, THEN the slot draws as in the UAT-1 case.
 - **AC7 [Logic] (rule 6)**: GIVEN the confirmation opens for Quit, THEN its text is "Leave this match? Its progress will be lost.", No is primary and default, Yes is plain; GIVEN Restart, THEN "Restart this level? Its progress will be lost."; GIVEN Delete progress, THEN Save & Progress' text.
 - **AC8 [Logic] (rule 2)**: GIVEN a touch device, THEN the Title's controls list reads the touch variant; GIVEN a mouse, THEN the computer variant; GIVEN a fresh install and a returning player, THEN the Title shows the same single Start button.
 - **AC9 [Logic] (rule 7)**: GIVEN Save raises "restored from backup", THEN a message box with that text and one *Continue* button shows over the Title before Start can be tapped.
@@ -245,11 +289,13 @@ Baseline data: the Green Vale; `overlay_fade` 0.2 s; `press_time` 0.08 s; dims 5
 - **AC12 [Integration: Screen Flow, Level State] (rule 4)**: GIVEN a win with deciding step D, THEN the Win overlay opens on step D + 90 with the record's time and the frozen table visible beneath an amber dim.
 - **AC13 [UI] (rules 2–8)**: retained screenshots on the minimum phone of the Title (touch controls), Pause over a mid-match table, Win on gv-03 (both buttons, empty star slot, time and best), Win on gv-05 (World Map only), Lose, the Quit confirmation, and a message box over the Title. Every button at or above the touch minimum (measured).
 - **AC14 [Playtest] (Game Feel)**: after each loss in UAT-1, note whether the tester taps Retry within 3 s; 4 of 5 testers doing so on their first loss passes. Also ask: "Did the loss screen feel fair?"
-- **AC15 [UI] (Visual/Audio)**: the Lose screenshot converted to greyscale shows Retry as the highest-contrast element; the Win screenshot shows the table's keeps legible through the dim.
-- **AC17 [Logic] (F3)**: GIVEN t 60.3, 0.1, 599.9, 90.5 and 180.0, THEN format gives "1:00.3", "0:00.1", "9:59.9", "1:30.5" and "3:00.0"; GIVEN t 60.299999999999997, THEN "1:00.3".
+- **AC15 [UI] (Visual/Audio)**: in the Lose screenshot, Retry's contrast ratio against the card (relative luminance) is at least 3:1 and higher than any other element's against the card; in the Win screenshot, every keep's plaque number has a contrast ratio of at least 3:1 against the dimmed table around it.
+- **AC17 [Logic] (F3)**: GIVEN t 60.3, 0.1, 599.9, 90.5 and 180.0, THEN format gives "1:00.3", "0:00.1", "9:59.9", "1:30.5" and "3:00.0"; GIVEN t 60.299999999999997, THEN "1:00.3"; GIVEN t −1.0, THEN "0:00.0" and one log line.
 - **AC16 [Logic] (rule 9)**: GIVEN every screen and overlay with a Back action, THEN a visible control performs the same action (Resume, World Map, No, Continue, Close), enumerated against Screen Flow's Back table (its AC8).
+- **AC18 [Logic] (rules 4, 12; F4, F5; UAT-2)**: GIVEN a `win_report()` marking `win` held and met this attempt, `time` held and not met this attempt, `clean` new, `keeps_lost` 0, star gold 100, win gold 10 and total 110 (Stars & Rewards AC20), with `star_time` 120.0, THEN the row draws `win` held, `time` held and `clean` new in that order, the `win` and `time` stars have identical looks, the star time line reads "2:00.0" (F3), no keeps-lost line is drawn, the gold line's values are total 110 with the split 100 and 10 shown, and no diamond line is drawn. GIVEN `clean` neither held nor new and `keeps_lost` 2, THEN `clean` draws missed and the keeps-lost line shows 2. GIVEN `clean` held from an earlier win and `keeps_lost` 3, THEN `clean` draws held and no keeps-lost line is drawn. GIVEN `star_time` none and `time` not held, THEN `time` draws unavailable, not missed, and no star time line is drawn; GIVEN `star_time` none and `time` held, THEN `time` draws held. GIVEN star gold 0 and win gold 10, THEN the gold line's total is 10 with no split; GIVEN a total of 0, THEN no gold line is drawn. In every case the buttons are where AC6 has them, and of Save & Progress, Stars & Rewards, World Map and Level State the view model calls only `best_time(level_id)`, `win_report()` and `is_unlocked`.
+- **AC19 [Logic] (rule 4 timing; UAT-2)**: GIVEN a Win overlay with two new stars, WHEN *Next level* is tapped on the first frame after the overlay fade, while the fill is running, THEN the request is sent on that frame; GIVEN the fill running, WHEN the overlay is tapped outside its buttons, THEN the row and the gold line show their final state on that frame; GIVEN the overlay drawn from its report copy, WHEN Stars & Rewards' report is dropped by a `start(level_id)` while the overlay closes, THEN the drawn row and lines do not change.
 
-**Coverage check.** Rules 1–13 each have a criterion (rule 1's scope is AC13's enumeration; rule 11's layout is AC13 and AC6; rule 12 read-only is implicit in the view-model tests never calling Save or Level State); F1–F3 each have a typical and a boundary case; cross-system: AC9, AC11, AC12.
+**Coverage check.** Rules 1–13 each have a criterion (rule 1's scope is AC13's enumeration; rule 11's layout is AC13 and AC6; rule 12 read-only is implicit in the view-model tests never calling Save or Level State, and its three getters are AC18; rule 4's UAT-2 star row and lines are AC18, its read-once copy and animation timing AC19); F1–F5 each have a typical and a boundary case (F4 and F5 in AC18, F3's negative time in AC17); cross-system: AC9, AC11, AC12.
 
 ## Open Questions
 

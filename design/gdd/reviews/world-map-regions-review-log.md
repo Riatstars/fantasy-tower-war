@@ -122,3 +122,67 @@ Reviewed-Content-Hash: design/gdd/level-state-match-flow.md 278b4a5562e305886487
 Reviewed-Content-Hash: design/gdd/menus-screens.md 05010ff2c1d492878daf78bee5d902fdaf396835
 Reviewed-Content-Hash: design/gdd/game-concept.md 5f59d626512352792d034532184266656d283cde
 Reviewed-Content-Hash: design/art/art-bible.md 4f1539e1dd7e942c345b39861830a39fe77ba283
+
+## Review — 2026-11-29 — Verdict: NEEDS REVISION
+Review mode: lean · Workflow: standard
+Scope signal: M
+Specialists: none (lean mode; session 73's World Map review, after the 2026-11-26 cross-GDD review and the UAT-2 changesets)
+Blocking items: 1 | Recommended: 9
+Summary: The cross-review's three blockers against this GDD (C3 score_conquest before the record, C4 collection_badge after the record, C6 first loaded level) are resolved and agree with Stars & Rewards, Collection & Upgrade Screens, Campaign Level Data and the registry. One new blocker: the UAT-2 Collection button had no rule during Celebrating or Clearing. All 10 items were revised the same day (user-approved); the user decided the lock hint names the current node and that there is no level start panel. Re-review pending.
+Prior verdict resolved: Yes (prior APPROVED; its 3 open recommended items, hint target, merged bullets, More to come timing, are now fixed)
+Findings:
+- [BLOCKING] Rules 6, 11, States, AC19: the Collection button during a sequence was unspecified (fixed: hidden while Celebrating or Clearing, as Settings)
+- [RECOMMENDED] Rule 12: "not a retro-fit" contradicted the Stars & Rewards migration (fixed)
+- [RECOMMENDED] Rule 6 / Visual: a Conquered region waiting for its sequence had no stated look (fixed: drawn Open with banners)
+- [RECOMMENDED] Rule 8: Factions' "level start panel" does not exist (fixed: none, decided; Open Question 7)
+- [RECOMMENDED] Rule 8 / AC10: the hint named prev, which can be Locked and nameless (fixed: names the current node)
+- [RECOMMENDED] Rule 13 / AC22: when the "More to come" mark appears was unstated (fixed: when the sequence has ended)
+- [RECOMMENDED] Dependencies: Stars & Rewards and Collection & Upgrade Screens listed only as dependents; stale statuses and bidirectional text (fixed)
+- [RECOMMENDED] Header: Status and Last Updated stale (fixed)
+- [RECOMMENDED] Edge Cases: two bullets merged on one line (fixed)
+- [RECOMMENDED] AC9: catch-up did not assert each region's score_conquest (fixed)
+Receipt note: design/gdd/world-map-regions.md is not stamped. It was revised after this review and the reviewed bytes were never committed, so the next /design-review must run in full.
+Reviewed-Content-Hash: design/registry/entities.yaml 56f55fcee9ad89bc98d22209db730717ff36170d
+Reviewed-Content-Hash: .claude/skills/design-review/SKILL.md c1afa55116b1c2f752e01f9d6deb637beae8e7a9
+Reviewed-Content-Hash: design/gdd/save-progress.md 40a7b531da799908f59e8d1d204cd7e495f1cc90
+Reviewed-Content-Hash: design/gdd/campaign-level-data.md bebcb032b99be10cc46b6249f5c71444ed208aca
+Reviewed-Content-Hash: design/gdd/screen-flow-scene-manager.md 18ace6decf10af0df7576ac8398e874d435b9b87
+Reviewed-Content-Hash: design/gdd/stars-rewards.md d68e02387dd25cb10e59979e6563b80084a01be3
+Reviewed-Content-Hash: design/gdd/collection-upgrade-screens.md a5f3d0cd30cfb02e62156dbbce92f60f07012c9f
+Reviewed-Content-Hash: design/gdd/menus-screens.md d7b82413eb8870b2a3d433b12b045fec171aa09e
+Reviewed-Content-Hash: design/gdd/factions.md 4bb70bfe8a635475dbfd322e6083875ea33a1e61
+Reviewed-Content-Hash: design/gdd/game-concept.md 936cf985fc96e306679c0fef7894f898eb4f728c
+Reviewed-Content-Hash: design/gdd/systems-index.md 0a0d41b3688b630919d0308a782ccfc66b7f398d
+Reviewed-Content-Hash: design/gdd/gdd-cross-review-2026-11-26.md 2fc82b5cef9b1df49a905422e4b1147e4628e88f
+Reviewed-Content-Hash: design/ux/world-map.md 46ab9a55122dcdc64a7fc56a82ddf63dc6e6cc8c
+
+## Review — 2026-11-29 — Verdict: APPROVED
+Review mode: lean · Workflow: standard
+Scope signal: M
+Specialists: none (lean mode)
+Blocking items: 0 | Recommended: 8
+Prior verdict resolved: Yes
+Summary: Re-review (session 53, Fable game-designer agent). The prior blocker (the Collection button during a sequence) and all 9 applied items hold; no registry or cross-document conflict. Full report kept in session 53 scratchpad design-reviews/world-map-regions.md.
+- [RECOMMENDED] AC15: one screenshot asks for the splash final frame and the "More to come" mark together, which rule 13 / AC22 forbid; split into two
+- [RECOMMENDED] Dependencies l.174: Menus & Screens status stale
+- [RECOMMENDED] Cross-References edit 6 (l.223): the UX spec edits are now applied
+- [RECOMMENDED] Rules 6, 13: when the conquered look is painted relative to the sequence's end is unstated
+- [RECOMMENDED] Rule 13: "first region with no levels that follows a Conquered region" is ambiguous once region 2 has levels
+- [RECOMMENDED] Interactions l.70: the Screen Flow row omits arrival from the Collection
+- [RECOMMENDED] Edits list: Screen Flow l.161 names only Settings as hidden during a sequence; Stars & Rewards l.214 "stars first appear on the Win overlay" is untrue for a migrated save
+- [RECOMMENDED] Whether the buttons are drawn while the map waits in Deriving under a message box (suggest: drawn only in Idle)
+Receipt note: stamped when this entry was written, minutes after the review read the files; design/ux/world-map.md was edited (matched to this GDD) before the review started.
+Reviewed-Content-Hash: design/gdd/world-map-regions.md 4dddf751d788e862c3a8a64de670594d96221f2d
+Reviewed-Content-Hash: design/registry/entities.yaml 56f55fcee9ad89bc98d22209db730717ff36170d
+Reviewed-Content-Hash: .claude/skills/design-review/SKILL.md c1afa55116b1c2f752e01f9d6deb637beae8e7a9
+Reviewed-Content-Hash: design/gdd/save-progress.md 40a7b531da799908f59e8d1d204cd7e495f1cc90
+Reviewed-Content-Hash: design/gdd/campaign-level-data.md bebcb032b99be10cc46b6249f5c71444ed208aca
+Reviewed-Content-Hash: design/gdd/screen-flow-scene-manager.md bfc1801b73d360524a93f7f0e995fb88d4b4cdaf
+Reviewed-Content-Hash: design/gdd/stars-rewards.md d80bf055100072aca29ff615f7e4b6b478603b0f
+Reviewed-Content-Hash: design/gdd/collection-upgrade-screens.md a5f3d0cd30cfb02e62156dbbce92f60f07012c9f
+Reviewed-Content-Hash: design/gdd/menus-screens.md d7b82413eb8870b2a3d433b12b045fec171aa09e
+Reviewed-Content-Hash: design/gdd/touch-mouse-input.md 05a780ed0f2cae84a413e0a0502e50e4b2a13475
+Reviewed-Content-Hash: design/gdd/factions.md 4bb70bfe8a635475dbfd322e6083875ea33a1e61
+Reviewed-Content-Hash: design/gdd/faction-collection-unlocks.md 5918734c168b2dc864898a96c74e8c20ea9d1698
+Reviewed-Content-Hash: design/gdd/systems-index.md 0a0d41b3688b630919d0308a782ccfc66b7f398d
+Reviewed-Content-Hash: design/ux/world-map.md 95ee778332932bf70c6529a3b5073efceb929a07

@@ -54,7 +54,7 @@
 #   in any other shape is reported as unsupported layout, with its number.
 
 version: 1
-last_updated: 2026-11-22
+last_updated: 2026-11-29
 
 # ─── ENTITIES ────────────────────────────────────────────────────────────────
 # Named game-world objects: enemies, NPCs, characters, factions, bosses.
@@ -438,30 +438,32 @@ formulas:
       - design/gdd/world-map-regions.md
       - design/gdd/save-progress.md
       - design/gdd/menus-screens.md
+      - design/gdd/campaign-level-data.md
     variables:
       - beaten
       - prev
       - first_of_campaign
     output_range: [0, 2]
     expression: "Beaten if result.beaten; Unlocked if first_of_campaign or beaten(prev); else Locked"
-    notes: "Derived on every map open from Save and Progress results and Campaign Level Data next(); never stored (Save rule 4, AC21). Beaten implies tappable. Encoded 0 Locked, 1 Unlocked, 2 Beaten."
+    notes: "Derived on every map open from Save and Progress results and Campaign Level Data next(); never stored (Save rule 4, AC21). Beaten implies tappable. first_of_campaign is the lowest-order loaded level of the campaign, the start of Campaign Level Data's loaded sequence (its rule 7): a dropped level or an order gap is skipped, so it is not always order 1. Encoded 0 Locked, 1 Unlocked, 2 Beaten."
     added: 2026-11-22
-    revised: ""
+    revised: "2026-11-26"  # first_of_campaign is the lowest-order loaded level, not order 1 (cross-GDD review C6)
   - name: region_state
     status: active
     source: design/gdd/world-map-regions.md
     referenced_by:
       - design/gdd/world-map-regions.md
       - design/gdd/save-progress.md
+      - design/gdd/campaign-level-data.md
     variables:
       - open
       - conquered
       - celebrated_set
     output_range: [0, 2]
     expression: "Conquered if every level beaten (region non-empty); Open if first level unlocked or beaten; else Fogged. celebrate = Conquered and region not in celebrated_set"
-    notes: "Conquest is derived; Save's stored conquered-region set means the conquest sequence has been shown. A region with no levels is Fogged. Encoded 0 Fogged, 1 Open, 2 Conquered."
+    notes: "Conquest is derived; Save's stored conquered-region set means the conquest sequence has been shown. A region's first level is its lowest-order loaded level (Campaign Level Data rule 7), not always order 1. A region with no levels is Fogged. Encoded 0 Fogged, 1 Open, 2 Conquered."
     added: 2026-11-22
-    revised: "2026-11-22"  # variables were: unlocked_first, beaten_all, celebrated_set (renamed to the source GDD's names, /consistency-check)
+    revised: "2026-11-26"  # first level is the lowest-order loaded level (cross-GDD review C6). 2026-11-22: variables were: unlocked_first, beaten_all, celebrated_set (renamed to the source GDD's names, /consistency-check)
 
   - name: strength_bar
     status: active
@@ -525,9 +527,24 @@ formulas:
     variables:
       - t
     output_range: [0, 0]  # string output, "0:00.0" upward
-    expression: "floor(t / 60) + ':' + two-digit floor(t mod 60) + '.' + one-digit tenths"
-    notes: "Menus & Screens F3. 90.5 -> '1:30.5'. Registered 2026-11-22 (cross-GDD review B21)."
+    expression: "n = round(t * 10); (n div 600) + ':' + two-digit ((n mod 600) div 10) + '.' + (n mod 10)"
+    notes: "Menus & Screens F3. On whole tenths, so 185.3 -> '3:05.3' and 60.299999 -> '1:00.3'. t < 0 or not a number is logged once and formatted as 0. 90.5 -> '1:30.5'. Registered 2026-11-22 (cross-GDD review B21)."
     added: 2026-11-22
+    revised: 2026-11-29
+  - name: star_look
+    status: active
+    source: design/gdd/menus-screens.md
+    referenced_by:
+      - design/gdd/menus-screens.md
+      - design/gdd/stars-rewards.md
+    variables:
+      - new
+      - held
+      - star_time
+    output_range: [0, 0]  # one of four looks per star: new, held, unavailable, missed
+    expression: "first match: goal new -> new; goal held -> held; goal is time and star_time none -> unavailable; else missed"
+    notes: "Menus & Screens F4 (UAT-2 Win overlay). Four looks only (decided 2026-11-29): the win report's met-this-attempt flag changes no look. A time goal held before a level lost its star_time draws held."
+    added: 2026-11-29
     revised: ""
   - name: best_time_label
     status: active
@@ -677,6 +694,8 @@ formulas:
     referenced_by:
       - design/gdd/stars-rewards.md
       - design/gdd/level-state-match-flow.md
+      - design/gdd/world-map-regions.md
+      - design/gdd/save-progress.md
     variables:
       - held_goals_before
       - goals_met
@@ -821,13 +840,14 @@ formulas:
     source: design/gdd/collection-upgrade-screens.md
     referenced_by:
       - design/gdd/collection-upgrade-screens.md
+      - design/gdd/world-map-regions.md
     variables:
       - affordable_unseen
     output_range: [0, 1]
     expression: "collection_badge = (affordable_unseen >= 1)"
-    notes: "Collection and Upgrade Screens F3, rule 15. Yes when a race answers can_unlock = ok and has not been seen in that state since the app started (the seen list is in memory, never saved). World Map and Regions draws the mark on its Collection button. Card upgrades never light it."
+    notes: "Collection and Upgrade Screens F3, rule 15. Yes when a race answers can_unlock = ok and has not been seen in that state since the app started (the seen list is in memory, never saved, and lives outside the screen for the whole app run). Each time it is asked, a listed race that no longer answers ok is dropped first, so Delete progress needs no reset. World Map and Regions draws the mark on its Collection button and asks each time the map is shown and again right after its conquest record, when the region's diamonds are in (World Map rule 6); not at the end of the conquest sequence. Card upgrades never light it."
     added: 2026-11-26
-    revised: ""
+    revised: "2026-11-26"  # when the map asks: after the conquest record (cross-GDD review C4)
   - name: content_height
     status: active
     source: design/gdd/collection-upgrade-screens.md
@@ -869,7 +889,7 @@ formulas:
       - balance
     output_range: [0, 1200]
     expression: "card_shortfall = max(0, card_upgrade_cost - balance)"
-    notes: "Collection and Upgrade Screens F5. The N of the N more line under a greyed Upgrade button; drawn only above 0. The race equivalent is Faction Collection and Unlocks' unlock_shortfall."
+    notes: "Collection and Upgrade Screens F5. The N of the N more line under a greyed Upgrade button; drawn only above 0. The output range 0 to 1200 is at baseline costs; it follows card_upgrade_cost if the cost tables are raised. The race equivalent is Faction Collection and Unlocks' unlock_shortfall."
     added: 2026-11-26
     revised: ""
 
@@ -1284,6 +1304,36 @@ constants:
     notes: "Range 480-680. Widest overlay panel (cross-GDD review B16)."
     added: 2026-11-22
     revised: ""
+  - name: star_fill_time
+    status: active
+    source: design/gdd/menus-screens.md
+    referenced_by:
+      - design/gdd/menus-screens.md
+    value: 0.25
+    unit: seconds
+    notes: "Range 0.1-0.5. Per new star on the UAT-2 Win overlay; never holds the buttons; a tap elsewhere jumps to the end (Menus rule 4)."
+    added: 2026-11-29
+    revised: ""
+  - name: gold_count_time
+    status: active
+    source: design/gdd/menus-screens.md
+    referenced_by:
+      - design/gdd/menus-screens.md
+    value: 0.6
+    unit: seconds
+    notes: "Range 0.3-1.0. Gold line count-up after the star fill on the UAT-2 Win overlay; never holds the buttons (Menus rule 4)."
+    added: 2026-11-29
+    revised: ""
+  - name: min_font_px
+    status: active
+    source: design/gdd/menus-screens.md
+    referenced_by:
+      - design/gdd/menus-screens.md
+    value: 18
+    unit: px
+    notes: "Range 16-24. Smallest size frame text scales down to before it truncates with an ellipsis (Menus edge cases)."
+    added: 2026-11-29
+    revised: ""
   - name: celebration_time
     status: active
     source: design/gdd/world-map-regions.md
@@ -1420,11 +1470,12 @@ constants:
     referenced_by:
       - design/gdd/currencies-economy.md
       - design/gdd/stars-rewards.md
+      - design/gdd/world-map-regions.md
     value: 50
     unit: diamonds
-    notes: "Diamonds for a region's first conquest; one value for every region (Currencies and Economy F4). Range 1 to 1,000. Read as region_diamonds(region_id); paid by Stars and Rewards."
+    notes: "Diamonds for a region's first conquest; one value for every region (Currencies and Economy F4). Range 1 to 1,000. Read as region_diamonds(region_id); paid by Stars and Rewards inside score_conquest(region), which World Map and Regions calls immediately before its conquest record; shown in the conquest sequence from the read-only conquest_reward(region)."
     added: 2026-11-25
-    revised: ""
+    revised: "2026-11-26"  # the granting call is score_conquest; the value is unchanged (cross-GDD review C3)
   - name: region_star_gold
     status: active
     source: design/gdd/currencies-economy.md

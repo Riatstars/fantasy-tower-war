@@ -2,7 +2,7 @@
 
 > **Status**: Draft complete (2026-11-29), pending `/ux-review`
 > **Author**: user + ux-designer
-> **Last Updated**: 2026-11-29
+> **Last Updated**: 2026-11-29 (matched to the revised World Map GDD: lock hint names the current node, no start panel, OQ4 and OQ5 closed)
 > **Journey Phase(s)**: unknown (no `design/player-journey.md`); between levels, from first open to region conquest
 > **Platform Target**: Mobile (iOS, Android), touch primary, portrait 720 × 1,280 logical; PC mouse for desktop playtesting only; no gamepad; no hover-only interactions
 > **Template**: UX Spec
@@ -57,8 +57,8 @@ The map is the game's **hub**: Title → **World Map** → Level. Every play loo
 
 | Exit destination | Trigger | Notes |
 |---|---|---|
-| Level | Tap an Unlocked or Beaten node (Idle only) | `set_map_position(level)` is called first. **Provisional:** the cross-GDD review asks whether a start panel or race indicator goes between the tap and the level (2026-11-26 review, W5 and S6); this spec has none until a GDD decides |
-| Collection (UAT-2) | Collection button | The button hides while a sequence plays, as Settings does (this spec's decision, 2026-11-29; flagged for the World Map GDD, rule 6) |
+| Level | Tap an Unlocked or Beaten node (Idle only) | `set_map_position(level)` is called first. The level opens with nothing in between: there is no start panel (GDD rule 8, decided 2026-11-29; the rival-race request is World Map GDD Open Question 7) |
+| Collection (UAT-2) | Collection button | The button hides while a sequence plays, as Settings does (GDD rule 6, decided 2026-11-29) |
 | Settings overlay (Vertical Slice) | Settings button | Hidden while Celebrating or Clearing |
 | Title | Delete progress (from Settings) → Yes | The only one-way exit: the profile resets, and the next map open shows a fresh map |
 | Message box | Save raises "could not be saved", or another message | An overlay over the map; a pending sequence waits until it closes |
@@ -81,20 +81,20 @@ Sizes are in logical px on the 720 × 1,280 frame (about 0.09 mm per px on a pho
  |   ~ ~ fog r3 ~ ~                               |
  |                                                |
  |          ~ ~ ~ fog r2 ~ ~ ~                    |
- |            [ More to come ]                    |   at r2's banner_anchor, after gv is Conquered
+ |            [ More to come ]                    |   at r2's banner_anchor, once gv's sequence has ended or been skipped
  |                                                |
  |   ===== GREEN VALE (region 1) =====            |
  |                          ,------------------.  |
  |      (o) gv-05           | Beat Crossroads  |  |   T: the hint tag, above a tapped locked node
- |      Fenwatch            `--------v---------'  |
+ |                          `--------v---------'  |      (names the current node, gv-03)
  |                               (o) gv-04        |   Locked: dim, nameless
  |            (@) gv-03                           |   @ = current node, gold pulse
  |            Crossroads                          |
  |  [#] gv-02                                     |   [#] = Beaten: blue banner
- |   ***  Millford                                |   *** = held stars (UAT-2)
+ |   ***  The Ford                                |   *** = held stars (UAT-2)
  |                                                |
  |        [#] gv-01 ((outline))                   |   outline = the node the player came from
- |         ***  Greenhollow                       |
+ |         ***  First Field                       |   (names: Campaign Level Data placeholders)
  |                                    no-node     |
  |                                  [COLLECTION◆] |   C: Collection (UAT-2), hit 568-704 x 1128-1264
  +------------------------------------------------+ 1280
@@ -124,7 +124,7 @@ The level names and node positions in the wireframe are placeholders (only "Cros
 | Held stars (UAT-2) | M | 3 icons, 20 px each | Win, time and clean, in a fixed order, between the node art and its name tag | No | Shared with the Win overlay's star row |
 | Current-node pulse | M | Animated ring | Accent gold, scales 1.0 → 1.15 → 1.0 over 1.2 s, repeating | No | New: *attention pulse* |
 | Highlight outline | M | Steady ring | 4 px Info White ring with a dark edge, around the node art | No | — |
-| Lock hint tag | T | Transient tag | "Beat [prev name] first" on parchment, one line, at most 440 px wide, with a pointer to the node | No (taps pass through to the map) | New: *pointer tag* |
+| Lock hint tag | T | Transient tag | "Beat [current name] first" on parchment (the current node's name, GDD rule 8), one line, at most 440 px wide, with a pointer to the node | No (taps pass through to the map) | New: *pointer tag* |
 | Settings button | S | Icon button | 72 px art, 96 px hit; dark wood frame with a gear | Yes, in Idle (Vertical Slice) | Frame UI button |
 | Collection button | C | Icon button | 120 px art, 136 px hit; wood medallion with a crest and the "Collection" label | Yes, in Idle (UAT-2) | Frame UI button |
 | Collection mark | C | Badge | A 28 px diamond-gem shape at the button's top-right, Heraldic Gold edge. Shape, not colour alone | No | New: *attention badge* |
@@ -142,7 +142,7 @@ All the sizes above are data (a `world_map` UI data file, GDD rule 14), not code
 | 3 | Owned territory against fog | Blue and gold on conquered regions; flat cool fog elsewhere; the "More to come" mark | Yes |
 | 4 | Node details | The name on Unlocked and Beaten nodes; held stars under the banner (UAT-2) | Yes |
 | 5 | Secondary controls | The Collection button and its mark (UAT-2); the Settings button (Vertical Slice) | Yes, except during a sequence |
-| 6 | Why a node is locked | The "Beat [prev name] first" tag | Only after a tap, for `hint_time` |
+| 6 | Why a node is locked | The "Beat [current name] first" tag | Only after a tap, for `hint_time` |
 
 Rank 1 is the only element that moves while the map is at rest, so the eye goes there first. No counters appear on the map: the wallet lives on the Collection screen.
 
@@ -160,7 +160,7 @@ Rank 1 is the only element that moves while the map is at rest, so the eye goes 
 | **Idle** | The map at rest: one pulse, one outline, buttons shown | Full |
 | Idle + **hint** | The lock hint tag shows over the tapped Locked node for `hint_time`, and the node shakes once | Full; a tap elsewhere works at once, and a new locked tap moves the tag and restarts its timer |
 
-**A region waiting for its celebration** (Conquered, not yet celebrated) is drawn **Open**, with all its nodes showing Beaten banners. The conquered paint (blue and gold across the area) arrives with its sequence, so the payoff isn't spent before the sequence plays (this spec's decision, 2026-11-29; flagged for the World Map GDD). A region after it that is waiting for its fog clear stays fogged (GDD rule 7).
+**A region waiting for its celebration** (Conquered, not yet celebrated) is drawn **Open**, with all its nodes showing Beaten banners. The conquered paint (blue and gold across the area) arrives with its sequence, so the payoff isn't spent before the sequence plays (GDD rule 6, decided 2026-11-29). A region after it that is waiting for its fog clear stays fogged (GDD rule 7).
 
 ### Progress variants
 
@@ -222,7 +222,7 @@ Inputs covered: touch (primary) and mouse (desktop playtesting). No gamepad and 
 
 | Data | Source system | Read / Write | Notes |
 |---|---|---|---|
-| Regions, levels, order, names, `next()` / `prev()` | Campaign Level Data | Read | Loaded levels only |
+| Regions, levels, order, names, `next()` | Campaign Level Data | Read | Loaded levels only |
 | `node`, `fog_shape`, `banner_anchor` | Campaign Level Data (fields the World Map GDD defines) | Read | Content data |
 | Per-level `beaten` | Save & Progress | Read | Node states are derived on every open, never stored (GDD rule 2) |
 | Celebrated-region set | Save & Progress | Read; written via `record_region_conquered` + `flush()` | GDD rule 6 |
@@ -244,7 +244,7 @@ Nothing on the map is real-time: it reads its data on open and after each record
 | Player action or moment | Event fired | Payload | Persistent state? |
 |---|---|---|---|
 | Tap an Unlocked or Beaten node | `node_tapped` | level id, node state (Unlocked or Beaten) | **Yes:** `set_map_position(level)` (Save) |
-| Tap a Locked node | `node_locked_tapped` | level id, `prev` id | No |
+| Tap a Locked node | `node_locked_tapped` | level id, current level id | No |
 | The conquest sequence ends or is skipped | `region_conquered_shown` | region id, skipped (bool), diamonds shown (UAT-2) | **Yes:** `score_conquest` (UAT-2, Currencies), then `record_region_conquered` and `flush()` (Save) |
 | The fog clear ends or is skipped | `fog_cleared` | region id, skipped (bool) | No (the record above follows it) |
 | The map reaches Idle after a return from a level | none of its own | — | **Yes:** the deferred `set_map_position(level)` (GDD rule 9) |
@@ -312,7 +312,7 @@ All text comes from the strings data file, with **30% room** (the project rule i
 | Element | Limit | Rule | Priority |
 |---|---|---|---|
 | Node name tag | At most 180 px wide, 2 lines, at 24 px type | Wraps, never shrinks below 24 px. A content check warns when two name tags overlap (an addition to B5's development warnings, Open Question 6) | **HIGH**: 104 px node spacing leaves little room |
-| Lock hint "Beat [prev name] first" | 1 line, at most 440 px | One whole-sentence string with a `{prev}` placeholder, never pieced together, so word order can change. Wraps to 2 lines rather than shrink | **HIGH** |
+| Lock hint "Beat [current name] first" | 1 line, at most 440 px | One whole-sentence string with a `{current}` placeholder (the current level's name, GDD rule 8 / F3), never pieced together, so word order can change. Wraps to 2 lines rather than shrink | **HIGH** |
 | Collection button label | 136 px wide, 1 line | Shrinks to 20 px type at the smallest, then truncates | **HIGH** |
 | "More to come" mark | At most 300 px, 2 lines | Lettered inside the mark's art panel | Medium |
 | Region name in the conquest sequence | At most 600 px, 1 line | Banner art stretches horizontally | Medium |
@@ -350,8 +350,8 @@ Evidence: **[UI]** items need a retained screenshot in `production/qa/evidence/`
 | 1 | No player journey map: author one from `.claude/docs/templates/player-journey.md` to confirm the arrival moods above | ux-designer, user | Before `/ux-review` |
 | 2 | No accessibility tier is committed (WCAG AA suggested as the baseline); run `/ux-design accessibility`. `/gate-check` shows whether it blocks a gate | user | Pre-Production gate |
 | 3 | Art bible §7 (type, iconography) isn't written: the 24 px type and the ring styles are provisional | art-director | Before the UAT-1 build |
-| 4 | Start panel or race indicator on a node tap (2026-11-26 cross review W5, S6) | Session 73's World Map review | UAT-2 |
-| 5 | The World Map GDD should state that the Collection button hides during sequences, and how a waiting region looks (both sent to session 73, 2026-11-29) | Session 73 | World Map re-review |
+| 4 | Closed (2026-11-29): no start panel; a node tap opens the level (World Map GDD rule 8). The rival-race request moved to World Map GDD Open Question 7 | — | — |
+| 5 | Closed (2026-11-29): the World Map GDD now states the Collection button hides during sequences and that a waiting region is drawn Open (rule 6, AC19) | — | — |
 | 6 | Campaign Level Data B5 to adopt the 104 px spacing, the no-node zones and the name-tag overlap warning (sent to session c7, 2026-11-29) | Session c7 | CLD review |
 | 7 | One-handed reach for nodes near the top once regions 2–5 have levels (with GDD OQ5, readability of a fixed map) | game-designer | Before region 2 content |
 | 8 | Linked specs not yet written: `design/ux/collection.md`, `design/ux/settings.md`; the held-star icons are shared with the Win overlay (`/ux-design menus`) | ux-designer | Pre-Production |
