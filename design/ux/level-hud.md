@@ -1,8 +1,8 @@
 # UX Spec: Level HUD
 
-> **Status**: Draft complete (2026-11-29), pending `/ux-review`
+> **Status**: Approved (`/ux-review` 2026-12-02, second pass; advisory items open in the review report). Ready for `/team-ui`
 > **Author**: user + ux-designer
-> **Last Updated**: 2026-11-29 (six layout and behaviour decisions made by the user; the game-wide text rule applied: 24 px laid out, 18 px on overflow)
+> **Last Updated**: 2026-12-02 (after `/ux-review`: the Pause button is hidden while paused, and the band's text draws in Info White under the Pause dim, both decided by the user; local review fixes). 2026-11-29: six layout and behaviour decisions made by the user; the game-wide text rule applied: 24 px laid out, 18 px on overflow
 > **Journey Phase(s)**: unknown (no `design/player-journey.md`); the match itself, from the first rope to the deciding step
 > **Platform Target**: Mobile (iOS, Android), touch primary, portrait 720 × 1,280 logical; PC mouse and the keyboard fallback for desktop playtesting and tests only; no gamepad; no hover-only interactions
 > **Template**: UX Spec (with the HUD mode's hierarchy tiers, visual budget and message queue rules folded in)
@@ -31,7 +31,7 @@ Without this screen the match is invisible. If it is cluttered, Pillar 2 fails; 
 |---|---|---|
 | World Map (node tap), first time ever (gv-01, Armed) | Curious, unsure of the verb | Hold still. Nothing moves until the first rope; the strip says "Tie a rope to begin" and, after 3 s with no press, a ghost drag shows the gesture |
 | World Map (node tap), later levels | Ready, a little tense: the rival acts at once | Be fully drawn behind the cover so the first frame is readable; no intro, no countdown |
-| Lose overlay → Retry | Stung, wants another go now | The same board, instantly; no message the player has already read |
+| Lose overlay → Retry | Stung, wants another go now | The same board, instantly; no message carried over from the lost match (on gv-01 the Armed hint, and after 3 s the ghost, show again) |
 | Win overlay → Next level | Rolling, confident | The title tag is the only thing that says "new level"; the board does the rest |
 | Pause → Resume | Interrupted, re-orienting | The board exactly as it was, the strip message kept with its time left |
 | Pause → Restart → Yes | Deliberate reset | As Retry |
@@ -42,7 +42,7 @@ Sessions are short and one-handed. The player's keep sits low on the table (y 1,
 
 ## Navigation Position
 
-Title → World Map → **Level**. The Level is a top-level screen (Screen Flow rule 1); the HUD is everything drawn on it. Four overlays sit over it and freeze it: Pause, Confirmation (from Pause), Win and Lose. The HUD stops at the overlay's dim: the overlays are `design/ux/menus.md` (not yet written).
+Title → World Map → **Level**. The Level is a top-level screen (Screen Flow rule 1); the HUD is everything drawn on it. Four overlays sit over it and freeze it: Pause, Confirmation (from Pause), Win and Lose. The HUD stops at the overlay's dim: the overlays are `design/ux/menus.md`.
 
 ---
 
@@ -53,7 +53,7 @@ Title → World Map → **Level**. The Level is a top-level screen (Screen Flow 
 | World Map | Tap an Unlocked or Beaten node | The level id. A fresh match: Armed on a level with `wait_for_first_rope` (gv-01), Running otherwise |
 | Win overlay | Next level | The next level id; a fresh match |
 | Lose overlay | Retry | The same level id; a fresh match |
-| Pause → Confirmation (Restart) | Yes | The same level id; a fresh match. The strip is empty (the old message belonged to the old match) |
+| Pause → Confirmation (Restart) | Yes | The same level id; a fresh match. The strip holds no message from the old match (it belonged to that match); on gv-01 the Armed hint shows again |
 | Pause overlay | Resume, Back, P | The same match, unfrozen. The strip keeps its message and its remaining time (GDD AC4) |
 
 | Exit destination | Trigger | Notes |
@@ -67,9 +67,9 @@ Title → World Map → **Level**. The Level is a top-level screen (Screen Flow 
 
 ## Layout Specification
 
-Sizes are in logical px on the 720 × 1,280 table frame (about 0.09 mm per px on a phone). The **table layer** is in table pixels and scales with the table; the **screen layer** (top band, Pause corner, bottom strip) anchors to the display's safe area (GDD rule 2). On a 9:16 display the two coincide, and every coordinate below is given for that case. Exact styles are provisional until art bible §7 and `design/accessibility-requirements.md` exist. Every size here is a data-file value (GDD rule 15), named in backticks where the GDD or the registry already names it.
+Sizes are in logical px on the 720 × 1,280 table frame (about 0.09 mm per px on a phone). The **table layer** is in table pixels and scales with the table; the **screen layer** (top band, Pause corner, bottom strip) anchors to the display's safe area (GDD rule 2). On a 9:16 display the two coincide, and every coordinate below is given for that case. Exact styles are provisional until art bible §7 exists; the rules they must meet are in `design/accessibility-requirements.md` (committed 2026-12-02). Every size here is a data-file value (GDD rule 15), named in backticks where the GDD or the registry already names it.
 
-**Text rule** (game-wide, decided by the user, 2026-11-29): text is laid out at 24 px or more; only a string that would overflow its limit may shrink, down to `min_font_px` (18), before it truncates.
+**Text rule** (game-wide, decided by the user, 2026-11-29): text is laid out at 24 px or more; only a string that would overflow its limit may shrink, down to `min_font_px` (18), before it truncates; truncated text always ends in an ellipsis, "…" (decided 2026-12-02, user).
 
 **Decided by the user, 2026-11-29:**
 
@@ -143,6 +143,8 @@ Keep positions are the level data's (the prototype's layouts); counts and ropes 
 
 The drop order (title, then labels, never the bar) is the information hierarchy below. No type shrinks to make a variant fit.
 
+**Which limit picks the variant.** The variant is chosen from the *effective* limit: the level's band limit plus the height of the letterbox space above the table (0 on a 9:16 display). So gv-05 uses Compact on a 9:16 display (77), and Default on any display with 13 px or more above the table (an 18:9 phone has 80 px, a 19.5:9 phone 140 px).
+
 ### Component Inventory
 
 | Component | Zone | Type | Content | Interactive | Pattern |
@@ -156,19 +158,19 @@ The drop order (title, then labels, never the bar) is the information hierarchy 
 | Target ring | P | Transient ring | A 4 px Info White ring with an Ink edge, 156 px across, centred on the resolved target's touch circle | No | Part of *drag preview* |
 | Refusal cross | P | Transient icon | UI Red X with a white edge in a parchment ring, 56 px across, centred on the resolved target's touch circle, over a greyed preview. The only X in the game | No | Part of *drag preview* |
 | Swipe trail | P | Transient line | A thin Info White trail behind the pointer, fading within 0.25 s | No | New: *swipe trail* |
-| Beat number "+N" | P | Float text | "+1", "+2" or "+3" in the owner's colour (Troop Generation Visual) at `plaque_font_px`, starting 6 px right of the plaque, rising 16 px over 0.5 s, on owned keeps only (decided 2026-11-29; Troop Generation Visual) | No | *Float text* |
+| Beat number "+N" | P | Float text | "+1", "+2" or "+3" in the owner's light colour with an Ink outline, like the capture word (Troop Generation Visual; the outline added 2026-12-02 for contrast on the ground), at `plaque_font_px`, starting 6 px right of the plaque, rising 16 px over 0.5 s, on owned keeps only (decided 2026-11-29; Troop Generation Visual) | No | *Float text* |
 | Level-rise text | P | Float text | "Level L · N ropes", 24 px bold, Accent Gold with an Ink outline; starts 8 px above the sprite's top, rises `float_rise_px` (30) over `float_time` (1.6 s). No text on a drop | No | New: *float text* |
 | Capture word | P | Float text | "Taken!", "Lost!" or "Seized", 24 px bold in the captor's light colour with an Ink outline, same anchor and life as the level-rise text (Troop Marching UI Requirements) | No | *Float text* |
 | Armed ghost | P | Looping hint | A dashed Info White ghost rope at 50% from the player's keep to its nearest neutral keep (lower id on a tie), with a 40 px touch ring travelling along it (decided 2026-11-29) | No | New: *ghost gesture* |
-| Title tag | T | Table HUD tag | "[Region] [order] · [Name]", 24 px, Info White on Ink; grows to `title_max_px` (420), then the text shrinks to `min_font_px` (18), then truncates; one line | No | *Table tag* |
+| Title tag | T | Table HUD tag | "[Region] [order] · [Name]", 24 px, Info White on Ink; grows to `title_max_px` (420), then the text shrinks to `min_font_px` (18), then truncates with an ellipsis; one line | No | *Table tag* |
 | Bar labels | T | Text with a cap icon | Left: a 20 px sun cap, then "You N", left-aligned at x 16. Right: "Rival N", then a 20 px crescent cap, right-aligned at x 516. 24 px bold in the owner's light colour on an opaque Ink tag. The neutral segment has no label | No | — |
 | Strength bar | T | Three-segment bar | `bar_width_px` (500) × `bar_height_px` (14) in a 2 px Ink frame at x 16–516; player, neutral, rival by F1; no easing. A static **centre notch** at x 266 (decided 2026-11-29) | No | New: *tug bar* |
 | Pause button | K | Icon button | 64 px Ink tag with clipped corners and a two-bar Info White glyph; 96 px hit area | Yes, while `pause_allowed` | Table HUD button |
-| Message strip | B | Table HUD tag | One line, 24 px, Info White on Ink, 44 px tall, sized to its text plus 16 px padding each side, at most 688 px wide; then the text shrinks to `min_font_px` (18), then truncates | No | New: *message strip* |
+| Message strip | B | Table HUD tag | One line, 24 px, Info White on Ink, 44 px tall, sized to its text plus 16 px padding each side, at most 688 px wide; then the text shrinks to `min_font_px` (18), then truncates with an ellipsis | No | New: *message strip* |
 
 Draw order, bottom to top: terrain and decor; keeps, ropes and pawns (depth-sorted); plaques and slot runes; effects; float text; preview, ring, cross and trail; the Armed ghost; then the screen layer.
 
-**Float text rules** (the GDDs give the rise and the life, not the place). One float line per keep at a time: a newer one replaces the older, and on one step a capture word beats level-rise text (the GDD lets the capture burst win the keep's effect slot). The line is clamped 16 px inside the frame's left and right edges. If fewer than 62 px lie between the sprite's top and the level's band limit, the line is instead drawn 20 px under the slot row and fades in place without rising, so it never enters the top band and never crosses the keep's own plaque.
+**Float text rules** (the GDDs give the rise and the life, not the place). One float line per keep at a time: a newer one replaces the older, and on one step a capture word beats level-rise text (the GDD lets the capture burst win the keep's effect slot). The line is clamped 16 px inside the frame's left and right edges. If fewer than 62 px lie between the sprite's top and the level's band limit, the line is instead drawn 20 px under the slot row and fades in place without rising, so it never enters the top band and never crosses the keep's own plaque. There it may cross the sprite of a keep directly below (gv-05's centre column); float text is drawn above every sprite (draw order), so it still reads.
 
 ### Information Hierarchy
 
@@ -200,7 +202,7 @@ Draw order, bottom to top: terrain and decor; keeps, ropes and pawns (depth-sort
 | **Running** | Live | Live, no easing | By priority (F2) | Shown | Ties and cuts |
 | **Ending** (`end_delay`, 1.5 s) | Frozen as it was on the deciding step, pawns included; running effects finish, none start | Frozen | Cleared on the deciding step | Hidden on the deciding step | Locked; a gesture in progress is cancelled and its preview vanishes |
 | **Closed** (Win or Lose overlay up) | Beneath the overlay's dim | Beneath | Cleared | Hidden | Locked |
-| **Paused** (Pause or Confirmation up) | Frozen beneath a Deep Wood dim | Beneath | Kept as it was; its timer stops | Beneath the dim | Locked |
+| **Paused** (Pause, a Confirmation from it, or a message box over a live level: Screen Flow's pause state true while Level State is Armed or Running; GDD rule 13) | Frozen beneath a Deep Wood dim. A capture word or "+N" frozen on screen draws in Info White with its Ink outline while the match is paused, by the same rule as the bar labels (about 5.8:1 against the outline; in an owner's light colour it would be about 3.0:1 or 2.4:1), and returns to the owner's light colour on Resume or when the box closes (decided 2026-12-02, user). Level-rise text stays Accent Gold (about 5.2:1 under the dim) | Beneath the dim. The title and both bar labels draw in Info White while the Pause dim is up, so they keep at least 4.5:1 under it (about 5.8:1 on their opaque tags with `pause_dim` at 45%; the title and strip about 5.0:1; decided 2026-12-02, user); the labels return to the owner's light colour on Resume | Kept as it was (already Info White); its timer stops | Hidden while the overlay is up; shown again on Resume (decided 2026-12-02, user; GDD AC10; `design/ux/menus.md`, Pause) | Locked |
 
 ### Transient messages and float text (queue rules)
 
@@ -225,7 +227,7 @@ Timers count unpaused rendered time, not match steps (GDD States and Transitions
 | **Opposite ropes on one pair** | Both sides rope the same two keeps | Two lanes 16 px apart, the player's on its own right; the clash point sits between them |
 | **Capture and beat on one step** | — | The capture burst and word win; the pop and "+N" are dropped; the plaque recolours on that step |
 | **Shrunk top band** | The level breaches H1 (gv-03, gv-04, gv-05) | The band variant from the table above. The Pause corner does not move or shrink |
-| **Long title or strip text** | A long name or a later locale | The tag grows to its limit, then the text shrinks to 18 px, then truncates; never two lines (Accessibility, Localization) |
+| **Long title or strip text** | A long name or a later locale | The tag grows to its limit, then the text shrinks to 18 px, then truncates with an ellipsis; never two lines (Accessibility, Localization) |
 
 ### Build variants
 
@@ -257,7 +259,7 @@ Inputs covered: touch (primary), mouse and the keyboard fallback (desktop playte
 
 | Component | Action | Touch | Mouse | Immediate feedback (HUD) | Outcome |
 |---|---|---|---|---|---|
-| Pause button | Tap | Press and release inside the 96 px area | Left click | On press: the tag's edge turns Info White for `press_time` (0.08 s) | `pause_pressed` → Screen Flow opens Pause. Spec dependency: `design/ux/menus.md` (not yet written) |
+| Pause button | Tap | Press and release inside the 96 px area | Left click | On press: the tag's edge turns Info White for `press_time` (0.08 s) | `pause_pressed` → Screen Flow opens Pause. Spec dependency: `design/ux/menus.md` (Pause) |
 | Pause button | Press, slide off, release outside | — | — | The press state is undone | Nothing. The press never starts a table gesture (Input rule 3) |
 | Own keep | Drag (tie) | Press on the keep, move ≥ `drag_threshold` | Left drag | Next rendered frame: the preview rope from the keep to the finger. Over a keep: the rope snaps to the resolved target and the ring appears on it (on the nearer keep when F6 redirects) | On release over a keep: `tie_released`; the rope extends from the step of the release |
 | Own keep | Drag over a target Rope Links would refuse | Same | Same | The preview greys and the refusal cross shows on the target, before release | On release: no rope; the strip shows the reason (none for `self`) |
@@ -271,7 +273,7 @@ Inputs covered: touch (primary), mouse and the keyboard fallback (desktop playte
 | Any gesture | Cancelled (lock, origin captured, OS cancel) | — | — | Preview, ring, cross and trail vanish on the next rendered frame | `gesture_cancelled` |
 | Second finger | Press while one is down | Ignored | — | None | One preview only |
 | Keyboard (desktop, tests) | Tab, arrows, Space or Enter, X | — | — | With a keep and a target selected: the same preview and ring as a drag | The same tie and cut events. A selected keep with no target has no cue yet (Open Question 11) |
-| Phone Back, Esc, P | Press | Back | Esc, P | None on the HUD | Pause opens while `pause_allowed`; ignored in Ending |
+| Phone Back, Esc, P | Press | Back | Esc, P | The Pause button shows its press state: Back shows the press look of the control it stands for on every screen (decided 2026-12-02, user) | Pause opens while `pause_allowed`; ignored in Ending |
 | App to background | — | — | — | — | Pause opens while `pause_allowed` |
 
 **Haptics:** none in UAT-1. Touch & Mouse Input reserves a very short tick on a tie and a cut (its Open Question 4); the HUD plays nothing itself.
@@ -289,11 +291,11 @@ Inputs covered: touch (primary), mouse and the keyboard fallback (desktop playte
 | Drag feedback (pointer, origin, resolved target, `over_origin`), swipe trail, `pointer_active`, `hint_shown("cursor")` | Touch & Mouse Input | Read, every rendered frame, Armed included | Preview, ring, trail, cursor hint, the Armed ghost |
 | State (Armed, Running, Ending, Closed), `pause_allowed` | Level State & Match Flow | Read | Strip, Pause button, the Armed ghost |
 | Region name, level `order`, level `name`; keep positions; the level's band limits (B6) | Campaign Level Data | Read at build | Title; the top band variant; the H2 check |
-| Pause state | Screen Flow & Scene Manager | Read | Strip timer; frozen beneath overlays |
+| Pause state | Screen Flow & Scene Manager | Read | Strip timer; frozen beneath overlays; with Level State's state (Armed or Running), the paused changes of GDD rule 13 (Pause button hidden, band text Info White); not under Win and Lose (state Closed) |
 | Unit kind `id`, `size` (UAT-2) | Unit Roster & Stats | Read | Pawn figure |
 | `race_of(owner)` (UAT-2) | Factions | Read at build | Keep sprite set |
 | Strip texts, labels, float texts | UAT-1 strings data file | Read | Keys owned by the defining GDDs (GDD rule 15) |
-| Sizes, offsets, timings | The HUD's UI data file | Read | Existing: `plaque_font_px`, `plaque_offset_px`, `slot_row_offset_px`, `slot_spacing_px`, `bar_width_px`, `bar_height_px`, `hud_top_px`, `hud_bottom_px`, `title_max_px`, `strip_time`, `pop_time`, `glint_period`, `float_time`, `float_rise_px`; `min_font_px` (18, game-wide; replaces `strip_min_font_px`). New from this spec: the band variants' row positions, the Pause art and hit sizes, `armed_ghost_delay` (3.0 s), the notch size, the "+N" gap, rise and life |
+| Sizes, offsets, timings | The HUD's UI data file | Read | Existing: `plaque_font_px`, `plaque_offset_px`, `slot_row_offset_px`, `slot_spacing_px`, `bar_width_px`, `bar_height_px`, `hud_top_px`, `hud_bottom_px`, `title_max_px`, `strip_time`, `pop_time`, `glint_period`, `float_time`, `float_rise_px`; `min_font_px` (18, game-wide; replaces `strip_min_font_px`). Named by the GDD since 2026-11-29: `pause_hit_px` (96), `armed_ghost_delay` (3.0 s), `beat_num_gap_px` (6), `beat_num_rise_px` (16), `beat_num_time` (0.5 s), `float_min_room_px` (62). Still to be named in the data file: the band variants' row positions, the Pause art size, the notch size |
 
 The table layer is real-time: it reads published state every frame and a frame with no data change draws the same picture. The HUD owns no game state and writes to nothing. **Architecture flag:** drawing up to 600 pawns and 45 ropes each frame is a draw-budget question (GDD Open Question 5, Technical Setup's phone test), not this spec's.
 
@@ -321,8 +323,8 @@ The HUD is read-only (GDD rule 1). Ties, cuts and gesture events are Touch & Mou
 | Cap | A highlight sweeps across the plaque, at most 25% brighter | Every `glint_period` (2.5 s) |
 | Level rise | The new empty socket appears on the same step; the storey builds (about 0.4 s, Keep Levels' art); the text rises 30 px and fades | `float_time` (1.6 s) |
 | Level drop | The socket vanishes; a crumble, about 0.3 s; no text | — |
-| Capture | Flag burst in the new owner's colour; the plaque edge recolours on that step; the capture word rises and fades | Burst ≤ 0.6 s; word 1.6 s |
-| Hit, reinforce | A flash on the plaque edge in the arriving pawn's owner colour | `arrival_flash_time` (≤ 0.25 s) |
+| Capture | Flag burst in the new owner's colour; the plaque edge recolours on that step; the capture word rises and fades. The burst counts as a flash (decided 2026-12-02, user): it does not start within `keep_flash_gap` of that keep's last flash start, and when it starts it is that keep's flash for the step. The recolour, the banner change and the word always show | Burst ≤ 0.6 s; word 1.6 s; `keep_flash_gap` (21 steps) |
+| Hit, reinforce | A flash on the plaque edge in the arriving pawn's owner colour. A keep starts a new flash only when `keep_flash_gap` (21 match steps, 0.35 s) has passed since its last flash or capture burst started; an arrival inside the gap draws no flash and the number still changes on that step | `arrival_flash_time` (≤ 0.25 s); `keep_flash_gap` (21 steps, 0.35 s) |
 | Rope tied | The line draws from origin to target; the far pin lights | `rope_extend_time` (0.2 s) |
 | Rope active | A pulse travels the rope on each send | Every `send_interval` (0.6 s) |
 | Rope cut | Both halves sag and fade to grey from the cut point; a rune scatter | `rope_fade_time` (0.9 s) |
@@ -332,9 +334,10 @@ The HUD is read-only (GDD rule 1). Ties, cuts and gesture events are Touch & Mou
 | Strip message | Fades in 0.1 s; fades out 0.2 s at the end of its time; a replacement swaps with no fade | `strip_time` (2.4 s) |
 | Armed ghost | After 3.0 s with no press while Armed: the touch ring travels the ghost rope in 1.2 s, rests 0.8 s, repeats. Hides while Input's `pointer_active` is true (a table press; Pause, Resume and other buttons do not count); the delay restarts on release or cancel if the match is still Armed; a pause only stops it | `armed_ghost_delay` (3.0 s) |
 | Strength bar, plaque numbers | **No animation, no easing**: the value on screen is the value now | — |
-| Pause button | Appears and hides with no fade (it hides on the deciding step) | — |
+| Pause button | Appears and hides with no fade (it hides on the deciding step, and while Pause or Confirmation is up) | — |
+| Bar labels, capture words and "+N" while paused | Switch to Info White on the frame the Pause overlay (or a message box over a live level) opens and back to the owner's light colour on Resume or when the box closes, with no fade (decided 2026-12-02, user) | — |
 
-**Reduced motion** (Accessibility, Alpha; a data flag from day one): the beat pop and "+N" rise are removed (the number still changes on the frame; "+N" fades in place); the cap glint becomes a steady notch-shaped gold mark on the plaque's top edge; float texts fade in place without rising; the Armed ghost becomes a static dashed line with the ring resting on the target keep; pawns stop bobbing but still move. Rope extension, the send pulse and the cut stay: they carry state. Nothing on this screen flashes more than 3 times a second; a keep under several ropes takes an edge flash per arrival, so Feedback & Juice must cap edge flashes at 3 per second per keep (Open Question 12).
+**Reduced motion** (Accessibility, Alpha; a data flag from day one): the beat pop and "+N" rise are removed (the number still changes on the frame; "+N" fades in place); the cap glint becomes a steady notch-shaped gold mark on the plaque's top edge; float texts fade in place without rising; the Armed ghost becomes a static dashed line with the ring resting on the target keep; pawns stop bobbing but still move. Rope extension, the send pulse and the cut stay: they carry state. Nothing on this screen flashes more than 3 times a second: a keep under several ropes starts at most one flash, an edge flash or a capture burst, per `keep_flash_gap` (21 match steps, 0.35 s), so at most 3 in any second (GDD rule 7; accessibility requirement V8). Feedback & Juice may restyle the flash and the burst and may not remove the gap.
 
 ---
 
@@ -343,7 +346,7 @@ The HUD is read-only (GDD rule 1). Ties, cuts and gesture events are Touch & Mou
 No gamepad (Platform Target), so its block is dropped.
 
 **Touch**
-- [x] All touch targets at least 44 × 44 logical px: the Pause button is 96 px (Touch I1); keeps are 156 px circles (Input's)
+- [x] All touch targets at least 96 logical px on the short side (Touch I1): the Pause button is 96 px; keeps are 156 px circles (Input's)
 - [x] Swipe gestures don't conflict with system swipes: a cut swipe starts inside the table; the bottom strip keeps 60 px clear above the system gesture edge, and the iOS back swipe goes to Screen Flow as Back (Input rule 13)
 - [x] Every table action works one-handed in portrait. The Pause button is top-right, out of thumb reach on purpose (no accidental pause); the phone's Back pauses too
 - [x] Long-press: none. A held press on an own keep that never moves `drag_threshold` does nothing on release
@@ -363,14 +366,15 @@ No gamepad (Platform Target), so its block is dropped.
 
 ## Accessibility
 
-No accessibility tier is committed yet (`design/accessibility-requirements.md` doesn't exist; Open Question 2). This spec meets the following as a WCAG AA-style baseline:
+The committed tier is **Basic, with extras** (`design/accessibility-requirements.md`, decided by the user, 2026-12-02). This spec meets that document's requirements as follows (V1–V3, V7–V9, M1–M3, P1); where the two differ, that document wins:
 
-- **Text contrast:** Info White `#F7F3E8` on an Ink `#1A1216` tag is about **16:1** on solid Ink, and stays above 10:1 with the tag at 85% over the lightest ground (snow). The bar labels use the owner's light colour, which is weaker (about 6.8:1 for blue, 5.1:1 for crimson on solid Ink), so **the label tags are opaque Ink**, not 85%; at 24 px bold they are large text and pass AA (3:1) with room.
-- **Type size:** every text on the Level screen is laid out at 24 logical px or more, the plaque number and "+N" included (`plaque_font_px` 24). Only a title or strip string that would overflow shrinks, to 18 px at the lowest, and then truncates (the game-wide rule, 2026-11-29). No UAT-1 string overflows (Localization).
+- **Text contrast:** Info White `#F7F3E8` on an Ink `#1A1216` tag is about **16:1** on solid Ink, and stays above 10:1 with the tag at 85% over the lightest ground (snow). The bar labels use the owner's light colour, which is weaker (about 6.8:1 for blue, 5.1:1 for crimson on solid Ink), so **the label tags are opaque Ink**, not 85%; both pass the 4.5:1 that 24 px text needs (24 logical px is about 12 dp, so it is not large text; large text starts at 48 px, or 38 px bold).
+- **Text contrast while paused** (decided 2026-12-02, user): under the Pause dim (Deep Wood at 45%) the owner's light colours would fall to about 3.0:1 (player) and 2.4:1 (rival), below the 4.5:1 that 24 px text needs, so while Pause, its Confirmation or a message box over a live level is up the bar labels draw in Info White, like the title and the strip. Under that dim, Info White is about **5.8:1** on the labels' opaque Ink tags and about **5.0:1** on an 85% tag (title, strip, plaques) over Green Vale, 4.8:1 over snow. At the earlier 55% dim these were 4.3:1 and 3.8:1, which is why `pause_dim` is 45% and may not exceed 47% (Menus & Screens' range for `pause_dim`, 35–47%; art bible §4) (changed 2026-12-02). Owner is still read from the sun and crescent caps and the fixed sides, never from the label colour. The same rule covers float text on the table (decided 2026-12-02, user): a capture word or "+N" frozen on screen while the match is paused draws in Info White with its Ink outline (about 5.8:1 against the outline) and returns to the owner's light colour on Resume; who took the keep is still read from the word itself and the banner. Level-rise text stays Accent Gold (about 5.2:1 under the dim). The Win and Lose dims are not covered by this rule (the result overlay carries the outcome).
+- **Type size:** every text on the Level screen is laid out at 24 logical px or more, the plaque number and "+N" included (`plaque_font_px` 24). Only a title or strip string that would overflow shrinks, to 18 px at the lowest, and then truncates with an ellipsis (the game-wide rule, 2026-11-29). No UAT-1 string overflows (Localization).
 - **Never colour alone:** owners differ by emblem (sun, crescent, fangs), banner cut, helm shape and rope pattern (beads on a solid line against chevrons on a dashed line). Slot runes are lit-solid or empty-outline. The bar's ends carry sun and crescent caps and the sides never swap (player left, rival right); the centre notch is a shape. The refusal cross is the only X in the game, on a greyed rope, with its reason in text. The veteran mark is a silhouette change. A full keep's glint has a shape fallback in reduced motion.
 - **Motion:** the reduced-motion fallbacks are under Transitions & Animations. Numbers never tween.
 - **Screen reader:** a real-time table cannot be read out keep by keep, so the baseline is modest: the Pause button exposes its label; the title tag exposes the level title; the bar exposes one line, "You [N], rival [N]"; each strip message is announced once when it appears. Wiring uses Godot's AccessKit support (4.5+, per `docs/engine-reference/godot/VERSION.md`) and belongs to Accessibility (Alpha).
-- **Touch:** the Pause button is 96 px (about 9 mm) and never overlaps a keep's touch circle (H2). Accessibility's larger touch radius (`touch_radius_setting`, up to 120 px) can reach the Pause corner on gv-03 and gv-04; a press inside the Pause square goes to Pause there, never to the keep (Input rule 3; decided 2026-11-29, user). H2 itself is checked at the data radius `keep_hit_radius`, so the loader does not warn (Open Question 8, closed). A tap-then-tap way to tie is Accessibility's question (Touch & Mouse Input).
+- **Touch:** the Pause button is 96 px (about 9 mm) and never overlaps a keep's touch circle (H2). Accessibility's larger touch radius (`touch_radius_setting`, up to 120 px) can reach the Pause corner on gv-03 and gv-04; a press inside the Pause square goes to Pause there, never to the keep (Input rule 3; decided 2026-11-29, user). H2 itself is checked at the data radius `keep_hit_radius`, so the loader does not warn (Open Question 8, closed). A tap-then-tap way to tie is outside the committed tier (`design/accessibility-requirements.md`, Known Intentional Limitations; revisited after UAT).
 - **Cognitive load:** one message at a time; no timers shown; nothing in the bands competes with the table for attention at rest (the bar moves only when troops do).
 
 ---
@@ -399,7 +403,7 @@ Evidence: **[UI]** items need a retained screenshot in `production/qa/evidence/`
 - [ ] **Performance:** on gv-05 with test data of 300 pawns and 20 ropes, the HUD's draw holds 60 fps on the minimum phone, and the board is fully drawn before the cover fades (no partly drawn frame).
 - [ ] **Navigation:** tapping the Pause button on a Running level opens the Pause overlay after one overlay fade, with the board frozen beneath it; Resume returns to the same board with the strip message and its remaining time unchanged.
 - [ ] **Top band, default [UI]:** on gv-01 (9:16 display), the title tag lies in y 8–40, the labels in y 44–70 above the bar's two ends, the bar frame in y 72–90 at x 16–516 with its notch at x 266, and nothing in the band is drawn below y 100.
-- [ ] **Top band, compact [UI]:** on gv-05 nothing in the top band is drawn below y 77, and the title, both labels and the bar are all present at 24 px type; a press at (360, 80), inside the top rival keep's touch circle, reaches the table.
+- [ ] **Top band, compact [UI]:** on gv-05 (9:16 display; a taller phone shows the Default variant, see Aspect) nothing in the top band is drawn below y 77, and the title, both labels and the bar are all present at 24 px type; a press at (360, 80), inside the top rival keep's touch circle, reaches the table.
 - [ ] **Pause corner (H2):** on each of the five Green Vale levels, the Pause hit rectangle (x 616–712, y 0–96) intersects no keep's touch circle; pressing at (620, 92) on gv-04 pauses, and pressing at (600, 100) starts a touch on the table, not a pause.
 - [ ] **Bottom strip [UI]:** a `slots` refusal on gv-01 shows "Level 1 keep: only 1 rope. Grow it or cut one." on one line at 24 px inside y 1,228–1,272, and the player keep's slot row at (360, 1060) is fully visible above it.
 - [ ] **Empty state [UI]:** gv-01 on arrival shows 7 plaques, slot runes on the two owned keeps only, the bar at 89 / 322 / 89 px with "You 10" and "Rival 10", the Armed hint in the strip, and nothing moving.
@@ -408,10 +412,12 @@ Evidence: **[UI]** items need a retained screenshot in `production/qa/evidence/`
 - [ ] **Refusal in place [UI]:** dragging from a level 1 player keep that already holds 1 rope onto another keep shows the greyed preview and the cross on the target before release; on release no rope is drawn and the strip shows the `slots` text for 2.4 s.
 - [ ] **Float text placement [UI]:** when the rival keep at (360, 190) on gv-05 rises a level, its level-rise text is drawn under its slot row, does not rise, and no part of it enters the top band; when the player keep at (360, 1110) rises, its text rises 30 px above the sprite.
 - [ ] **Ending [UI]:** on the deciding step the strip is empty and the Pause button is not drawn; the board, bar and pawns stay as they were for 1.5 s until the result overlay opens; Back during that time does nothing.
-- [ ] **Message queue:** two refusals 1 s apart show the second text at once for a full 2.4 s; a refusal raised while the Armed hint shows replaces it and the Armed hint returns after 2.4 s; at no time are two lines drawn.
+- [ ] **Message queue:** two refusals 1 s apart show the second text at once for a full 2.4 s; on desktop, the cursor hint raised while the Armed hint shows replaces it and the Armed hint returns after 2.4 s (no refusal with text can come from player input while Armed, so a texted refusal over the Armed hint is checked only with an injected `tie_refused`); at no time are two lines drawn.
 - [ ] **Touch-through:** a drag that starts on the player's keep and passes under the title tag, the bar or the strip keeps its preview; a press on the bar itself never opens anything.
 - [ ] **Accessibility [UI]:** in a greyscale screenshot of gv-03 mid-match, a tester names the owner of every keep, rope and pawn, tells a lit slot rune from an empty one, and says which side of the bar is the player's. With reduced motion on, no plaque number scales, no float text moves, and a full keep shows its steady gold mark.
-- [ ] **Type floor:** with the UAT-1 strings file, no text on the Level screen is drawn below 24 px on any Green Vale level; a 70-character test string in the strip is drawn on one line at 18 px or more inside the 688 px limit, and a 120-character one at 18 px, truncated.
+- [ ] **Paused HUD [UI]:** with the Pause overlay open on gv-03 mid-match, the Pause button is not drawn, the title, "You N" and "Rival N" are drawn in Info White, and each measures at least 4.5:1 against its tag in the screenshot (about 5.8:1 expected for the labels and 5.0:1 for the title); with the match paused while a capture word and a "+N" are on screen, both are drawn in Info White and measure at least 4.5:1 against their Ink outline; after Resume the Pause button is drawn again and the two labels are back in their owner's light colours.
+- [ ] **Flash cap:** on gv-05 with four ropes delivering to one keep, a 60 fps capture of 5 s shows no two flash starts on that keep (edge flashes and the capture burst counted together) less than 21 match steps (0.35 s) apart and no more than 3 in any 1 s window, while the plaque number changes on every arrival step; when that keep is captured inside the gap, no burst is drawn and the capture word and the plaque recolour still show on that step.
+- [ ] **Type floor:** with the UAT-1 strings file, no text on the Level screen is drawn below 24 px on any Green Vale level; a 70-character test string in the strip is drawn on one line at 18 px or more inside the 688 px limit, and a 120-character one at 18 px, truncated with an ellipsis.
 - [ ] **Aspect:** on a 19.5:9 phone the table is letterboxed, the top band and strip sit in the extra space inside the safe area, the Default band variant is used on gv-05, and nothing is cut off.
 - [ ] **UAT-2 [UI]:** a match with a human player and a beast rival shows each keep in its owner's race sprites, a veteran pawn that differs from a plain one by shape in greyscale, and no clock, star or keeps-lost readout anywhere on the Level screen.
 
@@ -421,8 +427,8 @@ Evidence: **[UI]** items need a retained screenshot in `production/qa/evidence/`
 
 | # | Question | Owner | Resolve by |
 |---|---|---|---|
-| 1 | No player journey map: the arrival moods above are assumed | ux-designer, user | Before `/ux-review` |
-| 2 | No accessibility tier is committed (WCAG AA suggested); run `/ux-design accessibility` | user | Pre-Production gate |
+| 1 | No player journey map: the arrival moods above are assumed | ux-designer, user | Pre-Production gate (still open at the `/ux-review` of 2026-11-29) |
+| 2 | Closed (2026-12-02, user): the tier is Basic, with extras; `design/accessibility-requirements.md` | — | — |
 | 3 | Closed (2026-11-29): the game-wide text rule sets `plaque_font_px` to 24 and the overflow floor to `min_font_px` 18. The Level HUD GDD (rule 3, F3, AC5, the strip floor) and the registry now carry it (applied 2026-11-29) | — | — |
 | 4 | Art bible §7 (type, iconography) isn't written: the Pause glyph, the notch and the float-text styles are provisional | art-director | Before the UAT-1 build |
 | 5 | Closed (2026-11-29, user): accepted. An L3 castle sprite is 124 px tall, 11 px more than the touch circle's top (113 px above the base) that H1 protects, so up to 11 px of its spires may sit under a band tag (8 px under the bar on gv-05). It is art, not a touch target | — | — |
@@ -432,8 +438,8 @@ Evidence: **[UI]** items need a retained screenshot in `production/qa/evidence/`
 | 9 | The reserved mute slot (x 520–616) fails H2 on gv-04 at a 96 px hit area. Recommend mute lives on the Pause panel and in Settings, not on the HUD | Audio, ux-designer | Audio GDD |
 | 10 | A level whose band limit is under 18 px cannot show the bar without covering a touch circle. Recommend Campaign Level Data treat it as a development error, not a warning | Campaign Level Data | CLD review |
 | 11 | Keyboard fallback: a selected origin keep with no target has no drawn cue (Input publishes drag feedback only for a pair). Desktop and tests only | Touch & Mouse Input | Before automated UI tests |
-| 12 | Edge flashes on a keep under several ropes can exceed 3 per second; Feedback & Juice needs a per-keep cap | Feedback & Juice | Its GDD |
-| 13 | For `/ux-design menus`: the Pause panel must stay inside y 100–1,220 so the bar row and the strip stay readable (Menus & Screens rule 11 and its Pause edge case); from UAT-2 it carries a line with the elapsed time and the level's star time (decided 2026-11-29), which needs Level State's running clock as a read; the icon set's Pause glyph is shared | ux-designer | Pre-Production |
+| 12 | Closed (2026-12-02): the Level HUD GDD caps edge flashes and capture bursts with `keep_flash_gap` (21 match steps, 0.35 s, per keep; its rule 7). Feedback & Juice inherits the gap | — | — |
+| 13 | Closed (2026-12-02): `design/ux/menus.md` exists and answers this (Pause panel y 310–970 inside its HUD-clear limits y 116–1,204, which are this spec's band edges (y 100 and y 1,220) plus a 16 px gap: one rule, stated the same way in both specs (decided 2026-12-02, user); level title and the UAT-2 time lines on the panel). Still open on that spec's side: its Pause wireframe draws the labels on the bar's row, not stacked (its Open Question 5). Original text: for `/ux-design menus`, the Pause panel must stay inside y 100–1,220 so the bar row and the strip stay readable (Menus & Screens rule 11 and its Pause edge case); from UAT-2 it carries a line with the elapsed time and the level's star time (decided 2026-11-29), which needs Level State's running clock as a read; the icon set's Pause glyph is shared | ux-designer | Pre-Production |
 | 14 | Eight new patterns for the interaction pattern library: table tag, slot row, drag preview, swipe trail, float text, ghost gesture, tug bar, message strip | ux-designer (`/ux-design patterns`) | Pre-Production |
 | 15 | GDD Open Question 2 (a threat cue on a troop count) stays open: nothing is added here until AC19 is played | game-designer | After UAT-1 playtest |
 | 16 | Closed (2026-11-29, user): lit slot runes take the owner's rope-rune colour (Heraldic Gold for the player, Crimson for the rival); empty sockets are Ink | — | — |
@@ -441,6 +447,8 @@ Evidence: **[UI]** items need a retained screenshot in `production/qa/evidence/`
 ---
 
 ## GDD Conflicts Found (spec input; a changeset for the GDDs is drafted separately)
+
+**Status (2026-12-02):** the Level HUD GDD was revised on 2026-11-29 to match this spec, and the art bible now gives a 31 px plaque, so rows 1–10 are resolved and their line numbers point at the text as it was before that revision. Row 11 is resolved for Rope Links and Keep Levels; `troop-generation.md` (Visual/Audio) still says there is no art bible.
 
 | # | Conflict | Where | What this spec does |
 |---|---|---|---|

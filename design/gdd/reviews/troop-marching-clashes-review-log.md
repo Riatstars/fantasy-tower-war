@@ -152,3 +152,7 @@ Prior verdict resolved: Yes
 Findings:
 - none
 Reviewed-Content-Hash: design/gdd/troop-marching-clashes.md 5125df2b81d39e9050271641516dc9c08a870de5
+
+## Revision — 2026-12-02 (no verdict change: Approved)
+Accessibility alignment (user decisions 2026-12-02): arrival_flash_time 0.25 s (was 0.6 s) and the per-keep flash cap keep_flash_gap (21 steps, 0.35 s) shared by capture bursts; Ink-outlined capture words. Verified by session 53's focused check (re-reviews-4/a11y-verification.md) and the Level HUD spec reviewer.
+Receipt note: not re-stamped; the file changed after its last review, so the next /design-review runs in full.

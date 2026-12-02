@@ -259,7 +259,7 @@ All are data-file values; the file layout is an ADR.
 | `pawn_min_spacing` | Feel | 20 px (provisional) | 16–32 | 8–66 | Overlap passes M3 / refuses normal pairs |
 | `pawn_fade_time` | Feel | 0.9 s | art pass | > 0 | Clash not read / clutter |
 | `march_tick_interval` | Feel | 0.45 s | audio pass | > 0 | Buzz / empty |
-| `arrival_flash_time` | Feel | 0.6 s | art pass | ≥ 0 | Hits unseen / constant flashing |
+| `arrival_flash_time` | Feel | 0.25 s | art pass | 0.1–0.25 (art bible §2, small flare) | Hits unseen / constant flashing. How often a keep may flash is Level HUD's `keep_flash_gap` (21 match steps; capture bursts counted) |
 
 Constants: `step_dt`, `ε`. Owned elsewhere, not duplicated: `send_interval`, `rope_lane`, `pawns_per_rope_max` (Rope Links); `troop_cap`, `gen_interval` (Troop Generation); `lv2_at`, `lv3_at`, `level_drop_margin` (Keep Levels); `keep_hit_radius` (Touch & Mouse Input).
 
@@ -316,9 +316,9 @@ None open. The twelve edits proposed here on 2026-11-22 were applied in the othe
 |--------|--------|-------|
 | Marching | Small pixel figure in owner colours, facing its target, bobbing out of phase, depth-sorted with keeps, on its lane | One soft thud per `march_tick_interval` for the table |
 | Clash | Both drop with a dust puff and steel sparks (art bible: gold means a gain), fading over `pawn_fade_time` | Short dull thud, pooled per step |
-| Hit | Keep flashes `arrival_flash_time`; count drops the same frame | None (would spam) |
+| Hit | Keep flashes `arrival_flash_time`, at most once per `keep_flash_gap` per keep (Level HUD rule 7); count drops the same frame | None (would spam) |
 | Reinforce | Same flash in the owner's colour | None |
-| Capture | Banner pop, flag and gold burst, floating "Taken!" / "Lost!" / "Seized" | Two-note sting, higher for the player |
+| Capture | Banner pop, flag and gold burst, floating "Taken!" / "Lost!" / "Seized". The burst counts as a keep flash: it does not start within `keep_flash_gap` of that keep's last flash (Level HUD rule 7; decided 2026-12-02, user). The banner pop and the word always show | Two-note sting, higher for the player |
 | Relay limit loss | No effect; the pawn does not reappear | None |
 
 UAT-2 unit kinds differ by silhouette, not only `size`. Every figure is drawn; no emoji.

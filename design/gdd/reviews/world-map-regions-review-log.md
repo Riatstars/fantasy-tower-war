@@ -186,3 +186,7 @@ Reviewed-Content-Hash: design/gdd/factions.md 4bb70bfe8a635475dbfd322e6083875ea3
 Reviewed-Content-Hash: design/gdd/faction-collection-unlocks.md 5918734c168b2dc864898a96c74e8c20ea9d1698
 Reviewed-Content-Hash: design/gdd/systems-index.md 0a0d41b3688b630919d0308a782ccfc66b7f398d
 Reviewed-Content-Hash: design/ux/world-map.md 95ee778332932bf70c6529a3b5073efceb929a07
+
+## Revision — 2026-12-02 (no verdict change: Approved)
+World Map rule 6, the Deriving row and AC19: a waiting conquest sequence also waits for a message box that is waiting to show (Screen Flow's message_pending(); two held messages: starts after the second). Confirmed by the Screen Flow re-reviewer (session 53, 2026-12-02): stays APPROVED. Also from the UX spec review: the HUD/Menus HUD-clear numbers and pattern standards in the World Map spec.
+Receipt note: not re-stamped; the file changed after its last review, so the next /design-review runs in full.

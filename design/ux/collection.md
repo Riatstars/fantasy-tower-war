@@ -1,6 +1,6 @@
 # UX Spec: Collection
 
-> **Status**: Draft complete (2026-11-29), pending `/ux-review`
+> **Status**: Approved (`/ux-review` 2026-12-02, second pass; advisory items open in the review report). Ready for `/team-ui`
 > **Author**: user + ux-designer
 > **Last Updated**: 2026-11-29 (first draft from the Collection & Upgrade Screens GDD as revised 2026-11-29; six layout and feedback decisions and the reveal's message-box rule decided by the user the same day)
 > **Journey Phase(s)**: unknown (no `design/player-journey.md`); between levels, from UAT-2
@@ -59,7 +59,7 @@ Title → World Map → **Collection**. A top-level screen (Screen Flow rule 1),
 | World Map | The Back control, the phone's Back, Esc, in Browsing | Nothing to save: selection is forgotten; purchases and the led race were saved when made |
 | Confirmation box (Unlock) | Tap an enabled Unlock | An overlay; the Collection stays drawn beneath |
 | Reveal (in-screen state) | `race_unlocked` while this screen is current | Not an exit: Back here ends the reveal and stays on the Collection |
-| Message box | Save raises "could not be saved" | An overlay; waits behind an open confirmation. A message raised on the frame a reveal would start shows first, and the reveal starts when it closes. Nothing writes during a playing reveal, so no message is raised while one plays |
+| Message box | Save raises "could not be saved" | An overlay; waits behind an open confirmation. A message that is open or waiting to show on the frame a reveal would start shows first, and the reveal starts when the last one closes. Nothing writes during a playing reveal, so no message is raised while one plays |
 
 There is no one-way exit. The only irreversible actions on the screen are the two purchases (an unlock, an upgrade): nothing is refunded (Currencies & Economy rule 10).
 
@@ -67,14 +67,14 @@ There is no one-way exit. The only irreversible actions on the screen are the tw
 
 ## Layout Specification
 
-Sizes are in logical px on the 720 × 1,280 frame (about 0.09 mm per px on a phone). The region sizes are the GDD's F4 baselines (`top_bar_h` 96, `race_row_h` 216, `race_panel_h` 200, `unit_card_h` 212, `gap` 12, `margin` 24, `race_card_w` 200); this spec confirms each region holds its content at those values (GDD rule 3 asked for that proof), so **no F4 baseline changes**. The unit card has 4 px of spare height: any added element needs `unit_card_h` raised first. Type sizes and every style are provisional until art bible §7 and `design/accessibility-requirements.md` exist. Every size is data (`collection.tres`, GDD rule 18).
+Sizes are in logical px on the 720 × 1,280 frame (about 0.09 mm per px on a phone). The region sizes are the GDD's F4 baselines (`top_bar_h` 96, `race_row_h` 216, `race_panel_h` 200, `unit_card_h` 212, `gap` 12, `margin` 24, `race_card_w` 200); this spec confirms each region holds its content at those values (GDD rule 3 asked for that proof), so **no F4 baseline changes**. The unit card has 4 px of spare height: any added element needs `unit_card_h` raised first. Type sizes and every style are provisional until art bible §7 exists; the rules they must meet are in `design/accessibility-requirements.md` (committed 2026-12-02). Every size is data (`collection.tres`, GDD rule 18).
 
 ### ASCII Wireframe: Browsing (the human selected and Active; the beast Locked)
 
 ```
  0                                                720
  +--------------------------------------------------+ 0
- | [ < ]  Collection          (o) 1,240    <> 30    |   B: top bar 0-96. Back hit 24-120 x 0-96
+ | [ < ]  Collection          (o) 200      <> 30    |   B: top bar 0-96. Back hit 24-120 x 0-96
  +--------------------------------------------------+ 96
  | +=============+  +-------------+                  |   R: race row 108-324
  | ||[banner]   ||  |             |                  |      cards 200 x 192 at y 120-312
@@ -93,7 +93,7 @@ Sizes are in logical px on the 720 × 1,280 frame (about 0.09 mm per px on a pho
  | ,----------------------------------------------. |   U1: unit card 548-760 (soldier)
  | | ,------.  Swordsman           +============+ | |      figure 132 x 188
  | | |      |  Soldier             ||  Upgrade  || | |      Upgrade 200 x 96 (x 484-684), primary
- | | | fig  |  >> [=====----] ## -- +=(o) 200===+ | |      >> + bar = speed; # = strength icons
+ | | | fig  |  >> [=====----] # -- -- +(o) 200==+ | |      >> + bar = speed; # = strength icons
  | | |      |  @ @ o o o                          | |      @ = filled pip, o = empty pip
  | | |      |  [v] A veteran every 12th           | |      [v] = veteran mark
  | | `------'      Next level: every 9th          | |
@@ -103,15 +103,15 @@ Sizes are in logical px on the 720 × 1,280 frame (about 0.09 mm per px on a pho
  | | | fig  |  Rider               [  (o) 250   ] | |
  | | |      |  >> [========-] # -- --   50 more   | |      "N more" under the button
  | | |      |  @ @ o o o                          | |
- | | |      |  [v] A veteran every 12th           | |
- | | `------'      Next level: every 9th          | |
+ | | |      |  [v] A veteran every 10th           | |
+ | | `------'      Next level: every 8th          | |
  | `----------------------------------------------' | 984
  | ,----------------------------------------------. |   U3: unit card 996-1,208 (summon)
  | | ,------.  Giant                  ,-------.   | |      Maxed: a "Max" plaque, not a button
  | | | fig  |  Summon                 |  Max  |   | |
  | | |      |  >> [=====----] ## --   `-------'   | |
  | | |      |  @ @ @ @ @                          | |
- | | `------'  [v] A veteran every 5th            | |      no second line when Maxed
+ | | `------'  [v] A veteran every 3rd            | |      no second line when Maxed
  | `----------------------------------------------' | 1208
  |                                                  |   72 px spare at a full 1,280 safe height
  +--------------------------------------------------+ 1280
@@ -169,7 +169,7 @@ Unit names in the wireframes are placeholders (unit names are keyed by kind id; 
 
 The reveal carries no "tap to continue" text: it ends on its own after `reveal_time`, and a tap after `reveal_min_time` ends it sooner (decided 2026-11-29, user).
 
-The confirmation box is not redrawn here: it is `design/ux/menus.md` § Confirmation box, cause Unlock (panel x 80–640 centred, Yes left and secondary, No right, primary and default, Deep Wood 55% dim over the Collection). Its text at baseline is 2 lines at 28 px, so the box is 280 px tall.
+The confirmation box is not redrawn here: it is `design/ux/menus.md` § Confirmation box, cause Unlock (No, primary and default, on the rows of the Unlock button; Yes, secondary, 20 px below it; Deep Wood 45% dim over the Collection). The box is 560 wide and shifts 64 px right of centre (x 144–704) so that No (x 184–664) covers the Unlock button (x 444–684) but for its last 20 px. Its text at baseline is 2 lines at 28 px, so the box is 396 px tall: y 204–600 when the column is not scrolled, with No at y 348–444 and Yes at y 464–560. When the column is scrolled the box follows the button, inside the frame with a 16 px margin (decided 2026-12-02, user).
 
 ### Layout Zones
 
@@ -278,7 +278,7 @@ Accent Gold appears nowhere at rest (GDD Visual/Audio), so the upgrade flare is 
 | **Revealing** | Zone V over everything | Nothing for `reveal_min_time` (0.3 s); then any tap or Back ends it |
 | **Closing** | The cover fading in | Ignored |
 
-**When the reveal starts** (decided 2026-11-29, user): once `race_unlocked` has arrived, the confirmation box has finished closing **and no message box is open**. A message raised on that frame (for example "could not be saved" for the unlock's own write) shows first; the reveal starts when it closes. Nothing writes during a playing reveal (the unlock was saved before it started, and no control acts while it plays), so no message can be raised while one plays (GDD edge case; Screen Flow rule 1). So the splash art is never covered by a box and never plays behind one.
+**When the reveal starts** (decided 2026-11-29, user): once `race_unlocked` has arrived, the confirmation box has finished closing **and no message box is open or waiting to show** ("or waiting" added 2026-12-02). A message that is open, or that Screen Flow is holding behind the confirmation (for example "could not be saved" for the unlock's own write, raised at the end of the Yes frame and shown once the confirmation has closed, Screen Flow rule 1), shows first; the reveal starts on the frame the last such box has closed. The screen asks Screen Flow's read-only `message_pending()` on `overlay_closed(confirmation)` and on each `overlay_closed(message)`, and starts the reveal on the first of those where it answers false. It also asks on `race_unlocked` itself when no confirmation box is open or closing (the event arrived after the box had closed, or with no box at all: GDD rule 8 and its edge case): if the answer is false the reveal starts at once, on that frame; if it is true the reveal waits for `overlay_closed(message)` as above. Nothing writes during a playing reveal (the unlock was saved before it started, and no control acts while it plays), so no message can be raised while one plays (GDD edge case; Screen Flow rule 1). So the splash art is never covered by a box and never plays behind one.
 
 ### Race card looks
 
@@ -330,11 +330,11 @@ A Locked unit card is dimmed with its figure still readable; its pips show the l
 | Variant | Trigger | What changes |
 |---|---|---|
 | **Refused purchase** | `unlock` or `upgrade_card` refuses | No error box, nothing red, nothing shakes. The slot is redrawn from its state, which now says why ("N more") |
-| **Message over the screen** | "Could not be saved" (Save rule 14) | Screen Flow's message box over the Collection. It waits behind an open confirmation. A message raised on the frame a reveal would start shows first, and the reveal starts when it closes. Nothing writes during a playing reveal, so no message is raised while one plays |
+| **Message over the screen** | "Could not be saved" (Save rule 14) | Screen Flow's message box over the Collection. It waits behind an open confirmation. A message that is open or waiting to show on the frame a reveal would start shows first, and the reveal starts when the last one closes. Nothing writes during a playing reveal, so no message is raised while one plays |
 | **Loading** | — | None of its own; everything is drawn behind the cover. No spinner |
 | **Backgrounded reveal** | The app leaves during Revealing | On return the reveal is over and the screen is in Browsing |
 | **Not 9:16** | Taller or wider displays | The frame is letterboxed or pillarboxed with Deep Wood; the top bar anchors to the safe area's top; the reveal and the dim cover the bars too |
-| **Desktop (mouse)** | PC playtesting | The same states; a click is a tap; the wheel scrolls the lower column; no hover-only cue |
+| **Desktop (mouse)** | PC playtesting | The same states; a click is a tap; the wheel scrolls the lower column; no hover effect on any control |
 
 ---
 
@@ -344,9 +344,9 @@ Inputs covered: touch (primary) and mouse (desktop playtesting). No gamepad and 
 
 | Component | Action | Touch | Mouse | Immediate feedback | Outcome |
 |---|---|---|---|---|---|
-| Race card (not selected) | Tap | Press and release inside its 200 × 192 area | Left click | Press dip; on release the outline and pointer move to it in that frame | That race is selected: zones P and U show it and the lower column scrolls to the top. Nothing is saved or spent, and the led race does not change |
-| Race card (selected) | Tap | Same | Same | Press dip only | Nothing |
-| Race row | Drag sideways | A drag of more than 16 px cancels the press and scrolls | Left-drag | The row follows the finger | Scrolls, only when the row overflows; otherwise nothing |
+| Race card (not selected) | Tap | Press and release inside its 200 × 192 area | Left click | Menus' press look (bevel, a 2 px dip and a 0.95 scale, over `press_time`); on release the outline and pointer move to it in that frame | That race is selected: zones P and U show it and the lower column scrolls to the top. Nothing is saved or spent, and the led race does not change |
+| Race card (selected) | Tap | Same | Same | The press look only | Nothing |
+| Race row | Drag sideways | A drag of `drag_threshold` (14 px, Touch & Mouse Input) or more cancels the press and scrolls | Left-drag | The row follows the finger | Scrolls, only when the row overflows; otherwise nothing |
 | Unlock (enabled) | Tap | Press and release inside 240 × 96 | Left click | Press state | Screen Flow opens the confirmation box (Unlock). `unlock` is not called yet. Spec dependency: `design/ux/menus.md` § Confirmation box |
 | Confirmation: Yes | Tap | — | — | Menus' press state | `unlock(race)` once. ok: the box closes, then the reveal. Refusal: the box closes, the panel is redrawn |
 | Confirmation: No, Back, Esc | Tap / press | — | Esc | No shows its press state | The box closes; Browsing; nothing changed |
@@ -355,15 +355,15 @@ Inputs covered: touch (primary) and mouse (desktop playtesting). No gamepad and 
 | Unlock or Upgrade (greyed) | Tap | Same areas | Same | No press state. The "N more" line brightens and scales to 1.08 and back over 0.2 s, once | Nothing is called (decided 2026-11-29, user; see below) |
 | Any button | Press, slide off, release outside | — | — | The press state is undone | Nothing |
 | Any button | Long press | Held, released inside | Held click | The press state stays | Same as one tap: there is no hold-to-repeat (GDD rule 12) |
-| Lower column (P and U) | Drag up or down | A drag of more than 16 px cancels any press and scrolls | Left-drag, or the wheel | The column follows; it stops at its ends with no overscroll bounce | Scrolls, only when the content is taller than the safe area |
+| Lower column (P and U) | Drag up or down | A drag of `drag_threshold` (14 px) or more cancels any press and scrolls | Left-drag, or the wheel | The column follows; it stops at its ends with no overscroll bounce | Scrolls, only when the content is taller than the safe area |
 | Counters, title, panel text, figures, pips, stat bar, "Max", the scroll shade, the row chevron | Tap | Any | Any | None | Nothing |
 | Back control | Tap | Press and release inside 96 × 96 | Left click | Press state | Browsing: Screen Flow → World Map. Spec dependency: `design/ux/world-map.md` |
 | Phone Back, Esc | Press | Back | Esc | Browsing: the Back control shows its press state | Browsing: World Map. Confirming: No. Revealing: ignored for the first `reveal_min_time`, then ends the reveal; never leaves the screen |
-| Reveal | Tap anywhere | **Press** ends it; the same touch's release is consumed | Left button down | The reveal fades to the screen | Browsing, the race still selected, now Owned, Lead primary. Ignored in the first `reveal_min_time`. The consumed release means the ending tap can never land on Lead or Upgrade underneath |
+| Reveal | Tap anywhere | **Press** ends it; the same touch's release is consumed | Left button down | The reveal fades to the screen | Browsing, the race still selected, now Owned, Lead primary. Ignored in the first `reveal_min_time`; this guard is intentional and the reveal's alone (decided 2026-12-02, user: the World Map's conquest sequence skips on the first press). The consumed release means the ending tap can never land on Lead or Upgrade underneath |
 | Anything | During Opening, Closing or an overlay fade | Any | Any | None | Nothing (Screen Flow rule 4) |
 | Right mouse button | Click | — | Right click | None | Ignored |
 | Multi-touch | A second finger | Ignored while the first is down | — | — | Only the first touch counts |
-| Hover | — | — | Pointer over a button | Optional slight brightening; never the only cue | Nothing |
+| Hover | — | — | Pointer over a button | None: no control has a hover effect (decided 2026-12-02, user) | Nothing |
 
 **A tap on a greyed Unlock or Upgrade nudges its "N more" line and does nothing else** (decided 2026-11-29, user). The line is always visible, so short is known before the tap; the nudge acknowledges the tap and puts the eye on the reason. It is not a shake and not red, so "never a punishment" holds.
 
@@ -398,19 +398,19 @@ Every write flagged **Yes** belongs to the system named; the screen calls and ne
 | **Enter** | Screen Flow's cover fades out over the fully drawn screen | `cover_fade` (0.15 s) |
 | **Exit** to the World Map | The cover fades in; input ignored | `cover_fade` |
 | Confirmation box opens and closes | Screen Flow's overlay fade; the Collection stays drawn and frozen beneath | `overlay_fade` (0.2 s) |
-| Button press | Menus' press state (Light Wood bevel, the face 2 px down) | `press_time` (0.08 s) |
+| Button and race card press | Menus' press state (Light Wood bevel, the face 2 px down and scaled to 0.95) | `press_time` (0.08 s) |
 | Race selected | The outline and pointer move in one frame; panel and unit cards swap content with a 0.1 s crossfade; the column's scroll returns to 0 | 0.1 s |
 | Lead | The banner leaves the old card and appears on the new one in the same frame; the banner settles with one 0.15 s drop, no bounce | 0.15 s |
 | Upgrade | The new pip fills on the frame of the tap; an Accent Gold flare sweeps the card once, steady, no bounce; the cost and veteran lines change on that frame | `upgrade_flare_time` (0.3 s) |
 | Counter after a spend | The number changes to its new value on the frame; it falls plainly, with no flare (Currencies: a spend is not a gain) | 0 |
 | Greyed tap | The "N more" line brightens and scales 1.0 → 1.08 → 1.0, once | 0.2 s |
-| **Reveal starts** | After the confirmation's close fade has ended and with no message box open: the splash fades in over 0.2 s while the crest and name plate rise 24 px into place | Inside `reveal_time` (2.0 s) |
+| **Reveal starts** | After the confirmation's close fade has ended and with no message box open or waiting to show: the splash fades in over 0.2 s while the crest and name plate rise 24 px into place | Inside `reveal_time` (2.0 s) |
 | **Reveal ends** | The splash fades out over 0.2 s to the screen, where the race's card is already Owned | 0.2 s, after `reveal_time` or a tap |
 | Scroll | Follows the finger; a short glide on release; hard stops, no bounce | — |
 
 Nothing loops at rest on this screen: no pulsing price, no glow on a buy button (Currencies: never a sales look).
 
-**Reduced motion** (Accessibility, Alpha; a data flag from day one): the upgrade flare becomes a 0.3 s steady gold edge on the card with no sweep; the greyed-tap nudge becomes a brightening with no scale; the reveal's rise is removed (fades only); the Lead banner appears with no drop; the scroll glide is removed. Nothing here flashes more than 3 times a second, and the reveal's fade-in takes 0.2 s, so it is not a flash.
+**Reduced motion** (Accessibility, Alpha; a data flag from day one): the upgrade flare becomes a 0.3 s steady gold edge on the card with no sweep; the greyed-tap nudge becomes a brightening with no scale; the reveal's rise is removed (fades only); the Lead banner appears with no drop; the scroll glide is removed; a press on a button or a race card keeps its bevel change, with no dip and no scale. Nothing here flashes more than 3 times a second, and the reveal's fade-in takes 0.2 s, so it is not a flash.
 
 ---
 
@@ -431,7 +431,7 @@ Nothing loops at rest on this screen: no pulsing price, no glow on a buy button 
 | Splash art per `diamonds` race | Art assets | Read | GDD Open Question 5 (one per race, or a shared frame with the crest) |
 | Sizes, timings, `speed_bar_max`, `strength_icons_max` | `collection.tres` | Read | GDD rule 18 |
 | The confirmation box, `press_time`, `min_font_px` | Menus & Screens (`menus.tres`) | Read | — |
-| Back, the input lock, the two transitions, whether a message box is open | Screen Flow | Read / request | The last one gates the reveal's start |
+| Back, the input lock, the two transitions, `message_pending()` (a message box is open or waiting to show) | Screen Flow | Read / request | The last one gates the reveal's start, asked on Menus & Screens' `overlay_closed(kind)` for `confirmation` and `message` (Screen Flow rule 1; added 2026-12-02) |
 | The seen list, `collection_badge()` | This system, outside the screen's scene | Write on open; read by the World Map | Memory only, lives for the app run (GDD rule 15) |
 
 The four events (`currency_changed`, `card_upgraded`, `race_unlocked`, `active_race_changed`) are the only real-time inputs; each redraws what it affects in the frame it arrives. The screen keeps no copy of a balance, a level or the owned set; its only state is the selection, the scroll offsets and whether a reveal is due or playing. **Architecture flag:** `collection_badge()` and the seen list must outlive the Collection scene and answer while the World Map is current; where they live is an ADR question, not this spec's. The screen does not listen to `profile_reset`: it is never open when a delete runs.
@@ -443,7 +443,7 @@ The four events (`currency_changed`, `card_upgraded`, `race_unlocked`, `active_r
 Keyboard and gamepad are not supported (Platform Target), so their blocks are dropped. Esc is defined: it is Back.
 
 **Mouse** (desktop playtesting)
-- [x] Hover states: optional brightening only, never the only cue (Interaction Map)
+- [x] Hover states: none, by design; hover never carries information (Interaction Map; decided 2026-12-02, user)
 - [x] Hit targets: Back 96 × 96, race cards 200 × 192, Unlock and Lead 240 × 96, Upgrade 200 × 96
 - [x] Right-click: ignored
 - [x] Scroll wheel: scrolls the lower column when it overflows; otherwise ignored. The race row scrolls by drag only
@@ -458,7 +458,7 @@ Keyboard and gamepad are not supported (Platform Target), so their blocks are dr
 
 ## Accessibility
 
-No accessibility tier is committed yet (`design/accessibility-requirements.md` doesn't exist; Open Question 2). This spec meets the following as a WCAG AA-style baseline.
+The committed tier is **Basic, with extras** (`design/accessibility-requirements.md`, decided by the user, 2026-12-02). This spec meets that document's requirements as follows (V1–V3, V5, V7–V9, M1, M2, M6, C2, C3, P1); where the two differ, that document wins.
 
 - **Text contrast** (from the art bible's hex values, as computed in `design/ux/menus.md`): Ink Brown `#3B2A20` on Parchment `#E6D6B0` about 9.5:1; on Parchment Shade `#C4AE84` (the greyed button) about 6.3:1; Info White `#F7F3E8` on a Royal Blue button `#2B59D9` about 5.4:1; on Dark Wood `#4A3226` (the top bar) about 10.7:1. All pass 4.5:1. Text never sits straight on art: race names sit on a plate, and the reveal's name on its plate. A dimmed Locked card dims the art, not the name plate or the price.
 - **Type size** (game-wide rule, decided 2026-11-29): every string is laid out at 24 logical px or larger. Sizes used: 48 (reveal name), 32 (title, "Lead", "Max"), 28 (race name in the panel, button labels), 24 (everything else). Only a string that would overflow its box may shrink, down to `min_font_px` (18), before it truncates with an ellipsis; a string drawn below 24 is a defect to fix in the text or the layout. Provisional until art bible §7.
@@ -471,7 +471,7 @@ No accessibility tier is committed yet (`design/accessibility-requirements.md` d
 - **Motion:** reduced-motion fallbacks are under Transitions. Nothing loops or blinks. The reveal is the only timed moment and it costs nothing to miss: it ends on its own and the result is on the screen.
 - **Time limits:** none the player must beat. `upgrade_lock_time` only ignores a second tap.
 - **Screen reader** (wiring belongs to Accessibility, Alpha; Godot's AccessKit support, 4.5+, per `docs/engine-reference/godot/VERSION.md`): each race card exposes "[race], [Locked, [price] diamonds / Owned / Leading], [selected]"; each counter "[amount] gold" / "[amount] diamonds"; each unit card "[unit], [tier], level [n] of 5, speed [percent], strength [n] of 3, [veteran lines]" (the speed and strength icons carry no visible word, so these names are their only text); each button its label and price, and when greyed "[N] more needed". The reveal announces "[race] unlocked".
-- **Touch:** every target is at least 96 px (about 9 mm) on its short side. The irreversible diamond purchase is two taps in two different places (Unlock at the right of the panel, Yes on the left of the box); the gold purchase is one tap by design (GDD rule 12) and protected from a double tap by `upgrade_lock_time`.
+- **Touch:** every target is at least 96 px (about 9 mm) on its short side. The irreversible diamond purchase is two taps in two different places (Unlock in the panel, Yes 116 px lower on the box); a second tap on the spot where Unlock was answers No (decided 2026-12-02, user); the gold purchase is one tap by design (GDD rule 12) and protected from a double tap by `upgrade_lock_time`.
 - **Cognitive:** one primary action per card; a price is always on the control that buys; a short balance always says how much is missing; the same slot holds the action for every race and every card.
 
 ---
@@ -485,7 +485,7 @@ All text comes from the strings data file, with **30% room** (the project rule).
 | Status line "Not leading: its cards count when it leads" | 648 px, 1 line, 24 px (about 480 px in English) | One whole-sentence string. +30% is about 624 px and fits; +40% is about 672 px and overflows | **HIGH**: the longest one-line string on the screen |
 | Unit-card locked line "Unlock the [race name] to upgrade" | 200 px wide, up to 4 lines of 30 | One sentence with a `{race}` placeholder, never pieced together. 2 lines in English | **HIGH**: a long race name in a long sentence |
 | Trait description | 392 px, 2 lines, 24 px (about 68 characters) | One sentence per trait kind with number placeholders (`{lv2}`, `{lv3}`). English is about 50 characters; +40% is about 70 | **HIGH** |
-| Veteran lines "A veteran every {n}th", "Next level: every {n}th" | 468 px, 1 line each | Whole sentences with `{n}`. Ordinals ("12th", "3rd") must come from the string, not from code: the key takes the number and the locale supplies the form. The draft wording "every Nth" yields "every 2th" and "every 3th" unless the writer handles it (Open Question 8) | **HIGH**: ordinal grammar differs by language |
+| Veteran lines "A veteran every {n}th", "Next level: every {n}th" | 468 px, 1 line each | Whole sentences with `{n}`. Ordinals ("12th", "3rd") come from the strings file, per locale, never from code: the file holds the locale's ordinal form for each value the `veteran_every` table can hold, and the line's `{n}` is filled with that form, not with digits plus "th". The baseline table reaches 3 (the summon at level 5), which must read "every 3rd". How the file holds the forms (one key per value, or a rule per locale) is Open Question 8 | **HIGH**: ordinal grammar differs by language |
 | "No veterans for this unit" | 468 px, 1 line | — | Medium |
 | Race name on a card | 176 px, 1 line, 24 px (about 14 characters) | Scales, then truncates | **HIGH** for long race names |
 | Race name in the panel | 392 px, 1 line, 28 px | — | Low |
@@ -517,14 +517,14 @@ Evidence: **[UI]** items need a retained screenshot (or capture) in `production/
 - [ ] **One race:** with only the human in data, the screen opens with one card, selected and Active, and no padlock or price anywhere.
 - [ ] **Race card tap:** tapping the Owned beast's card selects it and `active_race()` is still the human; only the Lead button changes the led race.
 - [ ] **Race panel variants [UI]:** one screenshot each of Locked `ok`, Locked `short` ("20 more" at 30 diamonds), Locked `no_price` ("Not available yet", empty slot), Owned ("Lead" and "Not leading: its cards count when it leads" on one line) and Active ("Leading", no button, empty status line).
-- [ ] **Unlock flow [UI]:** tapping Unlock at 50 diamonds opens Menus' confirmation box with No on the right as the primary button; Yes closes it and the reveal's first frame appears only after the box's close fade has ended; the diamond counter under it reads 0.
-- [ ] **Reveal and a message box:** with Save set to fail the unlock's write, Yes closes the confirmation, the "could not be saved" box shows with no reveal behind it, and the reveal starts on the frame the box has closed after Continue and then runs its full `reveal_time`. With Save writing normally, no message box opens at any point while a reveal plays.
+- [ ] **Unlock flow [UI]:** tapping Unlock at 50 diamonds opens Menus' confirmation box with No as the primary button on the rows of the Unlock button and Yes 20 px below it; a second tap on the same spot answers No and spends nothing; Yes closes it and the reveal's first frame appears only after the box's close fade has ended; the diamond counter under it reads 0.
+- [ ] **Reveal and a message box:** with Save set to fail the unlock's write, Yes closes the confirmation, the "could not be saved" box shows with no reveal behind it, and the reveal starts on the frame the box has closed after Continue and then runs its full `reveal_time`. With Save writing normally, no message box opens at any point while a reveal plays. With `race_unlocked` raised by a test double while the Collection is current and no box is open or waiting, the reveal starts on that frame (GDD AC7).
 - [ ] **Reveal input [UI]:** a tap or Back 0.1 s into the reveal does nothing; a tap at 0.5 s ends it and does not press Lead or any Upgrade button underneath; Back at 0.5 s ends it and the Collection stays current; with no input it ends at 2.0 s. The reveal shows splash, crest and name and no other text.
 - [ ] **After the reveal [UI]:** the beast is selected, its card Owned in full colour with no padlock, Lead is primary with the not-leading line under it, and its Upgrade buttons respond to a tap.
 - [ ] **Refusal:** with `unlock` set to return `short`, Yes closes the box and shows no reveal, no error box and nothing red; the panel reads "N more".
 - [ ] **Greyed tap:** tapping a greyed Upgrade or Unlock calls nothing, shows no press state and nudges its "N more" line once; the balance is unchanged.
 - [ ] **Double tap:** two taps on an enabled Upgrade 0.1 s apart buy one level; the button shows no disabled look during the 0.3 s lock.
-- [ ] **Scroll:** at a safe height of 1,180 the lower column scrolls by 28 px, the top bar and race row stay still, the scroll shade shows while content is hidden, and a drag that starts on an Upgrade button and moves more than 16 px scrolls without buying.
+- [ ] **Scroll:** at a safe height of 1,180 the lower column scrolls by 28 px, the top bar and race row stay still, the scroll shade shows while content is hidden, and a drag that starts on an Upgrade button and moves `drag_threshold` (14 px) or more scrolls without buying.
 - [ ] **Race row overflow [UI]:** with five races of test data, three cards show in full, the fourth peeks 36 px with a chevron on that edge, and a sideways drag brings the others into view.
 - [ ] **Touch size:** Back, every race card, Unlock, Lead and every Upgrade measure at least 96 logical px in both directions and none overlap.
 - [ ] **Long text [UI]:** with the status line's string lengthened by 30% it still draws on one line at 24 px; with a string lengthened until it overflows, it scales no lower than 18 px, then ends in an ellipsis, and one report line names the key.
@@ -539,13 +539,13 @@ Evidence: **[UI]** items need a retained screenshot (or capture) in `production/
 | # | Question | Owner | Resolve by |
 |---|---|---|---|
 | 1 | No player journey map; confirm the arrival moods above | ux-designer, user | Before `/ux-review` |
-| 2 | No accessibility tier is committed (WCAG AA suggested); run `/ux-design accessibility`. `/gate-check` shows whether it blocks a gate | user | Pre-Production gate |
+| 2 | Closed (2026-12-02, user): the tier is Basic, with extras; `design/accessibility-requirements.md` | — | — |
 | 3 | Art bible §7 isn't written: every type size, the icon shapes (boot, shield pip, padlock, banner) and the greyed-button style are provisional | art-director | Before the UAT-2 build |
 | 4 | GDD Open Question 1: the map mark returns after every restart until the Collection is opened. Reminder or nag? | ux-designer, Save & Progress | First UAT-2 playtest |
 | 5 | GDD Open Questions 5 and 8: one splash per race or a shared frame; whether the upgrade flare is a big or a small flare (`upgrade_flare_time`) | art-director | `/asset-spec system:collection-upgrade-screens` |
 | 6 | The race row's sideways drag against the iOS edge-swipe Back, once the row can scroll | ux-designer, Mobile Platform Integration | When a fourth race is added |
 | 7 | Back sits top-left, the far corner for a right thumb, and iOS has no Back button. Is the edge swipe enough, or does the screen need a second Back at the bottom? | ux-designer | First UAT-2 playtest on iOS |
-| 8 | "A veteran every Nth" needs real ordinals ("2nd", "3rd") and a form per language | writer, Localization | Strings pass for UAT-2 |
+| 8 | "A veteran every Nth" takes its ordinal from the strings file per locale (Localization). Still open: how the file holds the forms, one key per value or a rule per locale. Reachable at baseline: the summon at level 5 is 3 ("3rd") | writer, ui-programmer, Localization | Before the unit-card story |
 | 9 | The unit card has 4 px of spare height at `unit_card_h` 212; any added element needs the baseline raised and GDD AC18's numbers updated | ux-designer, Collection GDD | When a card element is added |
 | 10 | Nine new patterns for the interaction pattern library (Component Inventory) | ux-designer (`/ux-design patterns`) | Pre-Production |
 | 11 | Playtest question added by this spec: with icons only, can testers say which unit is faster and which is stronger? If not, add the two words and raise `unit_card_h` | ux-designer | First UAT-2 playtest |
@@ -561,7 +561,7 @@ Evidence: **[UI]** items need a retained screenshot (or capture) in `production/
 | More races than fit | Sideways scroll with a 36 px peek and a chevron (closes Collection GDD Open Question 7) |
 | The human's empty trait | A baseline trait name (a Factions string key) and a built description |
 | The reveal | No "tap to continue" text |
-| When the reveal starts | After the confirmation box has closed and with no message box open; a message raised on that frame shows first |
+| When the reveal starts | After the confirmation box has closed and with no message box open or waiting to show (Screen Flow's `message_pending()`; sharpened 2026-12-02); such a message shows first |
 
 ### GDD follow-ups this spec depends on
 
@@ -572,5 +572,6 @@ Evidence: **[UI]** items need a retained screenshot (or capture) in `production/
 | `factions.md` (rule 3, UI Requirements) | The human's baseline trait name key and built description; no level start panel | Applied 2026-11-29 |
 | `screen-flow-scene-manager.md` (rule 6, transitions table) | Back during a reveal is ignored for `reveal_min_time`, then ends it | Applied 2026-11-29 |
 | `design/ux/world-map.md` (Localization) | The Collection button's label shrinks to `min_font_px` 18, not 20 | Applied 2026-11-29 |
-| `collection-upgrade-screens.md` (edge case, long text) | "Wraps, then shrinks" against Menus' "scales to `min_font_px`, then truncates": state that only a box laid out for more than one line wraps first | Proposed, not applied |
-| `collection-upgrade-screens.md` (rule 8, States) | The reveal also waits for an open message box | Proposed, not applied |
+| `collection-upgrade-screens.md` (edge case, long text) | "Wraps, then shrinks" against Menus' "scales to `min_font_px`, then truncates": state that only a box laid out for more than one line wraps first | Applied 2026-11-29 |
+| `collection-upgrade-screens.md` (rule 8, States, AC30) | The reveal also waits for a message box that is open or waiting to show, read from `message_pending()` | Applied 2026-11-29; "or waiting" and the read 2026-12-02 |
+| `screen-flow-scene-manager.md` (rule 1, Interactions) | The read-only `message_pending()`: true while a message box is open or queued | Applied 2026-12-02 |

@@ -1,8 +1,8 @@
 # UX Spec: Menus & Screens
 
-> **Status**: Draft complete (2026-11-29), pending `/ux-review`
+> **Status**: Approved (`/ux-review` 2026-12-02, second pass; confirmation-box layout revised the same day by user decision; advisory items open in the review report). Ready for `/team-ui`
 > **Author**: user + ux-designer
-> **Last Updated**: 2026-11-29 (six layout and behaviour decisions made by the user; the UAT-2 Pause time lines added from the Level HUD decisions)
+> **Last Updated**: 2026-12-02 (the three blocking fixes of the `/ux-review` of 2026-11-29 applied: the `overlay_closed(kind)` contract, the HUD-clear rule reconciled with the Level HUD spec, the Pause label contrast; not yet re-reviewed)
 > **Journey Phase(s)**: unknown (no `design/player-journey.md`); launch, mid-match pause, and the end of every match
 > **Platform Target**: Mobile (iOS, Android), touch primary, portrait 720 × 1,280 logical; PC mouse for desktop playtesting only; no gamepad; no hover-only interactions
 > **Template**: UX Spec
@@ -99,21 +99,31 @@ Screen Flow's transitions table is the authority; this is the player's view of i
 
 ## Layout Specification
 
-Sizes are in logical px on the 720 × 1,280 frame (about 0.09 mm per px on a phone). Type sizes and every style are **provisional** until art bible §7 and `design/accessibility-requirements.md` exist. Every size here is data (`menus.tres`, Menus & Screens rule 13), not code.
+Sizes are in logical px on the 720 × 1,280 frame (about 0.09 mm per px on a phone). Type sizes and every style are **provisional** until art bible §7 exists; the rules they must meet are in `design/accessibility-requirements.md` (committed 2026-12-02). Every size here is data (`menus.tres`, Menus & Screens rule 13), not code.
 
 ### Shared rules for every panel
 
 | Rule | Value | Source |
 |---|---|---|
 | Panel width | Pause, Win, Lose: 600 (`panel_max_w`), x 60–660. Confirmation, Message box: 560, x 80–640 | Menus rule 11 |
-| Panel position | Centred in the frame, both ways | Menus rule 11 |
+| Panel position | Centred in the frame, both ways. The one exception is the Confirmation box, which is centred across and placed down the frame by its No button (see Confirmation box; decided 2026-12-02, user) | Menus rules 6, 11 |
 | Inner padding | 40 | spec |
 | Button, full width | 520 × 96, x 100–620. Hit area = the art, never smaller than 96 × 96 | Touch I1 (96 px ≈ 9 mm) |
 | Button gap | At least 16 between hit areas; 20 in a vertical stack | spec |
 | Dim | Covers the whole display, including letterbox bars; one dim layer only | Menus edge case |
 | **HUD-clear rule** | See below | Menus rule 11 |
 
-**HUD-clear rule (measurable).** For Pause, Win, Lose, and any Confirmation or Message box drawn over the Level: the panel's rectangle lies inside y 116 to 1,204. That is Level HUD's top band (0 to `hud_top_px`, 100) and bottom strip (1,280 − `hud_bottom_px`, 60, so 1,220 to 1,280), each with a 16 px margin. The baseline band values are used even on levels where the HUD shrinks its band (gv-03 to gv-05), so the rule is the same on every level. The tallest panel here is the Win panel, 764 px (y 258–1,022). Opening or closing an overlay moves and resizes no HUD element: the strength bar row has the same rectangle on the frame before the overlay opens and on every frame while it is open. The dim covers the band (it is drawn beneath the dim, as Level HUD rule 13 says); the panel never does. This protects both things the GDD names: the strength bar's row and the strip. The rule is to be checked against `design/ux/level-hud.md` when that spec exists (Open Question 5).
+**HUD-clear rule (measurable).** For Pause, Win, Lose, and any Confirmation or Message box drawn over the Level: the panel's rectangle lies inside y 116 to 1,204. That is Level HUD's top band (0 to `hud_top_px`, 100) and bottom strip (1,280 − `hud_bottom_px`, 60, so 1,220 to 1,280), each with a 16 px margin. Level HUD's band edges (y 100 and y 1,220) and these panel bounds (y 116 and y 1,204) are one rule, the bands plus a 16 px gap, stated the same way in `design/ux/level-hud.md` (decided 2026-12-02, user). The baseline band values are used even on levels where the HUD shrinks its band (gv-03 to gv-05), so the rule is the same on every level. The tallest panel here is the Win panel, 764 px (y 258–1,022). Opening or closing an overlay moves and resizes no HUD element: the strength bar row has the same rectangle on the frame before the overlay opens and on every frame while it is open. The dim covers the band (it is drawn beneath the dim, as Level HUD rule 13 says); the panel never does. This protects both things the GDD names: the strength bar's row and the strip. Checked against `design/ux/level-hud.md` (Open Question 5, closed 2026-12-02). Its top band is three stacked rows whose lowest pixel is y 90 (Default), 74 (Compact), 44 (No title) or 18 (Bar only); its Pause corner's hit area is x 616–712, y 0–96; its strip tag is y 1,228–1,272. All lie outside y 116–1,204, so the rule holds on every band variant.
+
+**What stays visible beneath each overlay** (always dimmed, never covered by a panel):
+
+| Overlay | Title tag | Bar labels | Strength bar | Pause button | Bottom strip |
+|---|---|---|---|---|---|
+| Pause; a Confirmation from Pause | Yes | Yes, drawn in Info White (see Pause) | Yes | **Hidden** while the overlay is open (decided 2026-12-02, user; Level HUD GDD AC10 shows it again on Resume) | Yes: its message is kept and its timer stops |
+| Win, Lose | Yes | Yes | Yes | Hidden since the deciding step | Empty: the HUD cleared it on the deciding step |
+| A message box over a live level (a failed save shown after Retry or Next level) | Yes | Yes, drawn in Info White, as under Pause | Yes | **Hidden** until the box closes (Level HUD GDD rule 13, edge case; decided 2026-12-02) | Yes: as under Pause |
+
+Hiding the Pause button moves and resizes nothing else. These coordinates are for a 9:16 display. Taller than 9:16, the HUD's bands anchor to the safe area and sit in the letterbox outside the frame; with a notch the band starts below the safe-area inset. The test therefore compares each panel's rectangle with the HUD's drawn band and strip rectangles plus 16 px, and uses 116 and 1,204 only on a 9:16 display.
 
 ### Title
 
@@ -160,10 +170,11 @@ Sizes are in logical px on the 720 × 1,280 frame (about 0.09 mm per px on a pho
 
 ```
  +------------------------------------------------+ 0
- | Green Vale 3 · Crossroads            (pause    |   HUD top band, 0-100: drawn beneath the dim,
- | You 42 [=====|==|=======] Rival 31    hidden)  |   never covered by the panel
+ | [Green Vale 3 · Crossroads]          (pause    |   HUD top band, 0-100: three stacked rows,
+ | You 42                  Rival 31      button   |   drawn beneath the dim, never covered by the
+ | [===========|====|===========]        hidden)  |   panel; labels in Info White while Pause is open
  |- - - - - - - - - - - - - - - - - - - - - - - - | 116  panel limit
- |   (frozen table under Deep Wood dim, 55%)      |
+ |   (frozen table under Deep Wood dim, 45%)      |
  |   ,--------------------------------------.     | 310
  |   |              PAUSED           [ ⚙ ]  |     |   "Paused" 48 px, y 350-422; Settings slot (VS),
  |   |     Green Vale 3 · Crossroads        |     |   hit x 556-652, y 318-414; title 28 px, y 430-470
@@ -193,7 +204,7 @@ Panel 600 × 660, x 60–660, y 310–970, the same in every build. "Paused" is 
 
 The slot is empty parchment in UAT-1, and its height is kept in every build, so Resume, Restart and Quit never move (the same rule as the Win overlay's slots). The two lines are plain text in Ink Brown: no colour, mark or warning tells the player the star time has passed. They compare the two numbers, as on the Win overlay.
 
-**The Pause panel does not repeat the strength numbers** (decided 2026-11-29, user; closes Menus & Screens Open Question 4). The HUD-clear rule keeps the real bar and its "You N / Rival N" labels on screen, dimmed, in the place the player already looks for them. The acceptance criteria check that the labels stay readable under the dim.
+**The Pause panel does not repeat the strength numbers** (decided 2026-11-29, user; closes Menus & Screens Open Question 4). The HUD-clear rule keeps the real bar and its "You N / Rival N" labels on screen, dimmed, in the place the player already looks for them. In their owner colours the labels would fall to about 3.0:1 (player) and 2.4:1 (rival) against their Ink tag under the 45% dim (computed from the art bible's values, not measured), below the 4.5:1 that 24 px text needs. So while Pause or a Confirmation from Pause is open, the HUD draws the two label texts in Info White, about 5.8:1 under the dim (decided 2026-12-02, user; the Level HUD GDD and spec carry the rule). The sun and crescent caps and the fixed sides still say whose number is whose. The colour changes on the frame the overlay opens and returns on the frame it closes; no label moves or resizes. The acceptance criteria check the measured ratio.
 
 ### Win
 
@@ -207,6 +218,7 @@ The slot is empty parchment in UAT-1, and its height is kept in every build, so 
  |   |                                      |     |
  |   |         (★)     (★)     (☆)          |     |   R: star row slot, y 374-478    [UAT-2]
  |   |         win     time    clean        |     |      88 px stars, centres x 248 / 360 / 472
+ |   |                                      |     |      (the words name the goals: marks, not text)
  |   |               Clear!                 |     |   C: "Clear!" 32 px, y 490-538
  |   |        1:30.5 · best 1:12.0          |     |   T: time line (F1), 36 px, y 538-590
  |   |         Star time 1:20.0             |     |   W: reward slot, y 598-714      [UAT-2]
@@ -233,7 +245,7 @@ Panel 600 × 764, x 60–660, y 258–1,022, the same in every build and for eve
 | **W: Reward slot** (UAT-2) | 598–714 | 0 to 3 lines: star time (36 px row, 28 px type), keeps lost (36 px row, 28 px type), gold (44 px row, 28 px type, with Currencies' gold icon at 32 px) | Lines pack upward in the fixed order, so the star time is always directly under the time line it is compared with. **Empty in UAT-1** |
 | **Buttons** | 770–866, 886–982 | Next level (primary), World Map | **Never move:** not between builds, not with the number of reward lines, not during the fill |
 
-When F2 hides *Next level* (a region's last level, or a locked next level), *World Map* stays in its own lower slot and the upper slot is plain parchment. The lower button never jumps to where the thumb expects *Next level*. This spec draws the lone *World Map* in the primary style, because it is the only way forward; that style is not settled (Open Question 7).
+When F2 hides *Next level* (a region's last level, or a locked next level), *World Map* stays in its own lower slot and the upper slot is plain parchment. The lower button never jumps to where the thumb expects *Next level*. The lone *World Map* keeps its secondary style, as the Result Overlay pattern has it (`design/ux/interaction-patterns.md`): a button never changes style with what is beside it (Open Question 7, closed 2026-12-02).
 
 **Splash.** The Win overlay is a splash moment (art bible Principle 3). Where the art sits (behind the header, around the panel) is the art director's; it may not enter the zones above or cover the top band.
 
@@ -264,26 +276,43 @@ Panel (the weathered card) 600 × 592, x 60–660, y 344–936. No best time, no
 ### Confirmation box
 
 ```
-          ,----------------------------------.        x 80-640, centred; height follows the text
+          ,----------------------------------.        x 80-640, centred across; placed by its No button
           |  Leave this match?               |        text block x 120-600, 28 px, left-aligned,
-          |  Its progress will be lost.      |        2 to 8 lines of 36 px
-          |                                  |
-          |  [    YES    ]  +=============+  |        Yes: x 120-352 (secondary, Dark Wood)
-          |                 ||    NO     ||  |        No:  x 368-600 (primary, default, = Back)
-          |                 +=============+  |        both 232 x 96, 16 apart
-          `----------------------------------'
+          |  Its progress will be lost.      |        2 to 8 lines of 36 px; the box grows upward
+          |  +============================+  |
+          |  ||           NO             ||  |        No: x 120-600, 96 tall (primary, default, = Back),
+          |  +============================+  |        on the rows of the button that opened the box
+          |  [           YES            ]  |        Yes: x 120-600, 96 tall (secondary, Dark Wood),
+          `----------------------------------'        20 below No
 ```
 
-Height = 40 + lines × 36 + 32 + 96 + 40: 280 for the Quit and Restart texts (2 lines), about 352 for Save's Delete text (4 lines), 496 at the 8-line limit. One box, four causes:
+Height = 40 + lines × 36 + 32 + 96 + 20 + 96 + 40: 396 for the Quit, Restart and Unlock texts (2 lines), 432 for Save's newer-version Delete text (3 lines), 468 for its full Delete text (4 lines), 612 at the 8-line limit.
+
+**Placement: No sits where the button that opened the box was** (decided 2026-12-02, user; closes Open Question 21). A repeated tap on the same spot lands on No, never on Yes.
+
+- **Down the frame:** No takes the rows of the button that opened the box (the opener). The text sits above No and Yes sits 20 px below it, so a longer text grows the box upward and neither button moves.
+- **Across:** the box is centred (x 80–640). It shifts sideways only when the opener is not inside No's columns, by the least amount that covers as much of the opener as it can, and never closer than 16 px to the frame's edge.
+- **Yes is never under the opener:** its top edge is 20 px below the opener's bottom edge.
+- **Limits:** the box stays inside the frame with a 16 px margin and, over the Level, inside the HUD-clear limits. If a limit would be passed, the box moves by the least amount needed. A layout that would need to move the box up by more than 20 px (so that Yes would reach the opener's rows) is a defect of the screen that owns the opener, and a test checks it.
+
+| Cause | Opener (hit area) | No | Yes | Box |
+|---|---|---|---|---|
+| Restart | x 100–620, y 726–822 | x 120–600, y 726–822 | x 120–600, y 842–938 | x 80–640, y 582–978 |
+| Quit | x 100–620, y 842–938 | x 120–600, y 842–938 | x 120–600, y 958–1,054 | x 80–640, y 698–1,094 |
+| Delete progress, from the newer-version message (3 lines) | x 120–600, about y 720–816 | The opener's rectangle | 20 px below No, about y 836–932 | x 80–640, about y 540–972 |
+| Delete progress, from Settings (VS) | Set by `design/ux/settings.md` | On the opener's rows | 20 px below No | That spec must place its button so the limits above hold |
+| Unlock (UAT-2) | x 444–684, y 348–444 with the Collection not scrolled | x 184–664, on the opener's rows | 20 px below No | x 144–704 (shifted 64 px right); y 204–600 when not scrolled |
+
+Restart and Quit are 520 wide and No is 480 wide, so a repeated tap in the outer 20 px of either side lands on the panel and does nothing; the same holds for the last 20 px of Unlock. With the 8-line text the Restart box reaches up to y 366 and the Quit box to y 482, both inside the HUD-clear limits. One box, four causes:
 
 | Cause | Text (owner) | Drawn over | Dim |
 |---|---|---|---|
 | Quit | "Leave this match? Its progress will be lost." (Menus & Screens) | The Level, in place of the Pause panel | Pause dim, unchanged |
 | Restart | "Restart this level? Its progress will be lost." (Menus & Screens) | The same | The same |
-| Delete progress | "Delete all progress? Stars, conquered regions, gold, diamonds, card upgrades and unlocked races will be lost. Settings are kept." or, in a read-only session, "This save is from a newer version of the game. Delete it and all progress? Settings are kept." (Save & Progress) | The Title (UAT-1, in place of the message box); the Title or map (VS) | Deep Wood 55% |
-| Unlock **(UAT-2)** | "Unlock the [race name] for [price] diamonds? This cannot be undone." (Faction Collection & Unlocks) | The Collection | Deep Wood 55% |
+| Delete progress | "Delete all progress? Stars, conquered regions, gold, diamonds, card upgrades and unlocked races will be lost. Settings are kept." or, in a read-only session, "This save is from a newer version of the game. Delete it and all progress? Settings are kept." (Save & Progress) | The Title (UAT-1, in place of the message box); the Title or map (VS) | Deep Wood 45% |
+| Unlock **(UAT-2)** | "Unlock the [race name] for [price] diamonds? This cannot be undone." (Faction Collection & Unlocks) | The Collection | Deep Wood 45% |
 
-No sits on the right, under the right thumb, and is primary for all four causes (Menus rule 6). Yes is on the left in plain Dark Wood. The two never swap places.
+No is the upper button and is primary for all four causes (Menus rule 6). Yes is below it in plain Dark Wood. The two never swap places. No answers a repeated tap, and Back.
 
 ### Message box
 
@@ -313,26 +342,26 @@ Not designed here (`design/ux/settings.md`). This spec reserves three things so 
 
 | Component | Used on | Type | Content | Interactive | Pattern |
 |---|---|---|---|---|---|
-| Primary button | All | Wood slab, Royal Blue face, Heraldic Gold edge, Info White label 32 px | Start, Resume, Next level, Retry, No, Continue | Yes | Frame UI button (shared with World Map) |
-| Secondary button | Pause, Win, Lose, Confirmation, Message | Dark Wood slab, Light Wood bevel, Info White label 32 px | Restart, Quit, World Map, Yes, Delete progress | Yes | Frame UI button |
-| Parchment panel | Pause, Win, Confirmation, Message, Title list | Panel with rolled edges | — | No (a tap on it does nothing, or skips the Win fill) | New: *modal panel* |
-| Dim | Pause, Win, Lose, Confirmation, Message | Full-display tint | Deep Wood 55% / amber 45% / slate 60% | No. A tap on the dim never closes anything | Part of *modal panel* |
+| Primary button | All | Wood slab, Royal Blue face, Heraldic Gold edge, Info White label 32 px | Start, Resume, Next level, Retry, No, Continue | Yes | Button (Primary) |
+| Secondary button | Pause, Win, Lose, Confirmation, Message | Dark Wood slab, Light Wood bevel, Info White label 32 px | Restart, Quit, World Map, Yes, Delete progress | Yes | Button (Secondary) |
+| Parchment panel | Pause, Win, Confirmation, Message, Title list | Panel with rolled edges | — | No (a tap on it does nothing, or skips the Win fill) | Modal Panel |
+| Dim | Pause, Win, Lose, Confirmation, Message | Full-display tint | Deep Wood 45% / amber 45% / slate 60% | No. A tap on the dim never closes anything | Part of Modal Panel |
 | Rune divider | Panels | Ornament | — | No | — |
 | Level title | Pause | Text, 28 px | "[Region] [order] · [Name]" | No | Same string form as the HUD title line |
 | Pause time lines (UAT-2) | Pause | Text, 28 px, tabular digits | Elapsed time; the level's star time | No | — |
 | Header | Win, Lose | Text, 40 px, one line | Writer's strings | No | — |
 | Time line | Win, Lose | Text, 36 px / 32 px, tabular digits | F1, F3 | No | — |
-| Star (UAT-2) | Win | Icon, 88 px, four looks, one goal mark each | F4 | No | Shared with the World Map's held stars (20 px there); New: *star row* |
-| Reward line (UAT-2) | Win | Text, 28 px; the gold line carries Currencies' gold icon | F5 | No | New: *count-up line* (gold) |
+| Star (UAT-2) | Win | Icon, 88 px, four looks, one goal mark each | F4 | No | Star Row (shared with the World Map's held stars, 20 px there) |
+| Reward line (UAT-2) | Win | Text, 28 px; the gold line carries Currencies' gold icon | F5 | No | Count-Up Line (gold) |
 | Lose card and banner | Lose | Art panel | Furled blue banner | No | — |
 | Controls list | Title | Two icon-and-text rows | Touch & Mouse Input's strings | No | — |
 | Name, tagline, version | Title | Art; text 28 px; text 24 px | — | No | — |
-| Settings slot (VS) | Title, Pause | Icon button, 72 px art, 96 px hit | Gear | Reserved | Frame UI button |
-| Confirmation box | — | Panel, text, Yes and No | Four causes | Yes | New: *safe-default confirmation* |
-| Message box | — | Panel, text, Continue (and Delete progress) | Save's texts, load failure | Yes | New: *message box* |
-| Transition cover | — | Full-display panel | — | No | New: *transition cover* |
+| Settings slot (VS) | Title, Pause | Icon button, 72 px art, 96 px hit | Gear | Reserved | Icon Button (Frame) |
+| Confirmation box | — | Panel, text, Yes and No | Four causes | Yes | Confirmation Box |
+| Message box | — | Panel, text, Continue (and Delete progress) | Save's texts, load failure | Yes | Message Box |
+| Transition cover | — | Full-display panel | — | No | Transition Cover |
 
-The six new patterns are flagged for the interaction pattern library.
+Every pattern named in this table is specified in `design/ux/interaction-patterns.md`. The Win and Lose overlays as a whole are its Result Overlay. Taps, Back, the input lock and the Win skip follow its Tap, Back / Esc, Input Lock and Skip Tap.
 
 ### The four star looks (UAT-2)
 
@@ -411,7 +440,7 @@ The Title has no Opening of its own: it is drawn behind the cover.
 | **Title, message waiting** | Save raised a launch message | The message box opens over the Title as soon as the cover clears; Start cannot be reached first |
 | **Title, nothing playable** | No level survived campaign load | Start shows the load-failure message box over the Title instead of an empty map |
 | **Title, desktop** | A mouse is the device | The controls list reads "Left-drag to tie" / "Right-click or right-drag to cut" |
-| **Confirmation, long text** | Delete progress; a long locale | The box grows from its centre to at most 8 lines; the buttons stay side by side |
+| **Confirmation, long text** | Delete progress; a long locale | The box grows upward from its No button to at most 8 lines; No and Yes do not move |
 | **Message queue** | Several messages | One box at a time, in the order raised |
 | **Loading** | A screen is being prepared | The cover stays up. No screen here has a spinner or a partly drawn state |
 | **Error** | A level fails to load | The cover returns to the previous screen; a message box shows over it |
@@ -434,7 +463,7 @@ Inputs covered: touch (primary) and mouse (desktop playtesting). No gamepad and 
 
 | Component | Action | Touch | Mouse | Immediate feedback | Outcome |
 |---|---|---|---|---|---|
-| Any button | Tap | Press inside, release inside | Left click | Press state (Light Wood bevel, the face 2 px down) on the press frame, held at least `press_time` | The request in the table below, sent on release, on that frame |
+| Any button | Tap | Press inside, release inside | Left click | Press state (Light Wood bevel, the face 2 px down and scaled to 0.95; the one press look used on every control, decided 2026-12-02, user) on the press frame, held at least `press_time` | The request in the table below, sent on release, on that frame |
 | Any button | Press, slide off, release outside | — | — | The press state is undone | Nothing (a cancelled tap) |
 | Any button | Long press | Held, released inside | Held click | The press state stays | Same as a tap |
 | Any button | During Opening or Closing | Any | Any | None | Nothing (input locked) |
@@ -444,7 +473,7 @@ Inputs covered: touch (primary) and mouse (desktop playtesting). No gamepad and 
 | Phone Back, Esc | Press | Back | Esc | The matching button shows its press state | Title: ignored. Pause: Resume. Win, Lose: World Map. Confirmation: No. Message box: Continue |
 | P | Press | — | P | As Resume | Pause: Resume |
 | Right mouse button, scroll wheel | Any | — | Any | None | Ignored on every screen here |
-| Hover | — | — | Pointer over a button | Optional slight brightening; never the only cue for anything | Nothing |
+| Hover | — | — | Pointer over a button | None: no control has a hover effect (decided 2026-12-02, user) | Nothing |
 | Multi-touch | A second finger | Ignored while the first is down | — | — | Only the first touch counts |
 
 Requests sent (Screen Flow owns every destination):
@@ -472,8 +501,8 @@ Requests sent (Screen Flow owns every destination):
 | Player action or moment | Event fired | Payload | Persistent state? |
 |---|---|---|---|
 | Any button press | `button_pressed` | button id, screen or overlay kind | No |
-| An overlay finishes opening | `overlay_opened(kind)` | kind: pause, win, lose, confirm, message; for confirm, the cause | No |
-| An overlay closes | `overlay_closed(kind)` | kind; *proposed by this spec:* the button or Back that closed it, and seconds open | No |
+| An overlay finishes opening | `overlay_opened(kind)` | kind: `pause`, `win`, `lose`, `settings` (VS), `confirmation` or `message` (the GDD's names); *proposed by this spec:* for `confirmation`, the cause | No |
+| An overlay, the confirmation box or a message box finishes its `overlay_fade` close | `overlay_closed(kind)`, **raised from UAT-1** on the frame the close fade ends, never on the button press (decided 2026-11-29, user; Menus & Screens Interactions) | kind: the same six values; *proposed by this spec:* the button or Back that closed it, and seconds open | No. The World Map starts a waiting conquest sequence on it (its rule 6) and the Collection starts its unlock reveal on it (its rule 8, UAT-2), so this is a contract between screens, not only an Audio hook |
 | Start | Screen Flow's request | — | No |
 | Yes on Quit or Restart | Screen Flow's request | cause | **Destructive, not a write:** the match is discarded; nothing is recorded |
 | Yes on Delete progress | Screen Flow's request | cause | **Yes:** Screen Flow calls Save's `delete_progress()` |
@@ -495,7 +524,7 @@ This spec and these screens write nothing (Menus rule 12). The two **Yes** rows 
 | Overlay opens | Dim and panel fade in together; the panel scales 0.96 → 1.0. No bounce, no overshoot | `overlay_fade` 0.2 s |
 | Overlay closes | The reverse | `overlay_fade` |
 | Pause ↔ Confirmation; Message box ↔ Confirmation | The dim holds steady at its value; only the panels fade out and in. The table never brightens between them | `overlay_fade` each |
-| Button press | Face 2 px down, Light Wood bevel | `press_time` 0.08 s minimum |
+| Button press | Light Wood bevel, the face 2 px down and scaled to 0.95 | `press_time` 0.08 s minimum |
 | **Star fill (UAT-2)** | See below | `star_fill_time` 0.25 s per new star |
 | **Gold count (UAT-2)** | See below | `gold_count_time` 0.6 s |
 | Title | The splash is still. No pulsing Start, no timers | — |
@@ -513,7 +542,7 @@ This spec and these screens write nothing (Menus rule 12). The two **Yes** rows 
 
 The star fill uses Accent Gold, the game's "a gain just happened" colour (art bible §4); once full, a star settles to a colour that does not move.
 
-**Reduced motion** (Accessibility, Alpha; a data flag from day one): overlays fade with no scale; the Win overlay draws its final state from the first frame (no fill, no count, the split shown at once); the button press keeps its bevel change but not its 2 px shift. The cover fade stays: it is a brightness change of 0.15 s, not motion. Nothing on these screens flashes: the star fill is a small-area fill that happens at most three times, and no element blinks or loops.
+**Reduced motion** (Accessibility, Alpha; a data flag from day one): overlays fade with no scale; the Win overlay draws its final state from the first frame (no fill, no count, the split shown at once); the button press keeps its bevel change but not its 2 px dip or its 0.95 scale. The cover fade stays: it is a brightness change of 0.15 s, not motion. Nothing on these screens flashes: the star fill is a small-area fill that happens at most three times, and no element blinks or loops.
 
 ---
 
@@ -523,7 +552,7 @@ The star fill uses Accent Gold, the game's "a gain just happened" colour (art bi
 |---|---|---|---|
 | Which screen or overlay, its payload, the lock and pause state | Screen Flow | Read | Confirmation cause; message text; "where from" |
 | Result record `{outcome, level_id, stars, time}` | Level State, carried by Screen Flow | Read | `time` for F1 and the Lose card. The record's `stars` number is not drawn |
-| `best_time(level_id)` | Save & Progress | Read (getter) | Already merged; never none after a win |
+| `best_time(level_id)` | Save & Progress | Read (getter) | Already merged; never none after a win. If it is none all the same, `best` reads this attempt's time and the line shows "t · best t" (Menus & Screens edge case) |
 | `is_unlocked(next(level))` | World Map & Regions | Read (getter) | F2 |
 | `win_report()` (UAT-2) | Stars & Rewards | Read (getter), **once, when the overlay opens**; the overlay draws from its copy | Per-goal *new* and *held*; `star_time`; `keeps_lost`; star gold, win gold, total |
 | The match's elapsed time (UAT-2) | Level State | Read, once, when Pause opens | For the Pause time slot, through the read-only getter `elapsed_time()` (Level State rule 5, F3). The clock does not run while paused; it reads 0.0 before the first tie |
@@ -549,15 +578,15 @@ Nothing here is real-time: every overlay reads its data once, when it opens. The
 Keyboard navigation and gamepad are not supported (Platform Target), so their blocks are dropped. Esc and P are still defined, in the Interaction Map.
 
 **Mouse** (desktop playtesting)
-- [x] Hover states: optional and never required (Interaction Map)
-- [x] Hit targets: every button at least 96 px on its short side, above 44 × 44
+- [x] Hover states: none, by design; hover never carries information (Interaction Map; decided 2026-12-02, user)
+- [x] Hit targets: every button at least 96 px on its short side, the touch minimum (Touch I1)
 - [x] Right-click: ignored (Interaction Map)
 - [x] Scroll wheel: ignored; nothing here scrolls (the Confirmation grows instead)
 
 **Touch**
-- [x] All touch targets at least 44 × 44 logical px: the smallest is 232 × 96 (Yes, No); the reserved Settings slot is 96 × 96
+- [x] All touch targets at least 96 logical px on the short side (Touch I1): the narrowest button is Start (400 × 120); Yes and No are 480 × 96; the reserved Settings slot is 96 × 96
 - [x] Swipe gestures don't conflict with system swipes: no swipes are used; the system Back swipe is Back
-- [x] Every action works one-handed in portrait: every button sits between y 610 and y 1,100. The reserved Settings corner on the Title (y 16–112) is the one stretch target, as on the World Map
+- [x] Every action works one-handed in portrait: every button sits between y 600 and y 1,100, except No and Yes of the Unlock confirmation, which sit on and just below the Unlock button the thumb has just tapped. The reserved Settings corner on the Title (y 16–112) is the one stretch target, as on the World Map
 - [x] Long-press: none; a held press released inside is a tap (Interaction Map)
 - [x] Modal behaviour: an overlay blocks everything beneath it; an outside tap does nothing (Interaction Map)
 - [x] Back: defined for every screen and overlay, and each has a visible button that does the same thing (Menus AC16)
@@ -566,22 +595,22 @@ Keyboard navigation and gamepad are not supported (Platform Target), so their bl
 
 ## Accessibility
 
-No accessibility tier is committed yet (`design/accessibility-requirements.md` doesn't exist; Open Question 2). This spec meets the following as a WCAG AA-style baseline.
+The committed tier is **Basic, with extras** (`design/accessibility-requirements.md`, decided by the user, 2026-12-02). This spec meets that document's requirements as follows (V1–V5, V7–V9, M1, M2, M5, M6, C2, P1); where the two differ, that document wins.
 
 - **Text contrast** (computed from the art bible's hex values): Ink Brown `#3B2A20` on Parchment `#E6D6B0` about **9.5:1**; on Parchment Shade `#C4AE84` about **6.3:1**; Info White `#F7F3E8` on a Royal Blue button `#2B59D9` about **5.4:1**; on a Dark Wood button `#4A3226` about **10.7:1**. All pass 4.5:1. Text never sits straight on the splash or on a dim: the tagline, controls list and version each have a plate.
-- **Type size: two values, two jobs** (game-wide rule, decided 2026-11-29, user). **24 logical px** (about 12 dp on a 360 dp-wide phone) is the smallest size any text is laid out at; every string must fit at 24 or larger in the UAT-1 language. `min_font_px` (**18**, the registry's value) is only the floor a string that overflows may scale down to before it truncates, and a string that reaches it is a defect to fix in the text or the layout, not a normal state. Sizes used: 48 (Paused), 40 (headers), 36 (Win time line), 32 (button labels, "Clear!", the Lose time), 28 (body, reward lines, Pause time lines, list, tagline, Pause title), 24 (version). All provisional until art bible §7.
+- **Type size: two values, two jobs** (game-wide rule, decided 2026-11-29, user). **24 logical px** (about 12 dp on a 360 dp-wide phone) is the smallest size any text is laid out at; every string must fit at 24 or larger in the UAT-1 language. `min_font_px` (**18**, the registry's value) is only the floor a string that overflows may scale down to before it truncates with an ellipsis ("…"), and a string that reaches it is a defect to fix in the text or the layout, not a normal state. Sizes used: 48 (Paused), 40 (headers), 36 (Win time line), 32 (button labels, "Clear!", the Lose time), 28 (body, reward lines, Pause time lines, list, tagline, Pause title), 24 (version). All provisional until art bible §7.
 - **Never colour alone.**
   - Primary and secondary buttons differ by the gold edge and a raised double border, not only by blue against wood.
-  - On the Confirmation, the safe answer is also told by position (No is always on the right) and by its heavier border.
+  - On the Confirmation, the safe answer is also told by position (No is always the upper button, where the button that opened the box was) and by its heavier border.
   - The four star looks differ by shape (rays, fill, outline, socket), and the three goals by position and mark (Layout, the four star looks).
   - Win and Lose differ by header, layout and art, not only by amber against slate.
   - The gold line carries the currency's icon; its shape tells the currency (Currencies & Economy).
   - The Pause time lines carry no colour meaning at all.
 - **Motion:** reduced-motion fallbacks are under Transitions. Nothing flashes, loops or blinks. No screen has a timer the player must beat: the Win sequence never holds the buttons.
 - **Screen reader** (wiring belongs to Accessibility, Alpha; Godot's AccessKit support, 4.5+): each overlay announces its header or text on opening. Each button exposes its label. Each star exposes "[goal]: new / held / missed / not on this level". The time line reads as "Time 1 minute 30.5 seconds, best 1 minute 12 seconds". Focus stays inside the open overlay.
-- **Touch:** every target is at least 96 px (about 9 mm) on its short side and 16 px from its neighbour. Destructive choices are never the default, never primary, and never under the same thumb position as the button that led to them (Quit sits at y 842–938 on Pause; Yes sits on the left at about y 644–740 on its box).
-- **Reading the paused state:** the strength bar and its labels stay on screen under the Pause dim (HUD-clear rule), checked for contrast in the acceptance criteria.
-- **Cognitive:** one question per box; every destructive text says what is lost; the same button is in the same place on every box of its kind.
+- **Touch:** every target is at least 96 px (about 9 mm) on its short side and 16 px from its neighbour. Destructive choices are never the default and never primary. On every confirmation, No sits on the rows of the button that opened it and Yes starts 20 px below that button's bottom edge (Confirmation box, Placement; decided 2026-12-02, user). A repeated tap on Restart, Quit, Delete progress or Unlock therefore answers No, or lands on the panel and does nothing; it can never reach Yes. The input lock across the fades (2 × `overlay_fade`, 0.4 s, when one panel replaces another) is a second guard, not the only one. This is requirement M6.
+- **Reading the paused state:** the strength bar and its labels stay on screen under the Pause dim (HUD-clear rule). The label texts draw in Info White while Pause is open (about 5.8:1 under the 45% dim, computed; 24 px text needs 4.5:1), checked for contrast in the acceptance criteria.
+- **Cognitive:** one question per box; every destructive text says what is lost; the same buttons are in the same order on every box of its kind (the safe or forward button above, the other below).
 
 ---
 
@@ -598,7 +627,7 @@ All text comes from the strings data file, with **30% room** (the project rule).
 | Gold line (UAT-2) | 520 px, 1 line, 28 px | Two keys (`win_gold`, `win_gold_split`), whole sentences with `{total}`, `{star}`, `{win}`. Six-digit amounts with the split fit at 20 px and above | **HIGH**: the longest line on the overlay |
 | Star time, keeps-lost lines (UAT-2) | 520 px, 1 line, 28 px | Keys `win_star_time`, `win_keeps_lost`, each with one placeholder | Medium |
 | Lose time | 520 px, 1 line, 32 px | "Time {time}", key `lose_time` (draft) | Low |
-| Button labels | Full-width buttons: 472 px of label room at 32 px. Yes / No: 184 px | One line. Full-width labels have room for over 40%. Yes and No are short in most languages | Low; Yes / No **HIGH** for languages with long forms |
+| Button labels | Full-width buttons: 472 px of label room at 32 px. Box buttons (Yes, No, Continue, Delete progress): 432 px | One line. All have room for over 40% | Low |
 | "Delete progress" button | 472 px at 32 px | One line | Medium |
 | Confirmation text | 480 px wide, 2 to 8 lines at 28 px | Wraps; the box grows. Save's Delete text is 4 lines in English and about 6 at +40% | **HIGH**: the longest text here. More than 8 lines is a string-freeze failure |
 | Unlock text (UAT-2) | The same | One sentence with `{race}` and `{price}`; never pieced together | Medium |
@@ -608,7 +637,7 @@ All text comes from the strings data file, with **30% room** (the project rule).
 | "Paused", "Clear!", Lose header | 360 / 520 / 520 px | One line | Low |
 | The game's name | — | Art; a localized logo is an asset swap | Low |
 
-**Numbers.** Gold amounts use Currencies & Economy's counter format: the full amount with a thousands separator, never abbreviated ("+1,320 gold (1,200 stars + 120 win)", not "1.3K"). In the UAT builds the separator is a comma; after UAT, Localization supplies the locale's separator. Times use F3 everywhere and are not locale-formatted. No dates appear. Right-to-left would mirror Yes and No and the Settings corners; that belongs to Localization after UAT.
+**Numbers.** Gold amounts use Currencies & Economy's counter format: the full amount with a thousands separator, never abbreviated ("+1,320 gold (1,200 stars + 120 win)", not "1.3K"). In the UAT builds the separator is a comma; after UAT, Localization supplies the locale's separator. Times use F3 everywhere and are not locale-formatted. No dates appear. Right-to-left would mirror the Settings corners; No and Yes are stacked and do not mirror. That belongs to Localization after UAT.
 
 ---
 
@@ -622,10 +651,11 @@ Evidence: **[UI]** items need a retained screenshot in `production/qa/evidence/`
 - [ ] **Navigation:** from a fresh launch, Start opens the World Map after one cover fade. In a level, the Pause button opens Pause; Resume, Back and Esc each return to the running match. On Win and Lose, Back does what *World Map* does.
 - [ ] **Title [UI]:** the touch build shows the name, the tagline, the two touch control rows, Start (400 × 120, x 160–560, y 980–1,100) and the version; no Settings button; nothing under Start but the version. The desktop build shows the computer control rows.
 - [ ] **HUD-clear rule:** for Pause, Win, Lose and the Quit confirmation, on gv-01 and on gv-05, the panel's rectangle has top ≥ 116 and bottom ≤ 1,204 (view-model test against `hud_top_px` 100 and `hud_bottom_px` 60). The strength bar row's rectangle is equal on the frame before Pause opens and on any frame while it is open.
-- [ ] **Pause [UI]:** over a mid-match gv-03, the whole top band (title line, strength bar, both labels) and the bottom strip are visible outside the panel, and the "You N" and "Rival N" labels measure at least 3:1 against their tag under the dim. The panel (y 310–970) shows "Paused", "Green Vale 3 · Crossroads", an empty time slot, then Resume (primary, y 610–706), Restart and Quit, in that order. No strength numbers are drawn on the panel.
-- [ ] **Win, UAT-1 [UI]:** on gv-03 the panel is at y 258–1,022 with the header, "Clear!", the time line, an empty star slot and an empty reward slot, *Next level* at y 770–866 and *World Map* at y 886–982. On gv-05 *World Map* is alone, still at y 886–982.
+- [ ] **Pause [UI]:** over a mid-match gv-03, the whole top band (title line, strength bar, both labels) and the bottom strip are visible outside the panel, the Pause button is not drawn, and the "You N" and "Rival N" labels, drawn in Info White while Pause is open, measure at least 4.5:1 against their tag under the dim, as does the title against its tag. The panel (y 310–970) shows "Paused", "Green Vale 3 · Crossroads", an empty time slot, then Resume (primary, y 610–706), Restart and Quit, in that order. No strength numbers are drawn on the panel.
+- [ ] **Win, UAT-1 [UI]:** on gv-03 the panel is at y 258–1,022 with the header, "Clear!", the time line, an empty star slot and an empty reward slot, *Next level* at y 770–866 and *World Map* at y 886–982. On gv-05 *World Map* is alone, still at y 886–982 and still in the secondary style.
 - [ ] **Lose [UI]:** the card shows the banner, the header, "Time [t]" and Retry above World Map; no best time, no star, no gold-coloured element other than Retry's edge. Retry measures at least 3:1 against the card face around it (Menus AC15).
-- [ ] **Confirmation [UI]:** the Quit box shows its text, Yes on the left in Dark Wood and No on the right in the primary style. Back answers No. With Save's Delete text the box grows to four lines and the buttons stay side by side and fully on screen.
+- [ ] **Confirmation [UI]:** the Quit box shows its text, then No in the primary style at y 842–938 (where Quit was) and Yes in Dark Wood at y 958–1,054. The Restart box has No at y 726–822 and Yes at y 842–938. Back answers No. With Save's four-line Delete text (a test fixture in UAT-1) the box grows upward, No and Yes stay where they are, and the whole box is on screen.
+- [ ] **Repeat tap answers No:** for Restart, Quit and the message box's Delete progress (and Unlock in UAT-2), a second tap at the point of the first, made while the panels fade, does nothing and shows no press state; the first tap accepted at that point after the fade answers No, or lands on the panel and does nothing. In no case does it answer Yes. View-model test: for every cause, Yes's hit area does not intersect the opener's hit area, and No's hit area covers the opener's rows.
 - [ ] **Error and message state [UI]:** with Save set to raise the newer-version message, the box opens over the Title before Start can be tapped, with Continue above Delete progress. Delete progress opens the confirmation with the newer-version text; No returns to the message box. With two messages raised, the second box opens only after the first is closed.
 - [ ] **Input lock:** a tap on *Next level* 0.1 s after the Win overlay starts opening does nothing and shows no press state; a tap on the first frame after the fade sends the request on that frame. A tap on the dim or the panel closes nothing on any overlay.
 - [ ] **Touch size:** every button measures at least 96 logical px on its short side, with at least 16 px between any two hit areas. A press that slides off a button and releases outside sends nothing.
@@ -645,7 +675,7 @@ Evidence: **[UI]** items need a retained screenshot in `production/qa/evidence/`
 - [ ] **Gold format [UI]:** star gold 1,200 and win gold 120 read "+1,320 gold (1,200 stars + 120 win)" on one line at 24 px or larger. Star gold 0 and win gold 10 read "+10 gold". A total of 0 draws no gold line and nothing counts.
 - [ ] **Reward lines:** with `star_time` 120.0 the star time line sits directly under the time line and reads "Star time 2:00.0". With `clean` missed and `keeps_lost` 2, "Keeps lost: 2" sits under it. With no `star_time`, the keeps-lost line moves up to sit directly under the time line.
 - [ ] **Reduced motion:** with the flag on, the Win overlay's first frame already shows every star in its final look and the gold line in its final form, and the panel fades with no scale.
-- [ ] **Unlock confirmation [UI]:** over the Collection, the box reads "Unlock the [race name] for [price] diamonds? This cannot be undone." with No on the right as primary; Back answers No and no diamonds are spent.
+- [ ] **Unlock confirmation [UI]:** over the Collection, the box reads "Unlock the [race name] for [price] diamonds? This cannot be undone." with No as primary on the rows of the Unlock button and Yes 20 px below it; Back answers No, a second tap on the spot where Unlock was tapped answers No, and no diamonds are spent.
 
 ---
 
@@ -654,18 +684,18 @@ Evidence: **[UI]** items need a retained screenshot in `production/qa/evidence/`
 | # | Question | Owner | Resolve by |
 |---|---|---|---|
 | 1 | No player journey map: author one to confirm the arrival moods | ux-designer, user | Before `/ux-review` |
-| 2 | No accessibility tier is committed (WCAG AA suggested); run `/ux-design accessibility` | user | Pre-Production gate |
+| 2 | Closed (2026-12-02, user): the tier is Basic, with extras; `design/accessibility-requirements.md` | — | — |
 | 3 | Art bible §7 (type, iconography) isn't written: every type size, the star looks, the goal marks and the button styles are provisional | art-director | Before the UAT-1 build |
 | 4 | Closed (2026-11-29, user): the Menus & Screens GDD now owns the keys `lose_time` ("Time {time}", rule 5) and `pause_time`, `pause_star_time` (rule 3). The writer's pass over the wording is its Open Question 1 | — | — |
-| 5 | Reconcile the HUD-clear rule with `design/ux/level-hud.md` once it is written (not on disk when this spec was written): the top band as stacked rows, the 96 px Pause corner, the strip, and the notch case (the band anchors to the safe area) | ux-designer | With the Level HUD spec |
-| 6 | The World Map spec draws empty held-star slots "as outlines"; a node on a level with no `time` goal needs the crossed socket at 20 px | ux-designer | `/ux-review` |
-| 7 | When *Next level* is hidden, this spec draws the lone *World Map* in the primary style. The GDD does not state its style, and its view-model tests check styles | game-designer, user | Before the Win overlay story |
+| 5 | Closed (2026-12-02, user, after `/ux-review`): reconciled with `design/ux/level-hud.md`. The stacked rows, the Pause corner and the strip all lie outside the panel limits; the Pause button is hidden while Pause is open and under Win and Lose; the bar labels draw in Info White while Pause is open; the notch and letterbox case is stated in the HUD-clear rule | — | — |
+| 6 | Closed (2026-12-02): `design/ux/world-map.md` (Build variants, UAT-2) now draws each 20 px slot in this spec's looks, with the crossed socket for a level with no `time` goal | — | — |
+| 7 | Closed (2026-12-02): the lone *World Map* keeps its secondary style, as the Result Overlay pattern has it; Menus & Screens rule 4 states it | — | — |
 | 8 | Closed (2026-11-29, user): Menus & Screens AC15 now reads "higher than any other button's", with Retry the only saturated element and text excluded | — | — |
 | 9 | How long may the cover stay up before it needs a sign of life (a slow level load on the minimum phone)? None is designed; measure first | ui-programmer, ux-designer | First phone build |
 | 10 | In UAT-1 the Win panel has 220 px of empty parchment (the two slots) and the Pause panel 72 px. Whether art fills them with an ornament that UAT-2 replaces, without drawing a star, a reward line or a time | art-director | `/asset-spec` |
-| 11 | Six new patterns for the interaction pattern library: modal panel, safe-default confirmation, message box, star row, count-up line, transition cover | ux-designer (`/ux-design patterns`) | Pre-Production |
+| 11 | Closed (2026-12-02): the six patterns are in `design/ux/interaction-patterns.md` (Modal Panel, Confirmation Box, Message Box, Star Row, Count-Up Line, Transition Cover) and the Component Inventory cites them by name | — | — |
 | 12 | The proposed events (`win_fill_skipped`, `win_star_filled`) and the `overlay_closed` payload need the Menus & Screens GDD's and Audio's agreement | game-designer, audio-director | Before the UAT-2 Win story |
-| 13 | Linked specs not yet written: `design/ux/level-hud.md` (in progress), `design/ux/collection.md`, `design/ux/settings.md` | ux-designer | Pre-Production |
+| 13 | Linked spec not yet written: `design/ux/settings.md` (`design/ux/level-hud.md` and `design/ux/collection.md` are on disk) | ux-designer | Pre-Production |
 | 14 | Closed (2026-11-29, user): Level State's read-only `elapsed_time()` (its rule 5, F3, AC29) supplies the Pause panel's elapsed time; Menus & Screens rule 12 and AC21 name it | — | — |
 | 15 | Closed (2026-11-29, user): the Pause panel does not repeat the strength numbers (Menus & Screens Open Question 4) | — | — |
 | 16 | Closed (2026-11-29, user): no "Continue at" line on the Title (Menus & Screens Open Question 5) | — | — |
@@ -673,6 +703,9 @@ Evidence: **[UI]** items need a retained screenshot in `production/qa/evidence/`
 | 18 | Closed (2026-11-29, user): 24 px laid-out minimum, `min_font_px` 18 as the overflow floor only (game-wide) | — | — |
 | 19 | Closed (2026-11-29, user): the unavailable `time` star keeps its slot as an empty crossed socket | — | — |
 | 20 | Closed (2026-11-29, user): from UAT-2 the Pause panel shows the elapsed time and the level's star time (Stars & Rewards Open Question 1) | — | — |
+| 21 | Closed (2026-12-02, user): the confirmation box is placed so that No sits where the button that opened it was, with Yes 20 px below; a repeated tap answers No (Confirmation box, Placement) | — | — |
+| 22 | Does the Pause ↔ Confirmation swap raise `overlay_closed(pause)` and `overlay_opened(confirmation)`, or nothing until the last panel closes? Audio would play a close and an open sound on every Quit tap | game-designer, audio-director | With Open Question 12 |
+| 23 | The gold line's six-digit split form fits only at about 20 px, below the 24 px laid-out minimum. State the largest amount that fits at 24 px and what the line does above it (for example, drop to the total-only form) | ux-designer, user | Before the UAT-2 Win story |
 
 ### GDD follow-ups this spec depends on
 

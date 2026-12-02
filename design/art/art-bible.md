@@ -188,7 +188,7 @@ The UI differs from the table in one way: warmth belongs to the frame, saturatio
 - **Buttons:** primary buttons are Royal Blue edged in Heraldic Gold, because moving forward is the player's own move.
 - **Crimson:** never used for UI frames or buttons, only for rival data.
 - **Refusal cross:** UI Red, about 25° warmer than crimson, drawn as a white-edged X in a parchment ring over a greyed preview rope.
-- **Overlay dims:** Pause is Deep Wood at about 55%. Win is warm amber `#3A2408` at about 45%, so the conquered table shows through. Lose is cool slate `#18202E` at about 60%.
+- **Overlay dims:** Pause is Deep Wood at about 45%, and never above 47%: the Level HUD's band text must keep 4.5:1 under it (`design/accessibility-requirements.md` V3). Win is warm amber `#3A2408` at about 45%, so the conquered table shows through. Lose is cool slate `#18202E` at about 60%.
 
 ### Colourblind safety
 

@@ -94,7 +94,7 @@ A second pointer pressing while the state is not Idle or Locked is ignored and c
 | Level HUD | out | The drag feedback (including `over_origin`, rule 6) and the swipe trail, for drawing the rope preview and the swipe line; `hint_shown("cursor")` (rule 5); `pointer_active` (rule 6), for the Armed ghost drag. Preview legality comes from Rope Links, not Input | Level HUD draws |
 | Tutorial & Onboarding | out | The same gesture events, so the first-minute hint can tell that the first drag or cut was done | Tutorial & Onboarding |
 | Mobile Platform Integration | none | No direct link. App to background reaches Input as a lock from Screen Flow; a pointer cancelled by the operating system comes from the engine | Screen Flow and the engine |
-| Accessibility (Alpha) | in | A larger touch radius (`touch_radius_setting`, F1b), and possibly a tap-then-tap way to tie for players who cannot drag | Accessibility, within the invariants in Formulas |
+| Accessibility (Alpha) | in | A larger touch radius (`touch_radius_setting`, F1b; committed, `design/accessibility-requirements.md` M3). Later tier, not committed: a tap-then-tap way to tie for players who cannot drag | Accessibility, within the invariants in Formulas |
 
 ## Formulas
 
@@ -273,7 +273,7 @@ Every system here that has a GDD (Screen Flow & Scene Manager, Rope Links, Level
 | System | Kind | What this system takes from it |
 |--------|------|-------------------------------|
 | Rope Links | Hard at runtime, injected | The hit-test provider (rule 8): every keep with its owner flag, the player's cuttable ropes, and `blocking_keep(o, t)` for target resolution (rule 14, F6). Registered when a Level starts; outside a Level there is none and no keep or rope press is reported |
-| Accessibility (Alpha) | Soft, provisional (no GDD yet) | `touch_radius_setting` (F1b) and `drag_threshold` as player settings, within I1–I4; with none, the data-file values apply |
+| Accessibility (Alpha) | Soft, provisional (no GDD yet; requirements in `design/accessibility-requirements.md`) | `touch_radius_setting` (F1b) as a player setting (committed, M3); `drag_threshold` as a player setting is a later tier, not committed. Both within I1–I4; with none, the data-file values apply |
 
 ### Depended on by (downstream)
 
@@ -287,7 +287,7 @@ Every system here that has a GDD (Screen Flow & Scene Manager, Rope Links, Level
 | Collection & Upgrade Screens (UAT-2) | Soft | The touch minimum (I1) for its buttons and race cards |
 | Tutorial & Onboarding | Soft | Gesture events, to tell when the first drag or cut was done |
 | Campaign Level Data | Soft (a rule it must obey) | Invariant I2: keep spacing of at least twice `keep_hit_radius` |
-| Accessibility (Alpha) | Soft | `touch_radius_setting` (F1b) and `drag_threshold` as settings, within I1–I4 |
+| Accessibility (Alpha) | Soft | `touch_radius_setting` (F1b) as a setting (committed); `drag_threshold` as a setting (later tier, not committed); within I1–I4 |
 
 ### Consistency to fix
 
@@ -319,7 +319,7 @@ Input is how the player feels the game, so its feel targets matter more than for
 
 ## UI Requirements
 
-- **Touch targets**: every keep's area is at least about 9 mm across on a phone (I1). Menu and overlay buttons (Menus & Screens) and level nodes (World Map & Regions) follow the same minimum; the accessibility GDD sets the final size.
+- **Touch targets**: every keep's area is at least about 9 mm across on a phone (I1). Menu and overlay buttons (Menus & Screens) and level nodes (World Map & Regions) follow the same minimum: 96 logical px on the short side (`design/accessibility-requirements.md` M1).
 - **Drag preview and target ring**: drawn by Level HUD from Input's drag feedback (Visual/Audio).
 - **Swipe trail**: drawn by Level HUD from Input's trail (Visual/Audio).
 - **Cursor hint** on a computer: "Right mouse cuts a rope" (key and draft wording here; strings data file), shown once per app launch in the bottom strip when a left press on a rope or on empty space is released or crosses `drag_threshold` (rule 5).

@@ -142,3 +142,24 @@ Reviewed-Content-Hash: design/gdd/systems-index.md 7e7553882831aeb20583113d8c6be
 Reviewed-Content-Hash: design/ux/collection.md ae9a749bae6b294f703bbacde97b603b5406b932
 Reviewed-Content-Hash: design/ux/menus.md 18e9a7fd1fe695cf61112e70f4f07172283931ea
 Reviewed-Content-Hash: design/ux/world-map.md c2069c21dbdc2a23d1eb66bb2c5f19821d1df06e
+
+## Review — 2026-12-02 — Verdict: APPROVED
+Review mode: lean · Workflow: standard
+Scope signal: S
+Specialists: none (lean mode)
+Blocking items: 0 | Recommended: 8
+Prior verdict resolved: Yes
+Summary: Re-review (session 53, Fable ux-designer) after the 2026-12-02 revision: the unlock reveal starts once the confirmation has closed and no message box is open OR WAITING TO SHOW, asking Screen Flow's read-only message_pending() on overlay_closed(confirmation) and each overlay_closed(message) (rule 8, Confirming / Revealing rows, AC30, Interactions). Recommended items open, including stale restatements.
+Receipt note: stamped after all 2026-12-02 edits; the accessibility-alignment and pattern edits that followed this review were checked by a focused verification (session 53 scratchpad re-reviews-4/a11y-verification.md) and the UX spec reviewers.
+Reviewed-Content-Hash: design/gdd/collection-upgrade-screens.md eff7a774bc655cd0486a44372c3e4d9b0fce40ba
+Reviewed-Content-Hash: design/registry/entities.yaml 9f9d701b6d13ba81486809843770f5ec154d6aae
+Reviewed-Content-Hash: .claude/skills/design-review/SKILL.md c1afa55116b1c2f752e01f9d6deb637beae8e7a9
+Reviewed-Content-Hash: design/gdd/reviews/collection-upgrade-screens-review-log.md da6e760de3860170af5ce299dfbae9efc8dac5a7
+Reviewed-Content-Hash: design/gdd/screen-flow-scene-manager.md b3014d469d9ceaff98433cb097a6af224e5e9b3d
+Reviewed-Content-Hash: design/gdd/menus-screens.md 5205f28d14f26c6071881af7c569630e15273d1d
+Reviewed-Content-Hash: design/gdd/world-map-regions.md 62628ff15613fd38c1d447be6ae887fc69be51ce
+Reviewed-Content-Hash: design/gdd/save-progress.md f0389c8104bde6a5988abc5cfa148f21dfee7c68
+Reviewed-Content-Hash: design/gdd/faction-collection-unlocks.md 6ab7b8e21477181a7eac4e61ffd638166d83ef1d
+Reviewed-Content-Hash: design/ux/collection.md 5e5b77dd66d6c3f3376b1872f4fa5a7cc94196c9
+Reviewed-Content-Hash: design/ux/menus.md 7f9b3c687b622e353a1855dae09675e63070e3a2
+Reviewed-Content-Hash: design/ux/world-map.md 27da00e157144f74dc439366f5b0dd2763187b81

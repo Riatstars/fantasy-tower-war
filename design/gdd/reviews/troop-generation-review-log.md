@@ -136,3 +136,7 @@ Reviewed-Content-Hash: design/gdd/level-state-match-flow.md 278b4a5562e305886487
 Reviewed-Content-Hash: design/gdd/rival-ai.md af05107644367237afaf937104b63bc600160cb1
 Reviewed-Content-Hash: design/gdd/level-hud.md 7cfd316d24c5f36fa273a5aa2d0e3535b4019c93
 Reviewed-Content-Hash: design/gdd/campaign-level-data.md 9ae28ab7df06f5a9268a3971f228afb17f33cace
+
+## Revision — 2026-12-02 (no verdict change: Approved)
+Accessibility alignment (user decisions 2026-12-02): the '+N' growth number is drawn in the owner's light colour with an Ink outline (Level HUD rule 5). Verified by session 53's focused check (re-reviews-4/a11y-verification.md).
+Receipt note: not re-stamped; the file changed after its last review, so the next /design-review runs in full.

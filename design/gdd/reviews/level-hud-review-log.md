@@ -247,3 +247,22 @@ Reviewed-Content-Hash: design/gdd/level-state-match-flow.md fecf03f1ab9bef845559
 Reviewed-Content-Hash: design/art/art-bible.md f67093c8e2f6049484dd6b25f61f285e14bd2b05
 Reviewed-Content-Hash: prototypes/tower-war/config.js 3568e00bd4b74dba537024bce9fab97661938481
 Reviewed-Content-Hash: design/gdd/reviews/level-hud-review-log.md 144cc604dec0bf236d8ee195014fb16ebab2e24b
+
+## Review — 2026-12-02 — Verdict: APPROVED
+Review mode: lean · Workflow: standard
+Scope signal: S
+Specialists: none (lean mode)
+Blocking items: 0 (1 found, fixed: the paused changes keyed to a flag also true under Win/Lose) | Recommended: 7
+Prior verdict resolved: Yes
+Summary: Re-review (session 53, Fable ux-designer) after the 2026-12-02 revision from the UX spec review: Pause button hidden while the match is paused; band text in Info White under the Pause dim. The one blocker (rule 13 keyed to Screen Flow's pause flag, also true under Win, Lose and a message box) was fixed: the changes apply while the pause state is true and Level State is Armed or Running, which covers Pause, its Confirmation and a message box over a live level (user confirmed 2026-12-02); same reviewer: APPROVED after the rule 13 condition fix. Later the same day (user decisions): pause_dim 45%% (max 47%%), arrival-flash cap (keep_flash_gap 21 steps, arrival_flash_time 0.25 s, capture bursts share the cap; a burst inside the gap is dropped and replaces that step's arrival flash), '+N' in the owner's light colour with an Ink outline, capture words and '+N' in Info White while paused, large text 48 px / 38 px bold; verified (stays APPROVED).
+Receipt note: stamped after all 2026-12-02 edits; the accessibility-alignment and pattern edits that followed this review were checked by a focused verification (session 53 scratchpad re-reviews-4/a11y-verification.md) and the UX spec reviewers.
+Reviewed-Content-Hash: design/gdd/level-hud.md 78c512b84a2d93e878a29736d19ab1e4ad9cc81c
+Reviewed-Content-Hash: design/registry/entities.yaml 9f9d701b6d13ba81486809843770f5ec154d6aae
+Reviewed-Content-Hash: .claude/skills/design-review/SKILL.md c1afa55116b1c2f752e01f9d6deb637beae8e7a9
+Reviewed-Content-Hash: design/ux/level-hud.md 234d5ee400ebbe5bffb5d43d415557b3779ae1a6
+Reviewed-Content-Hash: design/ux/menus.md 7f9b3c687b622e353a1855dae09675e63070e3a2
+Reviewed-Content-Hash: design/gdd/menus-screens.md 5205f28d14f26c6071881af7c569630e15273d1d
+Reviewed-Content-Hash: design/gdd/screen-flow-scene-manager.md b3014d469d9ceaff98433cb097a6af224e5e9b3d
+Reviewed-Content-Hash: design/gdd/level-state-match-flow.md fecf03f1ab9bef845559ddf4ef1be12a95f79ab0
+Reviewed-Content-Hash: design/art/art-bible.md ba5108017d92910ecd72383e63a2db768412acfb
+Reviewed-Content-Hash: design/gdd/reviews/level-hud-review-log.md f672ec683532f3c47903ccbe44180c36682ae423

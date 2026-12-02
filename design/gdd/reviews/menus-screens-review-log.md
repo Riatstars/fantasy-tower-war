@@ -173,3 +173,7 @@ Reviewed-Content-Hash: design/gdd/collection-upgrade-screens.md a5f3d0cd30cfb02e
 Reviewed-Content-Hash: design/gdd/systems-index.md 0a0d41b3688b630919d0308a782ccfc66b7f398d
 Reviewed-Content-Hash: design/ux/world-map.md 95ee778332932bf70c6529a3b5073efceb929a07
 Reviewed-Content-Hash: design/gdd/reviews/menus-screens-review-log.md af15ca24fcb8bb6a74bdcfbbee6ccf38e36a8a95
+
+## Revision — 2026-12-02 (no verdict change: Approved)
+User decisions 2026-12-02, applied by session 53 and verified (re-reviews-4/a11y-verification.md; Menus spec reviewer): pause_dim 45%% (range 35-47%%); hover: no control has a hover state; overlay_closed(kind) raised from UAT-1 for World Map and Collection, 'open or waiting' via message_pending(); a message box over a live level keeps the HUD rules of Pause; the confirmation box puts No where the opening button was (buttons stacked), lone World Map button secondary; text and contrast rules aligned with design/accessibility-requirements.md.
+Receipt note: not re-stamped; the file changed after its last review, so the next /design-review runs in full.

@@ -223,7 +223,7 @@ Every system named here that has a GDD (Keep Levels, Rope Links, Troop Marching 
 `art-director` not consulted — Lean mode. Review manually before production. There is no art bible yet, so no art-bible principle is cited; the look is set by the brief (anime pixel art, rune ropes).
 
 **Visual**
-- Each beat on an owned keep shows a small "+N" number rising from the keep and fading in about 0.5 s, in the owner's colour. N is the amount gained (1, 2 or 3).
+- Each beat on an owned keep shows a small "+N" number rising from the keep and fading in about 0.5 s, in the owner's light colour with an Ink outline (Level HUD rule 5; decided 2026-12-02 for contrast). N is the amount gained (1, 2 or 3).
 - The keep's troop count plaque updates on the same frame as the beat and gives a brief scale pulse.
 - A keep at `troop_cap` shows a distinct "full" mark (a gold glint on the plaque) so the player can see that further troops are wasted or relayed. The mark disappears as soon as the count drops below the cap.
 - Neutral keeps show no beat effects: their stillness tells the player they are not growing.
@@ -247,7 +247,7 @@ This system has no input of its own, so its feel targets are about readability a
 
 ## UI Requirements
 
-- Every keep, owned or neutral, always shows its current troop count on a plaque under the keep. The number is large enough to read on a phone held in portrait (the prototype used 23 px on a 720 px wide table; the accessibility GDD may raise it).
+- Every keep, owned or neutral, always shows its current troop count on a plaque under the keep. The number is large enough to read on a phone held in portrait (24 logical px, the game-wide text rule, `design/accessibility-requirements.md` V1; the prototype used 23 px. A player text-size setting is a later tier, not committed).
 - Owned keeps (the player's and the rival's) show their rope slots (filled and empty) beside the count: shown by Keep Levels and Rope Links, placed by Level HUD.
 - The "full" mark and the beat pop are described under Visual/Audio.
 - The Level HUD's global strength bar sums every keep's `troops` for each side (pawns in flight are not counted, Level HUD rule 10); it reads `troops` from this system.

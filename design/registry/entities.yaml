@@ -1335,9 +1335,47 @@ constants:
       - design/gdd/level-hud.md
     value: 18
     unit: px
-    notes: "Range 16-24. Smallest size frame text scales down to before it truncates with an ellipsis (Menus edge cases)."
+    notes: "Range 16-24. The overflow floor only: text is laid out at text_layout_min_px or larger, and only a string that overflows scales down to this before it truncates with an ellipsis (Menus edge cases; accessibility requirement V2)."
     added: 2026-11-29
+    revised: 2026-12-02
+  - name: text_layout_min_px
+    status: active
+    source: design/gdd/menus-screens.md
+    referenced_by:
+      - design/gdd/menus-screens.md
+      - design/gdd/level-hud.md
+      - design/gdd/troop-generation.md
+    value: 24
+    unit: px
+    notes: "Smallest size any player-facing string is laid out at, on every screen (game-wide text rule, user, 2026-11-29; design/accessibility-requirements.md V1). About 12 dp on a 360 dp-wide phone. Not a tuning knob: lowering it needs a revision of the accessibility requirements. plaque_font_px may not go below it."
+    added: 2026-12-02
     revised: ""
+  - name: touch_target_min_px
+    status: active
+    source: design/gdd/touch-mouse-input.md
+    referenced_by:
+      - design/gdd/touch-mouse-input.md
+      - design/gdd/menus-screens.md
+      - design/gdd/world-map-regions.md
+      - design/gdd/collection-upgrade-screens.md
+      - design/gdd/level-hud.md
+      - design/gdd/screen-flow-scene-manager.md
+    value: 96
+    unit: px
+    notes: "Smallest short side of any tappable element's hit area, about 9 mm (design/accessibility-requirements.md M1). Twice the lower bound of Touch & Mouse Input I1 (48 <= keep_hit_radius). pause_hit_px equals it."
+    added: 2026-12-02
+    revised: ""
+  - name: keep_flash_gap
+    status: active
+    source: design/gdd/level-hud.md
+    referenced_by:
+      - design/gdd/level-hud.md
+      - design/gdd/troop-marching-clashes.md
+    value: 21
+    unit: steps
+    notes: "Range 21-60 match steps (0.35-1.0 s on the 60-step clock). Fewest steps between two flash starts on one keep, arrival flashes and capture bursts counted together, so no keep flashes more than 3 times in any second (Level HUD rule 7; design/accessibility-requirements.md V8). Never below 21. Was 0.34 s; set to a whole number of steps and extended to capture bursts 2026-12-02 (user)."
+    added: 2026-12-02
+    revised: 2026-12-02
   - name: celebration_time
     status: active
     source: design/gdd/world-map-regions.md

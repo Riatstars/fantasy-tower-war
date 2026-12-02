@@ -224,3 +224,7 @@ Prior verdict resolved: Yes
 Findings:
 - none
 Reviewed-Content-Hash: design/gdd/touch-mouse-input.md d3ae4904d175082fab9829e7ed90014c2ff6b226
+
+## Revision — 2026-12-02 (no verdict change: Approved)
+Ghost-drag support and accessibility alignment (2026-11-29 / 2026-12-02): rule 6 publishes pointer_active (UI-control presses never set it); a press inside the Pause square goes to Pause; text and touch values aligned with design/accessibility-requirements.md. Verified by the Level HUD re-reviewer and session 53's focused check.
+Receipt note: not re-stamped; the file changed after its last review, so the next /design-review runs in full.
