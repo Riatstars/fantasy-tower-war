@@ -110,7 +110,8 @@ God & Goddess Powers (Alpha) reach pawns only through hooks added here (rule 19)
 
 | # | Phase | Owner |
 |---|---|---|
-| 0 | Player input: ties and cuts from Touch & Mouse Input received since the last step, applied in the order received (added 2026-11-22). On an Armed level step 0's phase 0 holds the first accepted tie and every tie and cut received after it before step 0 runs, in the order received (Level State & Match Flow rule 2) | Rope Links |
+| −1 | **Input step work** (added 2026-12-02, the user's decision; closes cross-GDD review W7): Touch & Mouse Input does its per-step work first in every step (its rule 16): the swipe test with its `cut_swiped` events (its rule 7, F3), the check whether a drag's origin keep was captured (its rule 9), and the swipe trail. It changes no rope, keep or pawn: its events join the queue that phase 0 applies | Touch & Mouse Input |
+| 0 | Player input: ties and cuts from Touch & Mouse Input received since the last step's phase 0, applied in the order received (added 2026-11-22). That is every `tie_released`, `cut_tapped` and keyboard event raised on a rendered frame since then, this step's own frame included, and every `cut_swiped` raised in phase −1, this step's included, so a tie or cut made on a frame is judged in the phase 0 of that frame's step (2026-12-02). On an Armed level step 0's phase 0 holds the first accepted tie and every tie and cut received after it before step 0 runs, in the order received (Level State & Match Flow rule 2) | Rope Links |
 | 1 | Generation beats | Troop Generation |
 | 1b | Rival decision pass, when its think timer fires (cuts, then ties; added 2026-11-22) | Rival AI |
 | 2 | Rope timers and sends in ascending `rope_id` (each launch takes the next `seq`); then the ropes cut in phases 0 and 1b turn Fading. A cut frees its slot when requested, but a rope cut this step still launches a pawn due this step (the last pawn leaves, decided 2026-11-22; Rope Links rule 8). A launched pawn has `marches` 0 | Rope Links |
@@ -119,6 +120,8 @@ God & Goddess Powers (Alpha) reach pawns only through hooks added here (rule 19)
 | 5 | **Arrivals** (rule 11): keep by keep in ascending keep id; own side first, then the rest, each in ascending `seq`; each fully resolved (troops, capture and its same-step consequences, relay request) before the next. A relayed pawn has `marches` 0 and first marches next step | this GDD |
 | 6 | Level recompute, `level_dropped` cuts | Keep Levels, Rope Links |
 | 7 | Win and loss test | Level State & Match Flow |
+
+**Input is read first** (decided 2026-12-02). Phase −1 is Touch & Mouse Input's, and it is the first thing a step does, so a swipe that crosses a rope on step S cuts it in S's phase 0, never in S + 1, and the rope's last pawn leaves in S's phase 2 if one is due (rule for cuts: Rope Links rule 8). The events Input raises on a rendered frame (`tie_released`, `cut_tapped`, the keyboard events) are raised before that frame's steps run and are applied in the phase 0 of the first step that follows them. When one rendered frame holds two steps, the second step's phase −1 sees no new pointer position, tests a zero-length segment and raises nothing; when a rendered frame holds no step, its events wait for the next step. Phase −1 reads the keep owners as phase 7 of the step before left them, so a drag whose origin keep was captured in step S − 1 is cancelled in S's phase −1, before S's phase 0 could apply a tie from it. Phase −1 does not run while Armed, while paused or during Ending, because no step runs then (Level State & Match Flow rule 2); the first step 0 of an Armed level runs it like any other step. Whether the engine delivers a frame's events before that frame's steps is for `lead-programmer` to confirm; if it cannot, such an event is applied one step later and nothing else in this table changes.
 
 `seq` is one match-wide counter raised at every launch and relay, in the order the launches happen (decided 2026-11-22): phase 2 sends in ascending `rope_id` (Rope Links § Order within a step), then phase 5 relays in the order arrivals resolve. Two pawns never share a `seq`, and the same inputs give the same `seq` values. Lead pawn: largest `d`, ties by lower `seq`. Keep pairs are processed in ascending (lower id, higher id).
 
@@ -294,7 +297,7 @@ Rope Links, Troop Generation, Keep Levels, Level State & Match Flow, Rival AI, L
 | Rope Links | Hard | `pawn_launched` at every send and relay | Checked against its Core Rules 6–8, 10, F3, F5 (edits applied 2026-11-22) |
 | Troop Generation | Hard | `troops`, `troop_cap`, `owner`; beat before arrivals; its Core Rules 6, 7 | Checked (edits applied 2026-11-22) |
 | Keep Levels | Soft (hard from UAT-2) | Reset on capture; origin `level` at launch from UAT-2 | Checked against its Core Rules 4, 7 (edits applied 2026-11-22) |
-| Touch & Mouse Input | Soft (a value and an invariant) | `keep_hit_radius` and invariant I2, which bound F1's L (minimum 2r) | Checked against its F1 and I2 (2026-11-22) |
+| Touch & Mouse Input | Soft (a value and an invariant; a place in the per-step order) | `keep_hit_radius` and invariant I2, which bound F1's L (minimum 2r). Its per-step work is phase −1 of this GDD's per-step order (its rule 16; 2026-12-02) | Checked against its F1 and I2 (2026-11-22); phase −1 against its rules 7, 9 and 16 (2026-12-02) |
 | Unit Roster & Stats (UAT-2) | Soft | `UnitStats` values, `unit_for` | Approved 2026-11-25 |
 | Unit Cards & Upgrades (UAT-2) | Soft | The answer of `veteran_for_launch` at each send (rule 3) | Approved |
 
@@ -337,7 +340,7 @@ UAT-2 unit kinds differ by silhouette, not only `size`. Every figure is drawn; n
 
 - No interface on a pawn (no selection, bar or tooltip).
 - Strength bar: keeps' `troops` only (Level HUD F1); marching pawns are not counted (decided 2026-11-22). `marching_strength` stays a query (AC-M35); no UAT-1 system reads it.
-- Capture words float about 1.6 s in the captor's colour.
+- Capture words float 1.6 s (Level HUD `float_time`) in the captor's light colour with an Ink outline (Level HUD; decided 2026-12-02). Which word, from `keep_captured(keep, old_owner, new_owner)`: "Taken!" when the new owner is the player; "Lost!" when the old owner was the player; "Seized" otherwise (the rival taking a neutral keep), as in the prototype.
 - No second number on the plaque for incoming pawns.
 - No loss shown while the player still has pawns in flight.
 - UAT-2: a pawn worth more than one troop must read from the figure alone.
@@ -412,6 +415,7 @@ Baseline data: `pawn_speed` 110, `strength` 1, `capture_troops` 1, `relay_hops_m
 - **AC-M43 [Device]**: 600 pawns on 30 ropes on the target phone: phases 3–5 under 0.5 ms per step at 60 fps (target to confirm).
 - **AC-M44 [Visual]**: retained screenshots in `production/qa/evidence/` show both lanes with a clash, a capture with banner and word, and a relayed pawn.
 - **AC-M45 [Playtest]**: a new player can say which side is ahead from where clashes happen.
+- **AC-M46 [Integration: Touch & Mouse Input, Rope Links] (per-step order, phase −1)**: GIVEN the player's rope K→A Active and due to send on step S, and a swipe whose pointer segment crosses it between the samples of steps S − 1 and S, WHEN step S runs, THEN `cut_swiped` is raised in S's phase −1, the rope is Cutting after S's phase 0, exactly one pawn launches from it in S's phase 2 and none on S + 1 (Rope Links AC32d). GIVEN `tie_released(K, B)` raised on the rendered frame that step S belongs to, THEN the rope K→B exists after S's phase 0 with `tied_step` S. GIVEN a drag from K and K captured by the rival in step S − 1's phase 5, THEN `gesture_cancelled` is raised in S's phase −1 and no tie from K is applied in S's phase 0. GIVEN an Armed match for 600 frames, THEN phase −1 runs 0 times.
 
 ## Open Questions
 

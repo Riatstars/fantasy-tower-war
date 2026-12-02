@@ -226,3 +226,22 @@ Reviewed-Content-Hash: design/ux/world-map.md 27da00e157144f74dc439366f5b0dd2763
 ## Revision — 2026-12-02, after /review-all-gdds (no verdict change: Approved)
 Edits from design/gdd/gdd-cross-review-2026-12-02.md, all user-approved: the scenario fixes (a queued save error withdrawn after a later successful save; Save rule 10 checks after the last migration step; World Map sequences freeze in background) and mechanical consistency fixes (140 edits), and the Green Vale split (region 1 Green Vale = gv-01-03, region 2 Forest = gv-04-05; 109 edits) where they touch this document. Both changesets were verified by focused Fable checks (verdicts and the three fixes they asked for in that report, "Post-fix verification").
 Receipt note: not re-stamped; the file changed after its last review, so the next /design-review runs in full.
+
+## Review — 2026-12-02 (gate re-review) — Verdict: APPROVED
+Review mode: lean · Workflow: standard
+Scope signal: M
+Specialists: none (lean mode)
+Blocking items: 1 (fixed) | Recommended: 7 (logged, not applied: user's review-cost rule 2026-12-02)
+Prior verdict resolved: Yes
+Summary: Full lean re-review for the Systems Design → Technical Setup gate (session 53, Fable reviewer) after the 2026-12-02 changesets (Green Vale split, scenario and consistency fixes, the gate decisions, the playtest-warning resolutions). APPROVED after the fix for a message raised while a sequence or reveal is frozen in the background (user decision 2026-12-02: the moment stays frozen while message_pending() is true; edits also in World Map and Collection), confirmed by an Opus check. Full report kept in session 53 scratchpad gate-reviews/screen-flow-scene-manager.md.
+Reviewed-Content-Hash: design/gdd/screen-flow-scene-manager.md c7a0eef57444cdc9bac83372b76f212de07737ac
+Reviewed-Content-Hash: design/registry/entities.yaml f20897fabc755187e44f01ca4ec1466c697fd6af
+Reviewed-Content-Hash: .claude/skills/design-review/SKILL.md c1afa55116b1c2f752e01f9d6deb637beae8e7a9
+Reviewed-Content-Hash: design/gdd/reviews/screen-flow-scene-manager-review-log.md 3d8fb4766b91f3cdbc7fb14fe84f7f46f369f92a
+Reviewed-Content-Hash: design/gdd/save-progress.md d04e5f6124da0c203ff867d377d0fa9d0cd44ee3
+Reviewed-Content-Hash: design/gdd/menus-screens.md d0e242bed46696f6cd10a8a1bc5a0fb14558b655
+Reviewed-Content-Hash: design/gdd/world-map-regions.md 225c227f76432e163654314316c4caa834520c58
+Reviewed-Content-Hash: design/gdd/collection-upgrade-screens.md 45651eca4bdd3b49a4f78c9fca614916f33208a5
+Reviewed-Content-Hash: design/gdd/touch-mouse-input.md 8c72cbbcbaebfd31b84b5d3fd05468de2b902900
+Reviewed-Content-Hash: design/gdd/level-state-match-flow.md 9b7f6f4177584eac09b0d7e27d02f7ef558436cc
+Reviewed-Content-Hash: design/gdd/level-hud.md 9e4ebb614e36757fe48fcb71554c02fc02ce9cd9

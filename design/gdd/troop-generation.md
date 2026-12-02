@@ -134,7 +134,7 @@ The fill_time formula is defined as:
 **Variables:**
 | Variable | Type | Range | Source | Description |
 |----------|------|-------|--------|-------------|
-| lv2_at, lv3_at | int | 2–60, 5–120 (baseline 15, 35) | data file (owned by Keep Levels) | Troop counts where the level rises |
+| lv2_at, lv3_at | int | 2–59, 5–60 (baseline 15, 35; ranges are Keep Levels F1's) | data file (owned by Keep Levels) | Troop counts where the level rises |
 | start troops | int | 1–60 (baseline 10 for the player's first keep) | data file (Campaign Level Data) | Troops at the start |
 | other variables | | | | As F1 |
 

@@ -167,6 +167,32 @@ The next formula is defined as:
 **Example:** `next(gv-03)` = gv-04.
 **Use by Menus & Screens:** `next()` crosses into the next region, but the Win overlay offers *Next level* only when `next(level)` is in the same region (Menus & Screens F2, decided 2026-11-22), so a region's last level always returns to the World Map, which plays the conquest sequence. In the shipped data that is gv-03 (the Green Vale) and gv-05 (region 2).
 
+### F5. Rival reach
+
+The rival_reach formula is defined as:
+
+`rival_reach(level) = the set of keeps k with owner = rival at step 0 for which blocking_keep(k, p) = none for at least one keep p with owner = player at step 0` (Rope Links F6)
+
+**Variables:**
+| Variable | Type | Range | Source | Description |
+|----------|------|-------|--------|-------------|
+| k, p | keep | the level's keeps | data file (this GDD) | A rival start keep and a player start keep |
+| blocking_keep | keep or none | | calculated (Rope Links F6) | The nearest keep in the way of k → p; it reads `align_tolerance` (5°) and `keep_hit_radius` (78) |
+
+**Output Range:** a set of 0 to (rival start keeps) keep ids; empty when the level has no rival keep or no player keep in reach. `blocking_keep` reads positions only, never owners or troops, so the set holds for the whole match: a rival start keep outside it can never rope the player's start keep, whatever its troops, `aggro` or the stall breaker (Rival AI rule 8: "along any rope `tie_legal` allows"). It is a measurement of the loaded data, not runtime code; a development build logs each level's set at campaign load as an observation, never a warning.
+
+| Level | Rival start keeps | `rival_reach` | The keep in the way | Angle between the two bearings | The set changes when `align_tolerance` is below |
+|---|---|---|---|---|---|
+| gv-01 | 1 | none | 4 (360, 660), on the line | 0° | never |
+| gv-02 | 1 | none | 4 (360, 760) | 4.28° | 4.28° |
+| gv-03 | 1, 2 | 1, 2 | none (the nearest candidates are over 12° and over 78 px off the line) | — | never, for 0–15° |
+| gv-04 | 1, 2 | none | 5 (250, 720) and 6 (470, 720) | 2.39° | 2.39° |
+| gv-05 | 1, 2, 3 | none | 10 (360, 380) for keep 1; 6 (360, 900) for keeps 2 and 3 | 0° and 4.94° | 4.94° |
+
+Keep ids follow the prototype's order (`config.js` MAPS). The angles are hand arithmetic (2026-12-02); AC22's check is the authority.
+**Example:** gv-05, k = keep 2 (140, 300), p = keep 0 (360, 1110): the bearing to p is 74.81° and to keep 6 (360, 900) 69.87°, 4.94° apart (≤ 5°); keep 6 is 55 px off the line (≤ 78) and nearer than p, so `blocking_keep` = keep 6 and keep 2 is not in the set.
+**Why it is recorded** (cross-GDD review W2, 2026-12-02): on gv-05 the set is empty by 0.06° of `align_tolerance`, a Rope Links value tuned for drag feel. At 4.9° keeps 2 and 3 could rope the player's 10-troop start keep on their second pass, which is a different level from the one tested. `align_tolerance` and `keep_hit_radius` are therefore content checks, not free knobs: a change to either, or to a keep position, that alters a set in the table fails AC22, and the level is then re-authored or the table is changed on purpose with a new recorded win (AC21).
+
 ### Bounds B1–B8 (checked with L1, I2 and R3 at load)
 
 - **B1.** `0 ≤ keep.troops ≤ troop_cap` (60) for every keep. A player keep at 0 is legal (it is captured by the first enemy pawn) but is a development warning.
@@ -239,7 +265,7 @@ Optional for a Progression system; stated briefly. The record carries no art: ke
 
 ## Game Feel
 
-Optional for a Progression system; one target. **A level should last 2–3 minutes and end decisively** (Pillar 2; concept AC for level 1: 5 of 5 first-time testers win within 3 minutes). The ramp in Content was tuned to that over two prototype rounds (`prototypes/tower-war/REPORT.md`); the Godot build re-measures it in UAT-1 with Level State's `time` per win. A level that averages over 4 minutes or under 90 seconds across testers is re-authored, not re-tuned through global knobs, so one level never bends the rules for the rest.
+Optional for a Progression system; one target. **A level should last 2–3 minutes and end decisively** (Pillar 2; concept AC for level 1: 5 of 5 first-time testers win within 3 minutes). The ramp in Content was tuned to that over two prototype rounds (`prototypes/tower-war/REPORT.md`); the Godot build re-measures it in UAT-1 with Level State's `time` per win. A level whose median first-win time across testers is over 4 minutes (240 s) or under 90 seconds, or that fails AC23's attempts test, is re-authored (AC23), not re-tuned through global knobs, so one level never bends the rules for the rest.
 
 ## UI Requirements
 
@@ -316,9 +342,11 @@ Baseline data: `keep_hit_radius` 78, `send_interval` 0.6, `pawn_speed` 110 (= `s
 - **AC18 [Integration: Level State] (rule 5)**: GIVEN gv-01 is built, THEN Level State is Armed; GIVEN gv-02, THEN it is Running at once.
 - **AC19 [Integration: level files] (rule 11, hot reload, development only)**: GIVEN a development build with gv-02 loaded, WHEN its file's `rival.think` changes on disk and the level is restarted, THEN the new value is in effect with no rebuild.
 - **AC20 [Visual] (Content, Pillar 2)**: retained screenshots of all five shipped levels (gv-01 … gv-05) at match start on the minimum phone in portrait, each showing every keep with its plaque digits at the Level HUD F3 size (a 12 logical px digit width at baseline, `plaque_font_px` 24) and no keep sprite or plaque drawn over another keep's sprite or plaque.
-- **AC21 [Playtest] (rule 13)**: GIVEN the shipped levels, THEN `production/qa/evidence/` holds, for each level id, one play record of a win naming the level id, the build, the player's race (`human`), the level of every unit card (all 1), the match time and the result (win).
+- **AC21 [Playtest] (rule 13)**: GIVEN the shipped levels, THEN `production/qa/evidence/` holds, for each level id, one play record of a win naming the level id, the build, the player's race (`human`), the level of every unit card (all 1), the match time, the attempt number, the player's launches per unit tier and the result (win). From UAT-2 a second record per level is held, made on the UAT-2 build (widened 2026-12-02: the rival's level 2 keeps send riders from step 0 there, and Stars & Rewards takes its first `star_time` from these records).
+- **AC22 [Content] (F5)**: GIVEN the shipped files and the shipped tuning (`align_tolerance` 5, `keep_hit_radius` 78), THEN `rival_reach` is empty on gv-01, gv-02, gv-04 and gv-05 and is keeps 1 and 2 on gv-03. GIVEN a fixture copy of gv-05 with `align_tolerance` 4.9, THEN its `rival_reach` is keeps 2 and 3 and the check fails naming gv-05, the two keeps and both values.
+- **AC23 [Playtest] (rule 12, Game Feel: the ramp after gv-01; closes Open Question 7)**: GIVEN the UAT-1 playtest with at least 5 testers per level, each new to that level, the `human` race and Level State's `time` per win, THEN for gv-02 and gv-03 at least 4 of 5 testers win within 3 attempts, for gv-04 and gv-05 at least 4 of 5 win within 5 attempts, and each level's median first-win time is between 90 s and 240 s. A level that fails is re-authored in its own data (`think`, `aggro`, starting troops) and measured again; no global knob moves for it (Game Feel). GIVEN the UAT-2 playtest, THEN the same holds on the UAT-2 build with every unit card at the level the tester chose, and the median time from first launch to the first win of gv-03 (the first conquest, which pays for the beast) is at most 20 minutes. Attempts and times are recorded per tester and level in `production/qa/evidence/`.
 
-**Coverage check.** Rules 1–13 each have a criterion (rule 7 is AC13 and AC15, and its dropped first level is World Map & Regions AC23; rule 13 is AC21; rule 10 has none because decor has no behaviour to test; its absence of effect is implied by every gameplay test running with rivers present); F1–F4 and L1, B1–B4 each have a typical and a boundary case; `rival_race` is AC14b, F3 by race AC14c and the `stars` block AC14d; the rule 2 types are AC14e, B7 is AC14f and the nothing-playable case AC14g; B5 is AC9c, B6 is AC9b (H1) and AC9d (H2; also Level HUD AC25) and B8 AC11b; M2 is checked with R3 (AC5, AC6; Troop Marching AC-M40) and M3 is Troop Marching AC-M41; cross-system: AC15–AC18.
+**Coverage check.** Rules 1–13 each have a criterion (rule 7 is AC13 and AC15, and its dropped first level is World Map & Regions AC23; rule 13 is AC21; rule 10 has none because decor has no behaviour to test; its absence of effect is implied by every gameplay test running with rivers present); F1–F4 and L1, B1–B4 each have a typical and a boundary case; `rival_race` is AC14b, F3 by race AC14c and the `stars` block AC14d; the rule 2 types are AC14e, B7 is AC14f and the nothing-playable case AC14g; B5 is AC9c, B6 is AC9b (H1) and AC9d (H2; also Level HUD AC25) and B8 AC11b; M2 is checked with R3 (AC5, AC6; Troop Marching AC-M40) and M3 is Troop Marching AC-M41; F5 is AC22; the ramp of rule 12 is AC23; cross-system: AC15–AC18.
 
 ## Open Questions
 
@@ -330,5 +358,5 @@ Baseline data: `keep_hit_radius` 78, `send_interval` 0.6, `pawn_speed` 110 (= `s
 | 4 | Whether later regions reuse the 720 × 1,280 table or some levels get a scrolling table; this GDD assumes one fixed table (region 2 does: it holds two prototype maps, 2026-12-02) | game-designer, technical-director | Before region 3 |
 | 5 | ~~Per-level star time thresholds (the reserved `stars` block)~~ Answered 2026-11-25 (Stars & Rewards): one star time per level, `stars.time` (rule 2) | Stars & Rewards | Closed |
 | 6 | Whether the five Green Vale levels need re-tuning after the Godot build changes feel (Game Feel: 2–3 minutes per level) | game-designer | After UAT-1 |
-| 7 | Deferred (2026-11-22 polish pass): a playtest criterion for the Game Feel target, with a tester count and a pass rule, measured from Level State's `time` per win. Also reconcile the re-author band (under 90 s or over 4 min) with Pillar 2's 2–3 minutes | game-designer, qa-lead | UAT-1 playtest plan |
+| 7 | Closed (2026-12-02, user; cross-GDD review W1): AC23 is the criterion (4 of 5 testers within 3 attempts on gv-02 and gv-03, within 5 on gv-04 and gv-05; median first-win time 90–240 s). Pillar 2's 2–3 minutes is the target a level is authored to; 90 s to 4 min is the band outside which it is re-authored | — | — |
 | 8 | Closed (2026-11-29): B5 adopts the World Map UX spec's 104 px node spacing, its two no-node corners and a fixed name-tag box (B5c–B5e, AC9c). The region-area check left the loader for the art pass (B5b) | — | — |

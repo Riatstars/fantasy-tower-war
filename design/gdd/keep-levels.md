@@ -24,8 +24,12 @@ threshold (below 10, below 30), so a keep under attack does not flicker between 
 ropes on every stray arrival. When it does fall, its newest rope is cut. A captured keep starts
 again at level 1.
 
-The player does nothing to level a keep except hold troops in it, which makes every rope a
-trade: pouring troops out slows the sender's growth toward its next rope. Keep Levels owns the
+The player does nothing to level a keep except hold troops in it. Sending is free (Troop
+Generation rule 5, Rope Links rule 5), so a rope costs its sender no troops and does not slow its
+growth; what a rope costs is its slot. A keep holds one, two or three ropes, and each is either an
+attack or a feed to one of the player's own keeps, so the standing choice is where each slot
+points and when to cut it (Pillar 1), never whether to fill it (corrected 2026-12-02, cross-GDD
+review G9). Keep Levels owns the
 thresholds, the drop margin and the ropes-per-level table, and recomputes every keep's level at
 the end of each game step, before Troop Generation reads it. It does not own the troop count
 (Troop Generation), the ropes themselves (Rope Links) or the keep's drawing (Level HUD and the art).
@@ -285,7 +289,7 @@ Baseline data unless stated: `lv2_at` 15, `lv3_at` 35, `level_drop_margin` 5, `m
 **Per-step order (Rule 4)**
 
 - **AC13 [Integration: Troop Generation] (rule 4)**: GIVEN a level 1 keep at 14 troops whose beat fires on step N, WHEN steps N and N+1 run, THEN its level is 2 at the end of step N and the next beat adds `gen_amount[2]` (the same scenario as Troop Generation's AC11b, from this side).
-- **AC14 [Logic] (rule 4)**: GIVEN a step with a beat (+1) and two enemy arrivals (−2) on a level 2 keep at 15 troops, THEN Keep Levels evaluates once on 14 and, with the margin, keeps level 2.
+- **AC14 [Logic] (rule 4)**: GIVEN a step with a beat (+2, `gen_amount[2]`) and three enemy arrivals (−3) on a level 2 keep at 15 troops, THEN Keep Levels evaluates once on 14 and, with the margin, keeps level 2; GIVEN a step with a beat (+1) and two enemy arrivals (−2) on a level 1 keep at 14 troops, THEN Keep Levels evaluates once on 13, the keep stays level 1 and no `level_rose` is raised (the count of 15 after the beat is never seen).
 
 **Data and invariants (Rule 10; K1–K4)**
 

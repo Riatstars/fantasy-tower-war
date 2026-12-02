@@ -31,3 +31,29 @@ Reviewed-Content-Hash: design/gdd/game-concept.md 936cf985fc96e306679c0fef7894f8
 ## Revision — 2026-12-02, after /review-all-gdds (no verdict change: Approved)
 Edits from design/gdd/gdd-cross-review-2026-12-02.md, all user-approved: the scenario fixes (a queued save error withdrawn after a later successful save; Save rule 10 checks after the last migration step; World Map sequences freeze in background) and mechanical consistency fixes (140 edits), and the Green Vale split (region 1 Green Vale = gv-01-03, region 2 Forest = gv-04-05; 109 edits) where they touch this document. Both changesets were verified by focused Fable checks (verdicts and the three fixes they asked for in that report, "Post-fix verification").
 Receipt note: not re-stamped; the file changed after its last review, so the next /design-review runs in full.
+
+## Review — 2026-12-02 — Verdict: NEEDS REVISION
+Review mode: lean · Workflow: standard
+Scope signal: S
+Specialists: none (lean mode)
+Blocking items: 2 | Recommended: 9
+Prior verdict resolved: Yes (the three 2026-11-25 blockers)
+Summary: Full re-review (session 53, Fable game-designer) for the Systems Design → Technical Setup gate: the 2026-11-26 re-review claimed in the header and the systems index was never logged. Numbers agree with the Green Vale split, Currencies & Economy and the registry.
+- [BLOCKING] Rules 2, 11 and Cross-References: "only grows (Save rule 5)" / "kept in the file" contradicted Save rules 5-6 (a named block is replaced as reported); fixed: the owner reports the whole set with report_block
+- [BLOCKING] AC21 and Game Feel put "N more", Unlock and Lead on the race card; fixed: they are race-panel controls (Collection & Upgrade Screens)
+- [RECOMMENDED] 9 items (stale header and the unlogged 2026-11-26 claim, bidirectional paragraph, unapplied edits 2 and 6, empty-block rule, unlock_shortfall call, No placement)
+Receipt note: not stamped; the revision followed at once. A re-review follows in the gate batch.
+
+## Review — 2026-12-02 (gate re-review) — Verdict: APPROVED
+Review mode: lean · Workflow: standard
+Scope signal: M
+Specialists: none (lean mode)
+Blocking items: 0 (fixed) | Recommended: 8 (logged, not applied: user's review-cost rule 2026-12-02)
+Prior verdict resolved: Yes
+Summary: Full lean re-review for the Systems Design → Technical Setup gate (session 53, Fable reviewer) after the 2026-12-02 changesets (Green Vale split, scenario and consistency fixes, the gate decisions, the playtest-warning resolutions). Re-review after the 2026-12-02 NEEDS REVISION; both blockers verified fixed. Full report kept in session 53 scratchpad gate-reviews/faction-collection-unlocks.md.
+Reviewed-Content-Hash: design/gdd/factions.md 297d025a8d297a62da265560c898b1eb6aa6e48c
+Reviewed-Content-Hash: design/gdd/unit-cards-upgrades.md 8b201bf52c328098651814693a2d26110b68f61f
+Reviewed-Content-Hash: design/gdd/campaign-level-data.md 3b16d692a382316e9ab587f8c4ee2f70e26ad6a4
+Reviewed-Content-Hash: design/gdd/screen-flow-scene-manager.md 5821dc153147026cbc72bb250a8fa6f6e5d9124c
+Reviewed-Content-Hash: design/gdd/menus-screens.md e9dd835a49b3b0fc1a974a11f43bd1a517099e39
+Reviewed-Content-Hash: design/gdd/systems-index.md c9b75f5a78bf26c4c4dd758f1314263a77f167ef

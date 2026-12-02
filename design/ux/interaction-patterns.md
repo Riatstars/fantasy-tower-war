@@ -757,7 +757,7 @@ When Back stands for a button, that button shows its press state (`menus.md` Int
 | Playing | Steady, up to `reveal_time` in all | A Skip Tap or Back ends it |
 | Ending | Fades out over 0.2 s to the screen, where the result is already drawn | The ending press's release is consumed |
 
-**Behaviour**: ends on its own after `reveal_time`. Nothing is written while it plays (the unlock was saved before it started). If the app is backgrounded during it, it is over on return. Back never leaves the screen during it.
+**Behaviour**: ends on its own after `reveal_time`. Nothing is written while it plays (the unlock was saved before it started). If the app is backgrounded during it, it freezes on its frame and resumes from that frame on return, as the World Map's conquest sequence does; neither `reveal_time` nor `reveal_min_time` counts the time away (changed 2026-12-02). Back never leaves the screen during it.
 
 **Accessibility**: it costs nothing to miss: the result is on the screen underneath. The 0.2 s fade is not a flash. Reduced motion: fades only, no rise. Screen reader: "[race] unlocked".
 

@@ -1,6 +1,6 @@
 # Systems Index: Tower War
 
-> **Status**: Draft
+> **Status**: Approved (2026-12-02, user; all 20 MVP GDDs Approved after the Systems Design → Technical Setup gate re-reviews)
 > **Created**: 2026-11-21
 > **Last Updated**: 2026-12-02
 > **Source Concept**: design/gdd/game-concept.md (and design/game-brief.md)

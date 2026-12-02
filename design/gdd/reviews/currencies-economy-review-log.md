@@ -68,3 +68,21 @@ Reviewed-Content-Hash: design/gdd/menus-screens.md 30785c884d3ce0887874e26e7f2fb
 ## Revision — 2026-12-02, after /review-all-gdds (no verdict change: Approved)
 Edits from design/gdd/gdd-cross-review-2026-12-02.md, all user-approved: the scenario fixes (a queued save error withdrawn after a later successful save; Save rule 10 checks after the last migration step; World Map sequences freeze in background) and mechanical consistency fixes (140 edits), and the Green Vale split (region 1 Green Vale = gv-01-03, region 2 Forest = gv-04-05; 109 edits) where they touch this document. Both changesets were verified by focused Fable checks (verdicts and the three fixes they asked for in that report, "Post-fix verification").
 Receipt note: not re-stamped; the file changed after its last review, so the next /design-review runs in full.
+
+## Review — 2026-12-02 (gate re-review) — Verdict: APPROVED
+Review mode: lean · Workflow: standard
+Scope signal: M
+Specialists: none (lean mode)
+Blocking items: 1 (fixed) | Recommended: 10 (logged, not applied: user's review-cost rule 2026-12-02)
+Prior verdict resolved: Yes
+Summary: Full lean re-review for the Systems Design → Technical Setup gate (session 53, Fable reviewer) after the 2026-12-02 changesets (Green Vale split, scenario and consistency fixes, the gate decisions, the playtest-warning resolutions). APPROVED after the AC17 fixture fix (card_cost 120, 120, 200, 400), confirmed by the same reviewer. Full report kept in session 53 scratchpad gate-reviews/currencies-economy.md.
+Reviewed-Content-Hash: design/gdd/currencies-economy.md ca1ece350a16cf98bfaf0e10f774bf17004cb827
+Reviewed-Content-Hash: design/registry/entities.yaml f20897fabc755187e44f01ca4ec1466c697fd6af
+Reviewed-Content-Hash: .claude/skills/design-review/SKILL.md c1afa55116b1c2f752e01f9d6deb637beae8e7a9
+Reviewed-Content-Hash: design/gdd/stars-rewards.md ead4c35d54ffd036992b2f4eaac7d494cbed5144
+Reviewed-Content-Hash: design/gdd/unit-cards-upgrades.md 8b201bf52c328098651814693a2d26110b68f61f
+Reviewed-Content-Hash: design/gdd/faction-collection-unlocks.md e2c0ceef80a7be3d2af659f9e2fe15c2afc9904e
+Reviewed-Content-Hash: design/gdd/save-progress.md d04e5f6124da0c203ff867d377d0fa9d0cd44ee3
+Reviewed-Content-Hash: design/gdd/campaign-level-data.md 799699289915e7608d6d1fbaa8a9c1031dc0a8de
+Reviewed-Content-Hash: design/gdd/collection-upgrade-screens.md c59b9e18ccca8e0b410010267a12872063f20ae5
+Reviewed-Content-Hash: design/gdd/game-concept.md 936cf985fc96e306679c0fef7894f898eb4f728c

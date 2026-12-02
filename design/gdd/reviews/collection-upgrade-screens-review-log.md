@@ -167,3 +167,25 @@ Reviewed-Content-Hash: design/ux/world-map.md 27da00e157144f74dc439366f5b0dd2763
 ## Revision — 2026-12-02, after /review-all-gdds (no verdict change: Approved)
 Edits from design/gdd/gdd-cross-review-2026-12-02.md, all user-approved: the scenario fixes (a queued save error withdrawn after a later successful save; Save rule 10 checks after the last migration step; World Map sequences freeze in background) and mechanical consistency fixes (140 edits), and the Green Vale split (region 1 Green Vale = gv-01-03, region 2 Forest = gv-04-05; 109 edits) where they touch this document. Both changesets were verified by focused Fable checks (verdicts and the three fixes they asked for in that report, "Post-fix verification").
 Receipt note: not re-stamped; the file changed after its last review, so the next /design-review runs in full.
+
+## Review — 2026-12-02 (gate re-review) — Verdict: APPROVED
+Review mode: lean · Workflow: standard
+Scope signal: M
+Specialists: none (lean mode)
+Blocking items: 0 (fixed) | Recommended: 9 (logged, not applied: user's review-cost rule 2026-12-02)
+Prior verdict resolved: Yes
+Summary: Full lean re-review for the Systems Design → Technical Setup gate (session 53, Fable reviewer) after the 2026-12-02 changesets (Green Vale split, scenario and consistency fixes, the gate decisions, the playtest-warning resolutions). Later edits from the Screen Flow fix confirmed by an Opus check; receipts re-stamped after them. Full report kept in session 53 scratchpad gate-reviews/collection-upgrade-screens.md.
+Reviewed-Content-Hash: design/gdd/collection-upgrade-screens.md 45651eca4bdd3b49a4f78c9fca614916f33208a5
+Reviewed-Content-Hash: design/registry/entities.yaml f20897fabc755187e44f01ca4ec1466c697fd6af
+Reviewed-Content-Hash: .claude/skills/design-review/SKILL.md c1afa55116b1c2f752e01f9d6deb637beae8e7a9
+Reviewed-Content-Hash: design/gdd/reviews/collection-upgrade-screens-review-log.md 7ba67b1523bdbfc7b97ebdc8520229cac5c36f70
+Reviewed-Content-Hash: design/gdd/screen-flow-scene-manager.md c7a0eef57444cdc9bac83372b76f212de07737ac
+Reviewed-Content-Hash: design/gdd/menus-screens.md d0e242bed46696f6cd10a8a1bc5a0fb14558b655
+Reviewed-Content-Hash: design/gdd/world-map-regions.md 225c227f76432e163654314316c4caa834520c58
+Reviewed-Content-Hash: design/gdd/faction-collection-unlocks.md e2c0ceef80a7be3d2af659f9e2fe15c2afc9904e
+Reviewed-Content-Hash: design/gdd/factions.md 30d409927c9f4d80b7c3dad6ed4613d3d4dee3f0
+Reviewed-Content-Hash: design/gdd/unit-cards-upgrades.md 8b201bf52c328098651814693a2d26110b68f61f
+Reviewed-Content-Hash: design/gdd/currencies-economy.md ca1ece350a16cf98bfaf0e10f774bf17004cb827
+Reviewed-Content-Hash: design/gdd/save-progress.md d04e5f6124da0c203ff867d377d0fa9d0cd44ee3
+Reviewed-Content-Hash: design/ux/collection.md 36d1b3aab448c608d1eca6326aea343588211bd9
+Reviewed-Content-Hash: design/ux/menus.md aca834ec398919df93b08e487bd5408b1dd5f6d9

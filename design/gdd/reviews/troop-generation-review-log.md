@@ -144,3 +144,29 @@ Receipt note: not re-stamped; the file changed after its last review, so the nex
 ## Revision — 2026-12-02, after /review-all-gdds (no verdict change: Approved)
 Edits from design/gdd/gdd-cross-review-2026-12-02.md, all user-approved: the scenario fixes (a queued save error withdrawn after a later successful save; Save rule 10 checks after the last migration step; World Map sequences freeze in background) and mechanical consistency fixes (140 edits), and the Green Vale split (region 1 Green Vale = gv-01-03, region 2 Forest = gv-04-05; 109 edits) where they touch this document. Both changesets were verified by focused Fable checks (verdicts and the three fixes they asked for in that report, "Post-fix verification").
 Receipt note: not re-stamped; the file changed after its last review, so the next /design-review runs in full.
+
+## Review — 2026-12-02 (gate re-review) — Verdict: APPROVED
+Review mode: lean · Workflow: standard
+Scope signal: M
+Specialists: none (lean mode)
+Blocking items: 1 (fixed) | Recommended: 9 (logged, not applied: user's review-cost rule 2026-12-02)
+Prior verdict resolved: Yes
+Summary: Full lean re-review for the Systems Design → Technical Setup gate (session 53, Fable reviewer) after the 2026-12-02 changesets (Green Vale split, scenario and consistency fixes, the gate decisions, the playtest-warning resolutions). APPROVED after the F3 table ranges were matched to Keep Levels (lv2_at 2-59, lv3_at 5-60), confirmed by an Opus check. Full report kept in session 53 scratchpad gate-reviews/troop-generation.md.
+Reviewed-Content-Hash: design/gdd/troop-generation.md 03e7c415500e4d24732c8fbc39df78e172536739
+Reviewed-Content-Hash: design/registry/entities.yaml f20897fabc755187e44f01ca4ec1466c697fd6af
+Reviewed-Content-Hash: .claude/skills/design-review/SKILL.md c1afa55116b1c2f752e01f9d6deb637beae8e7a9
+Reviewed-Content-Hash: design/gdd/keep-levels.md 78becb34f7b0a22a0e1c30c7b7231c30a2983241
+Reviewed-Content-Hash: design/gdd/troop-marching-clashes.md c4ad9c1fa80b3697cb0231cd006e24f6592ff5ff
+Reviewed-Content-Hash: design/gdd/level-state-match-flow.md 9b7f6f4177584eac09b0d7e27d02f7ef558436cc
+Reviewed-Content-Hash: design/gdd/level-hud.md 9e4ebb614e36757fe48fcb71554c02fc02ce9cd9
+Reviewed-Content-Hash: design/gdd/factions.md 30d409927c9f4d80b7c3dad6ed4613d3d4dee3f0
+Reviewed-Content-Hash: design/gdd/unit-roster-stats.md 7944dd19d590bfba884bceb2a986e934ab104be9
+Reviewed-Content-Hash: design/gdd/unit-cards-upgrades.md 8b201bf52c328098651814693a2d26110b68f61f
+Reviewed-Content-Hash: design/gdd/rope-links.md 3c196303951bfe876d4d499e592b8dcdd00bb12a
+Reviewed-Content-Hash: design/gdd/rival-ai.md a2cbaee985ef3746f26cd05bd0824e91e0d48325
+Reviewed-Content-Hash: design/gdd/campaign-level-data.md 799699289915e7608d6d1fbaa8a9c1031dc0a8de
+Reviewed-Content-Hash: design/gdd/systems-index.md c9b75f5a78bf26c4c4dd758f1314263a77f167ef
+Reviewed-Content-Hash: design/ux/level-hud.md 234d5ee400ebbe5bffb5d43d415557b3779ae1a6
+Reviewed-Content-Hash: design/ux/interaction-patterns.md f37a8581bbb1d6fc0eb80d278d5dae444a1908d1
+Reviewed-Content-Hash: design/accessibility-requirements.md 55dbe25b04a77893c550d674b52cd75bf5fa4674
+Reviewed-Content-Hash: design/art/art-bible.md ba5108017d92910ecd72383e63a2db768412acfb

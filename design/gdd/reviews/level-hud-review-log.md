@@ -270,3 +270,27 @@ Reviewed-Content-Hash: design/gdd/reviews/level-hud-review-log.md f672ec683532f3
 ## Revision — 2026-12-02, after /review-all-gdds (no verdict change: Approved)
 Edits from design/gdd/gdd-cross-review-2026-12-02.md, all user-approved: the scenario fixes (a queued save error withdrawn after a later successful save; Save rule 10 checks after the last migration step; World Map sequences freeze in background) and mechanical consistency fixes (140 edits), and the Green Vale split (region 1 Green Vale = gv-01-03, region 2 Forest = gv-04-05; 109 edits) where they touch this document. Both changesets were verified by focused Fable checks (verdicts and the three fixes they asked for in that report, "Post-fix verification").
 Receipt note: not re-stamped; the file changed after its last review, so the next /design-review runs in full.
+
+## Review — 2026-12-02 (gate re-review) — Verdict: APPROVED
+Review mode: lean · Workflow: standard
+Scope signal: M
+Specialists: none (lean mode)
+Blocking items: 0 (fixed) | Recommended: 9 (logged, not applied: user's review-cost rule 2026-12-02)
+Prior verdict resolved: Yes
+Summary: Full lean re-review for the Systems Design → Technical Setup gate (session 53, Fable reviewer) after the 2026-12-02 changesets (Green Vale split, scenario and consistency fixes, the gate decisions, the playtest-warning resolutions).  Full report kept in session 53 scratchpad gate-reviews/level-hud.md.
+Reviewed-Content-Hash: design/gdd/level-hud.md 9e4ebb614e36757fe48fcb71554c02fc02ce9cd9
+Reviewed-Content-Hash: design/registry/entities.yaml f20897fabc755187e44f01ca4ec1466c697fd6af
+Reviewed-Content-Hash: .claude/skills/design-review/SKILL.md c1afa55116b1c2f752e01f9d6deb637beae8e7a9
+Reviewed-Content-Hash: design/ux/level-hud.md 234d5ee400ebbe5bffb5d43d415557b3779ae1a6
+Reviewed-Content-Hash: design/ux/menus.md aca834ec398919df93b08e487bd5408b1dd5f6d9
+Reviewed-Content-Hash: design/ux/interaction-patterns.md f37a8581bbb1d6fc0eb80d278d5dae444a1908d1
+Reviewed-Content-Hash: design/accessibility-requirements.md 55dbe25b04a77893c550d674b52cd75bf5fa4674
+Reviewed-Content-Hash: design/gdd/campaign-level-data.md 799699289915e7608d6d1fbaa8a9c1031dc0a8de
+Reviewed-Content-Hash: design/gdd/screen-flow-scene-manager.md 5821dc153147026cbc72bb250a8fa6f6e5d9124c
+Reviewed-Content-Hash: design/gdd/level-state-match-flow.md 26c36ee1ddf5afc2910f81089d4eb878ac67c97a
+Reviewed-Content-Hash: design/gdd/menus-screens.md e9dd835a49b3b0fc1a974a11f43bd1a517099e39
+Reviewed-Content-Hash: design/gdd/troop-marching-clashes.md 34a9d824b6d32b0e5e53c24b5f8d2c51b1000317
+Reviewed-Content-Hash: design/gdd/troop-generation.md c6f06a16deaae9e0547dd1bce58c8a4e980091ee
+Reviewed-Content-Hash: design/gdd/touch-mouse-input.md 7bea41749f116743456e8ddcf01a6615dcbe0b8d
+Reviewed-Content-Hash: prototypes/tower-war/config.js 3568e00bd4b74dba537024bce9fab97661938481
+Reviewed-Content-Hash: design/gdd/reviews/level-hud-review-log.md 03201501a98ee415c17fc126ab6532fa1f413bb6

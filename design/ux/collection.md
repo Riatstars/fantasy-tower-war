@@ -74,7 +74,7 @@ Sizes are in logical px on the 720 × 1,280 frame (about 0.09 mm per px on a pho
 ```
  0                                                720
  +--------------------------------------------------+ 0
- | [ < ]  Collection          (o) 200      <> 30    |   B: top bar 0-96. Back hit 24-120 x 0-96
+ | [ < ]  Collection          (o) 100      <> 30    |   B: top bar 0-96. Back hit 24-120 x 0-96
  +--------------------------------------------------+ 96
  | +=============+  +-------------+                  |   R: race row 108-324
  | ||[banner]   ||  |             |                  |      cards 200 x 192 at y 120-312
@@ -93,15 +93,15 @@ Sizes are in logical px on the 720 × 1,280 frame (about 0.09 mm per px on a pho
  | ,----------------------------------------------. |   U1: unit card 548-760 (soldier)
  | | ,------.  Swordsman           +============+ | |      figure 132 x 188
  | | |      |  Soldier             ||  Upgrade  || | |      Upgrade 200 x 96 (x 484-684), primary
- | | | fig  |  >> [=====----] # -- -- +(o) 200==+ | |      >> + bar = speed; # = strength icons
+ | | | fig  |  >> [=====----] # -- -- +(o) 100==+ | |      >> + bar = speed; # = strength icons
  | | |      |  @ @ o o o                          | |      @ = filled pip, o = empty pip
  | | |      |  [v] A veteran every 12th           | |      [v] = veteran mark
  | | `------'      Next level: every 9th          | |
  | `----------------------------------------------' | 760
  | ,----------------------------------------------. |   U2: unit card 772-984 (rider)
  | | ,------.  Lancer              [  Upgrade   ] | |      greyed: flat slab, no gold edge
- | | | fig  |  Rider               [  (o) 250   ] | |
- | | |      |  >> [========-] # -- --   50 more   | |      "N more" under the button
+ | | | fig  |  Rider               [  (o) 125   ] | |
+ | | |      |  >> [========-] # -- --   25 more   | |      "N more" under the button
  | | |      |  @ @ o o o                          | |
  | | |      |  [v] A veteran every 10th           | |
  | | `------'      Next level: every 8th          | |
@@ -318,7 +318,7 @@ A Locked unit card is dimmed with its figure still readable; its pips show the l
 
 | Variant | Trigger | What changes |
 |---|---|---|
-| **First visit** | Fresh UAT-2 profile | The human selected and Active, three cards at level 1 ("No veterans yet"), the beast Locked with its price; with 0 gold all three Upgrade buttons greyed with "100 more", "125 more", "150 more" |
+| **First visit** | Fresh UAT-2 profile | The human selected and Active, three cards at level 1 ("No veterans yet"), the beast Locked with its price; with 0 gold all three Upgrade buttons greyed with "50 more", "62 more", "75 more" |
 | **One race only** (the nearest thing to an empty state) | `collection()` returns only the human | One card, selected and Active; no padlock anywhere; the screen works |
 | **Everything bought** | Every race owned, every card Maxed | No primary button on the screen except Lead on a non-leading race; counters stay |
 | **More races than fit** | More than `races_visible` | The row scrolls, with the peek and chevron; on opening it is scrolled so the selected card is fully in view |
@@ -332,7 +332,7 @@ A Locked unit card is dimmed with its figure still readable; its pips show the l
 | **Refused purchase** | `unlock` or `upgrade_card` refuses | No error box, nothing red, nothing shakes. The slot is redrawn from its state, which now says why ("N more") |
 | **Message over the screen** | "Could not be saved" (Save rule 14) | Screen Flow's message box over the Collection. It waits behind an open confirmation. A message that is open or waiting to show on the frame a reveal would start shows first, and the reveal starts when the last one closes. Nothing writes during a playing reveal, so no message is raised while one plays |
 | **Loading** | — | None of its own; everything is drawn behind the cover. No spinner |
-| **Backgrounded reveal** | The app leaves during Revealing | On return the reveal is over and the screen is in Browsing |
+| **Backgrounded reveal** | The app leaves during Revealing | The reveal freezes on its frame. On return it goes on from the same frame, still in Revealing; neither `reveal_time` nor `reveal_min_time` has counted the time away, and a tap or Back ends it as usual (GDD Edge Cases and AC29; changed 2026-12-02, like the World Map's sequences) |
 | **Not 9:16** | Taller or wider displays | The frame is letterboxed or pillarboxed with Deep Wood; the top bar anchors to the safe area's top; the reveal and the dim cover the bars too |
 | **Desktop (mouse)** | PC playtesting | The same states; a click is a tap; the wheel scrolls the lower column; no hover effect on any control |
 
@@ -380,7 +380,7 @@ Inputs covered: touch (primary) and mouse (desktop playtesting). No gamepad and 
 | Tap an enabled Unlock | `unlock_asked` | Race id, price | No |
 | Confirmation: Yes | none of its own; Faction Collection & Unlocks raises `race_unlocked` | Race id | **Yes:** the diamond spend (Currencies) and `collection.unlocked` (Faction Collection & Unlocks), saved together before the reveal starts |
 | Confirmation: No or Back | `unlock_declined` | Race id | No |
-| The reveal ends | `reveal_ended` | Race id, ended by (time, tap, Back, background), seconds shown | No |
+| The reveal ends | `reveal_ended` | Race id, ended by (time, tap, Back), seconds shown (time in the background is not counted; a backgrounded reveal freezes and does not end, changed 2026-12-02) | No |
 | Tap Lead | none of its own; `active_race_changed` | Race id | **Yes:** `collection.active` (Faction Collection & Unlocks) |
 | Tap an enabled Upgrade | none of its own; `card_upgraded` and `currency_changed` | Card id, new level | **Yes:** the gold spend and the card level, saved in the same frame (Currencies rule 9) |
 | Tap a greyed Unlock or Upgrade | `short_tapped` | Race or card id, the shortfall | No |
@@ -494,7 +494,7 @@ All text comes from the strings data file, with **30% room** (the project rule).
 | "Unlock", "Upgrade" on a button | 216 px of label room at 28 px (about 13 characters) | One line | **HIGH**: "Upgrade" is long in German and French |
 | "Lead" | 216 px at 32 px | One line | Medium |
 | "Leading" beside the banner | 176 px at 28 px | One line | Medium |
-| "N more" under a button | 200 px, 1 line; "1,200 more" is about 120 px | One string with `{n}` | Medium |
+| "N more" under a button | 200 px, 1 line; the longest at baseline is "600 more" since the costs were halved (2026-12-02); "1,200 more" is about 120 px and stays the reserve | One string with `{n}` | Medium |
 | "Max" | 176 px | — | Low |
 | Title "Collection" | 256 px at 32 px (English about 170 px) | Scales, then truncates | Medium |
 | Counters | 98 px of digits at 24 px | "999,999" always fits; tabular digits so the width never jumps | Low |
@@ -511,9 +511,9 @@ Evidence: **[UI]** items need a retained screenshot (or capture) in `production/
 
 - [ ] **Performance:** with five races and fifteen cards of test data, the screen's read-and-draw takes under 16 ms on the minimum phone, so it is fully drawn before the cover fades; selecting another race redraws within one frame.
 - [ ] **Navigation:** from the World Map in Idle, the Collection button opens the Collection after one cover fade; the Back control, the phone's Back and Esc each return to the map from Browsing.
-- [ ] **Core purpose [UI]:** with 300 gold, the human soldier at level 1 and the rider at level 2, one tap on the soldier's Upgrade shows, in the first frame after the tap, 2 filled pips, a cost of 200, a gold counter of 200 and the rider's button greyed with "50 more"; the flare is over by 0.3 s.
+- [ ] **Core purpose [UI]:** with 150 gold, the human soldier at level 1 and the rider at level 2, one tap on the soldier's Upgrade shows, in the first frame after the tap, 2 filled pips, a cost of 100, a gold counter of 100 and the rider's button greyed with "25 more"; the flare is over by 0.3 s.
 - [ ] **Layout [UI]:** at a 1,280 safe height the four regions sit at y 0–96, 108–324, 336–536 and 548–1,208 with nothing scrolling; the two race cards sit at x 24–224 and 236–436; every element in the positions table sits inside its box, and no text is drawn below 24 px in the UAT-2 language.
-- [ ] **First visit [UI]:** a fresh UAT-2 profile shows the human selected (outline and pointer) and Active (banner), its panel with the baseline trait name and the built description "Keeps reach level 2 at 15 troops and level 3 at 35", three cards with 1 filled pip and "No veterans yet", all three Upgrade buttons greyed with "100 more", "125 more" and "150 more", and the beast Locked with a padlock and "50".
+- [ ] **First visit [UI]:** a fresh UAT-2 profile shows the human selected (outline and pointer) and Active (banner), its panel with the baseline trait name and the built description "Keeps reach level 2 at 15 troops and level 3 at 35", three cards with 1 filled pip and "No veterans yet", all three Upgrade buttons greyed with "50 more", "62 more" and "75 more", and the beast Locked with a padlock and "50".
 - [ ] **One race:** with only the human in data, the screen opens with one card, selected and Active, and no padlock or price anywhere.
 - [ ] **Race card tap:** tapping the Owned beast's card selects it and `active_race()` is still the human; only the Lead button changes the led race.
 - [ ] **Race panel variants [UI]:** one screenshot each of Locked `ok`, Locked `short` ("20 more" at 30 diamonds), Locked `no_price` ("Not available yet", empty slot), Owned ("Lead" and "Not leading: its cards count when it leads" on one line) and Active ("Leading", no button, empty status line).

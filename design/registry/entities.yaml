@@ -288,7 +288,7 @@ formulas:
       - pawns_in_flight
     output_range: [0, 1]
     expression: "lost = (owned_player = 0) and (pawns_in_flight_player = 0)"
-    notes: "Boolean (0 or 1), phase 7. A player with no keep and pawns still marching has not lost. With no keep the player has no ropes or relays, so pawns_in_flight can only fall: lost within longest_rope / pawn_speed (about 11.4 s at the 1258 px longest legal rope) unless a landing pawn captures a keep."
+    notes: "Boolean (0 or 1), phase 7. A player with no keep and pawns still marching has not lost. With no keep the player has no ropes or relays, so pawns_in_flight can only fall: lost within longest_rope / pawn_speed (about 11.1 s at the 1226 px longest legal rope at baseline; 11.4 s at the 1258 px safe upper bound) unless a landing pawn captures a keep."
     added: 2026-11-22
     revised: "2026-11-22"  # variables were: owned_player, pawns_in_flight_player (renamed to the source GDD's names, /consistency-check)
   - name: match_time
@@ -373,16 +373,20 @@ formulas:
       - aggro_eff
       - stall_share
       - noise_max
-    output_range: [-134, 86]
+    output_range: [-133, 86]
+    # 2026-12-02 (user decision, cross-GDD review W2): the floor was -134, worked
+    # at the 1258 px safe upper bound (a far 60-troop neutral: 52 - 120 - 50.3 - 15
+    # = -133.3). At the 1226 px longest legal rope it is 52 - 120 - 49.04 - 15 =
+    # -132.04.
     expression: "case-based: defend w_defend - d (own keep with threat > 0, threat >= troops - defend_margin and threat >= relieve_ratio * troops); neutral w_neutral - 2*troops - d +/- bonus; player keep = max(counter w_counter - d if it ropes k, attack w_attack - 1.5*(1 - stall_share)*troops - d + 22*aggro_eff if attack_gate); plus noise_max*rng(); tie if max > 0"
     # 2026-11-22 (rival-ai.md, cross-GDD reviews X6 and round 2): attack gate was
     # origin.troops * aggro_eff > target.troops + attack_margin (4) alone; attack
     # penalty was 1.5*troops with no stall_share term; counter and attack were
     # separate cases (counter won). Output floor was -80 (wrong: a far 60-troop
     # neutral reaches about -133).
-    notes: "d = dist / dist_scale (baseline 25 px per point). Baseline weights 80 / 46 / 52 / 40. attack_gate = (origin.troops * aggro_eff > target.troops + attack_margin) OR (target.troops < (troop_cap + 1) * stall_share): outside a stall only the prototype's test runs; a full stall admits every player keep; F3 never scores a keep cut_outgrown would cut, by construction (cut_outgrown exempts counters, rope(t->k), and the stall gate); and stall_share 1 removes the per-troop penalty, so the full-stall attack on a 60-troop keep at the longest rope scores >= 7.3 (11.7 at aggro_eff 1). Refined from the prototype's aiThink."
+    notes: "d = dist / dist_scale (baseline 25 px per point). Baseline weights 80 / 46 / 52 / 40. attack_gate = (origin.troops * aggro_eff > target.troops + attack_margin) OR (target.troops < (troop_cap + 1) * stall_share): outside a stall only the prototype's test runs; a full stall admits every player keep; F3 never scores a keep cut_outgrown would cut, by construction (cut_outgrown exempts counters, rope(t->k), and the stall gate); and stall_share 1 removes the per-troop penalty, so the full-stall attack on a 60-troop keep at the longest legal rope (1226 px at baseline, d 49.04) scores >= 8.6 (13.0 at aggro_eff 1); at the 1258 px safe upper bound the two figures are 7.3 and 11.7. Refined from the prototype's aiThink."
     added: 2026-11-22
-    revised: 2026-11-22
+    revised: 2026-12-02
   - name: aggro_eff
     status: active
     source: design/gdd/rival-ai.md
@@ -658,9 +662,9 @@ formulas:
       - to_level
     output_range: [1, 300000]
     expression: "card_upgrade_cost(card, to_level) = floor(card_cost[to_level] * tier_cost_percent[tier of card] / 100)"
-    notes: "Currencies and Economy F5. Gold to raise a card to to_level (2 to card_level_max). Defaults: soldier 100 / 200 / 400 / 800, rider 125 / 250 / 500 / 1,000, summon 150 / 300 / 600 / 1,200. Returns none outside the table; never 0."
+    notes: "Currencies and Economy F5. Gold to raise a card to to_level (2 to card_level_max). Defaults since card_cost was halved (2026-12-02): soldier 50 / 100 / 200 / 400, rider 62 / 125 / 250 / 500, summon 75 / 150 / 300 / 600. Returns none outside the table; never 0."
     added: 2026-11-25
-    revised: ""
+    revised: "2026-12-02"
   - name: race_unlock_cost
     status: active
     source: design/gdd/currencies-economy.md
@@ -903,11 +907,11 @@ formulas:
     variables:
       - card_upgrade_cost
       - balance
-    output_range: [0, 1200]
+    output_range: [0, 600]
     expression: "card_shortfall = max(0, card_upgrade_cost - balance)"
-    notes: "Collection and Upgrade Screens F5. The N of the N more line under a greyed Upgrade button; drawn only above 0. The output range 0 to 1200 is at baseline costs; it follows card_upgrade_cost if the cost tables are raised. The race equivalent is Faction Collection and Unlocks' unlock_shortfall."
+    notes: "Collection and Upgrade Screens F5. The N of the N more line under a greyed Upgrade button; drawn only above 0. The output range 0 to 600 is at baseline costs (halved 2026-12-02); it follows card_upgrade_cost if the cost tables are raised. The race equivalent is Faction Collection and Unlocks' unlock_shortfall."
     added: 2026-11-26
-    revised: ""
+    revised: "2026-12-02"
 
 constants:
   - name: troop_cap
@@ -1073,6 +1077,7 @@ constants:
     referenced_by:
       - design/gdd/rope-links.md
       - design/gdd/touch-mouse-input.md
+      - design/gdd/campaign-level-data.md
     value: 5
     unit: degrees
     added: 2026-11-22
@@ -1245,6 +1250,16 @@ constants:
     value: 6
     unit: troops
     added: 2026-11-22
+    revised: ""
+  - name: ai_ties_per_pass
+    status: active
+    source: design/gdd/rival-ai.md
+    referenced_by:
+      - design/gdd/rival-ai.md
+    value: 15
+    unit: ropes per decision pass
+    notes: "The most new ropes the rival ties in one decision pass (Rival AI rule 6). Range 1 to 15. The baseline equals keeps_max, so it never binds; Rival AI AC23 lowers it to 2 if testers cannot say what the rival just did on gv-04 or gv-05."
+    added: 2026-12-02
     revised: ""
   - name: stall_time
     status: active
@@ -1722,11 +1737,11 @@ constants:
     source: design/gdd/currencies-economy.md
     referenced_by:
       - design/gdd/currencies-economy.md
-    value: [100, 200, 400, 800]
+    value: [50, 100, 200, 400]
     unit: gold, by to_level 2 to 5
-    notes: "A table: gold to raise a tier 1 card to each level (Currencies and Economy F5). Each 1 to 100,000 and never lower than the level before. card_level_max (5) is Unit Cards and Upgrades'."
+    notes: "A table: gold to raise a tier 1 card to each level (Currencies and Economy F5). Each 1 to 100,000 and never lower than the level before. card_level_max (5) is Unit Cards and Upgrades'. Halved from 100 / 200 / 400 / 800 on 2026-12-02 (the user's decision, cross-GDD review G1): one race 2,812, the six UAT cards 5,624."
     added: 2026-11-25
-    revised: ""
+    revised: "2026-12-02"
   - name: tier_cost_percent
     status: active
     source: design/gdd/currencies-economy.md

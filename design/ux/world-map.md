@@ -227,7 +227,7 @@ Inputs covered: touch (primary) and mouse (desktop playtesting). No gamepad and 
 | `node`, `fog_shape`, `banner_anchor` | Campaign Level Data (fields the World Map GDD defines) | Read | Content data |
 | Per-level `beaten` | Save & Progress | Read | Node states are derived on every open, never stored (GDD rule 2) |
 | Celebrated-region set | Save & Progress | Read; written via `record_region_conquered` + `flush()` | GDD rule 6 |
-| Stored map position | Save & Progress | Read; written via `set_map_position` | Deferred until Idle on a return (rule 9) |
+| Stored map position | Save & Progress | Read; written via `set_map_position` | On a return: deferred until Idle, or reported with the first conquest record, before its `flush()`, when a region is pending, so one write carries both (GDD rules 6 and 9; 2026-12-02) |
 | "Where from" level id | Screen Flow (return payload) | Read | Sets the highlight from the first frame |
 | `held_stars` per level (UAT-2) | Stars & Rewards | Read | 0–3 |
 | `conquest_reward(region)` (UAT-2) | Stars & Rewards | Read, when the sequence starts | Draws the diamond line when ≥ 1 |
@@ -246,9 +246,9 @@ Nothing on the map is real-time: it reads its data on open and after each record
 |---|---|---|---|
 | Tap an Unlocked or Beaten node | `node_tapped` | level id, node state (Unlocked or Beaten) | **Yes:** `set_map_position(level)` (Save) |
 | Tap a Locked node | `node_locked_tapped` | level id, current level id | No |
-| The conquest sequence ends or is skipped | `region_conquered_shown` | region id, skipped (bool), diamonds shown (UAT-2) | **Yes:** `score_conquest` (UAT-2, Currencies), then `record_region_conquered` and `flush()` (Save) |
+| The conquest sequence ends or is skipped | `region_conquered_shown` | region id, skipped (bool), diamonds shown (UAT-2) | **Yes:** `score_conquest` (UAT-2, Stars & Rewards), then `record_region_conquered`, the deferred `set_map_position(level)` if this visit is a return from a level and it has not been reported yet, and `flush()` (Save): one write (GDD rules 6 and 9). When a fog clear follows, these calls are made after it |
 | The fog clear ends or is skipped | `fog_cleared` | region id, skipped (bool) | No (the record above follows it) |
-| The map reaches Idle after a return from a level | none of its own | — | **Yes:** the deferred `set_map_position(level)` (GDD rule 9) |
+| The map reaches Idle after a return from a level | none of its own | — | **Yes** when no region was pending: the deferred `set_map_position(level)` (GDD rule 9). **No** after a conquest: the position went into the record's write |
 | Collection or Settings tap | none from this screen | — | Screen Flow's own events |
 | Tap on fog, art or a name tag; Back; Esc | none, on purpose | — | No |
 

@@ -221,3 +221,23 @@ Reviewed-Content-Hash: design/gdd/rope-links.md fa596f387a0250b8699df3fa0f01d9fe
 ## Revision — 2026-12-02, after /review-all-gdds (no verdict change: Approved)
 Edits from design/gdd/gdd-cross-review-2026-12-02.md, all user-approved: the scenario fixes (a queued save error withdrawn after a later successful save; Save rule 10 checks after the last migration step; World Map sequences freeze in background) and mechanical consistency fixes (140 edits), and the Green Vale split (region 1 Green Vale = gv-01-03, region 2 Forest = gv-04-05; 109 edits) where they touch this document. Both changesets were verified by focused Fable checks (verdicts and the three fixes they asked for in that report, "Post-fix verification").
 Receipt note: not re-stamped; the file changed after its last review, so the next /design-review runs in full.
+
+## Review — 2026-12-02 (gate re-review) — Verdict: APPROVED
+Review mode: lean · Workflow: standard
+Scope signal: M
+Specialists: none (lean mode)
+Blocking items: 0 (fixed) | Recommended: 8 (logged, not applied: user's review-cost rule 2026-12-02)
+Prior verdict resolved: Yes
+Summary: Full lean re-review for the Systems Design → Technical Setup gate (session 53, Fable reviewer) after the 2026-12-02 changesets (Green Vale split, scenario and consistency fixes, the gate decisions, the playtest-warning resolutions).  Full report kept in session 53 scratchpad gate-reviews/rope-links.md.
+Reviewed-Content-Hash: design/gdd/rope-links.md 3c196303951bfe876d4d499e592b8dcdd00bb12a
+Reviewed-Content-Hash: design/registry/entities.yaml f20897fabc755187e44f01ca4ec1466c697fd6af
+Reviewed-Content-Hash: .claude/skills/design-review/SKILL.md c1afa55116b1c2f752e01f9d6deb637beae8e7a9
+Reviewed-Content-Hash: design/gdd/troop-marching-clashes.md 34a9d824b6d32b0e5e53c24b5f8d2c51b1000317
+Reviewed-Content-Hash: design/gdd/touch-mouse-input.md 8c72cbbcbaebfd31b84b5d3fd05468de2b902900
+Reviewed-Content-Hash: design/gdd/keep-levels.md 78becb34f7b0a22a0e1c30c7b7231c30a2983241
+Reviewed-Content-Hash: design/gdd/rival-ai.md a2cbaee985ef3746f26cd05bd0824e91e0d48325
+Reviewed-Content-Hash: design/gdd/level-hud.md 9e4ebb614e36757fe48fcb71554c02fc02ce9cd9
+Reviewed-Content-Hash: design/gdd/level-state-match-flow.md 26c36ee1ddf5afc2910f81089d4eb878ac67c97a
+Reviewed-Content-Hash: design/gdd/campaign-level-data.md 799699289915e7608d6d1fbaa8a9c1031dc0a8de
+Reviewed-Content-Hash: design/gdd/game-concept.md 936cf985fc96e306679c0fef7894f898eb4f728c
+Reviewed-Content-Hash: design/gdd/gdd-cross-review-2026-12-02.md 6d588084b96679424e212eea9764e7dfc7063997

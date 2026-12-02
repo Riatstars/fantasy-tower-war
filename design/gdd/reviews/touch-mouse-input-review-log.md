@@ -228,3 +228,24 @@ Reviewed-Content-Hash: design/gdd/touch-mouse-input.md d3ae4904d175082fab9829e7e
 ## Revision — 2026-12-02 (no verdict change: Approved)
 Ghost-drag support and accessibility alignment (2026-11-29 / 2026-12-02): rule 6 publishes pointer_active (UI-control presses never set it); a press inside the Pause square goes to Pause; text and touch values aligned with design/accessibility-requirements.md. Verified by the Level HUD re-reviewer and session 53's focused check.
 Receipt note: not re-stamped; the file changed after its last review, so the next /design-review runs in full.
+
+## Review — 2026-12-02 (gate re-review) — Verdict: APPROVED
+Review mode: lean · Workflow: standard
+Scope signal: M
+Specialists: none (lean mode)
+Blocking items: 2 (fixed) | Recommended: 11 (logged, not applied: user's review-cost rule 2026-12-02)
+Prior verdict resolved: Yes
+Summary: Full lean re-review for the Systems Design → Technical Setup gate (session 53, Fable reviewer) after the 2026-12-02 changesets (Green Vale split, scenario and consistency fixes, the gate decisions, the playtest-warning resolutions). APPROVED after adding AC41 (pointer_active) and the Dependencies rows for the per-step order, confirmed by an Opus check. Open for the user: the 80 px rope tap band against M1 96 px. Full report kept in session 53 scratchpad gate-reviews/touch-mouse-input.md.
+Reviewed-Content-Hash: design/gdd/touch-mouse-input.md 8c72cbbcbaebfd31b84b5d3fd05468de2b902900
+Reviewed-Content-Hash: design/registry/entities.yaml f20897fabc755187e44f01ca4ec1466c697fd6af
+Reviewed-Content-Hash: .claude/skills/design-review/SKILL.md c1afa55116b1c2f752e01f9d6deb637beae8e7a9
+Reviewed-Content-Hash: design/accessibility-requirements.md 55dbe25b04a77893c550d674b52cd75bf5fa4674
+Reviewed-Content-Hash: design/gdd/level-hud.md 9e4ebb614e36757fe48fcb71554c02fc02ce9cd9
+Reviewed-Content-Hash: design/gdd/troop-marching-clashes.md c4ad9c1fa80b3697cb0231cd006e24f6592ff5ff
+Reviewed-Content-Hash: design/gdd/rope-links.md 3c196303951bfe876d4d499e592b8dcdd00bb12a
+Reviewed-Content-Hash: design/gdd/level-state-match-flow.md 9b7f6f4177584eac09b0d7e27d02f7ef558436cc
+Reviewed-Content-Hash: design/gdd/screen-flow-scene-manager.md c7a0eef57444cdc9bac83372b76f212de07737ac
+Reviewed-Content-Hash: design/gdd/campaign-level-data.md 799699289915e7608d6d1fbaa8a9c1031dc0a8de
+Reviewed-Content-Hash: design/gdd/systems-index.md c9b75f5a78bf26c4c4dd758f1314263a77f167ef
+Reviewed-Content-Hash: design/gdd/gdd-cross-review-2026-12-02.md 6d588084b96679424e212eea9764e7dfc7063997
+Reviewed-Content-Hash: design/gdd/reviews/touch-mouse-input-review-log.md 1c8cf11d6295346ac7b1313e382f1f438a494e84
