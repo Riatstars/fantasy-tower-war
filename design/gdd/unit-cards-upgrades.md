@@ -154,7 +154,7 @@ The costs are Currencies & Economy's (`card_upgrade_cost(card_id, to_level)`, `t
 - the first purchase (a tier 1 card to level 2) is affordable after one or two wins;
 - the twelve purchases of one race cost more than the one-time `star_gold` of the first region, so replays' `win_gold` matters.
 
-**Checked against Currencies & Economy F5 (2026-11-25, that GDD In Design):** soldier 100 / 200 / 400 / 800, rider 125 / 250 / 500 / 1,000, summon 150 / 300 / 600 / 1,200 for `to_level` 2 to 5. All four points hold: the first purchase is 100 against 110 gold from a one-star first win; one race costs 5,625 against 1,500 one-time `star_gold` in the Green Vale. **Gold per gain:** a maxed soldier card costs 1,500 for 0.20 troops per launch and a maxed rider 1,875 for 0.25 (both 7,500 gold per troop per launch); a maxed summon costs 2,250 for 0.33 (6,750). At level 2 the three cost 1,200, 1,250 and 1,200 per troop per launch. So no card is the better buy per launch; which is the better buy in play depends on how many launches each tier makes in a match, which only a playtest can measure (Open Questions). The lookup returns none outside `to_level` 2 to `card_level_max` or for an unknown card; rule 4 never reaches it in those cases, and a none is treated as no purchase, never as a cost of 0.
+**Checked against Currencies & Economy F5 (2026-11-25, that GDD In Design):** soldier 100 / 200 / 400 / 800, rider 125 / 250 / 500 / 1,000, summon 150 / 300 / 600 / 1,200 for `to_level` 2 to 5. All four points hold: the first purchase is 100 against 110 gold from a one-star first win; one race costs 5,625 against 1,800 one-time `star_gold` in the two UAT regions (900 in the Green Vale, 900 in region 2; revised 2026-12-02). **Gold per gain:** a maxed soldier card costs 1,500 for 0.20 troops per launch and a maxed rider 1,875 for 0.25 (both 7,500 gold per troop per launch); a maxed summon costs 2,250 for 0.33 (6,750). At level 2 the three cost 1,200, 1,250 and 1,200 per troop per launch. So no card is the better buy per launch; which is the better buy in play depends on how many launches each tier makes in a match, which only a playtest can measure (Open Questions). The lookup returns none outside `to_level` 2 to `card_level_max` or for an unknown card; rule 4 never reaches it in those cases, and a none is treated as no purchase, never as a cost of 0.
 
 ### Boundary findings
 
@@ -215,14 +215,14 @@ Every system here has a GDD (Collection & Upgrade Screens since 2026-11-26, pend
 
 | System | Hard / Soft | Direction | What crosses | Status |
 |---|---|---|---|---|
-| Unit Roster & Stats | Hard | in | The kinds (one card each), their tier and base `strength`; bound U3; F1 `unit_power` for C4 | In Review |
-| Currencies & Economy | Hard | out | `card_upgrade_cost`, `can_afford`, `spend_currency(gold, cost)` | In Review |
+| Unit Roster & Stats | Hard | in | The kinds (one card each), their tier and base `strength`; bound U3; F1 `unit_power` for C4 | Approved |
+| Currencies & Economy | Hard | out | `card_upgrade_cost`, `can_afford`, `spend_currency(gold, cost)` | Approved |
 | Save & Progress | Hard | both | The `cards` block and its migration step | Approved |
 | Troop Marching & Clashes | Hard | out | `veteran_for_launch` at launch; the veteran's strength and mark | Approved (its rule 3 has the launch call) |
 | Faction Collection & Unlocks | Hard | in | `is_owned(race)` | Approved |
-| Factions | Soft | in | The player's active race; the races that exist | In Review |
-| Level HUD | Soft | out | The veteran mark, for the trim | In Review (its rule 7 draws the mark) |
-| Collection & Upgrade Screens | Hard (dependent) | out | Card levels, states, costs, `veteran_every`, `upgrade_card`, `card_upgraded` | Designed, pending review |
+| Factions | Soft | in | The player's active race; the races that exist | Approved |
+| Level HUD | Soft | out | The veteran mark, for the trim | Approved (its rule 7 draws the mark) |
+| Collection & Upgrade Screens | Hard (dependent) | out | Card levels, states, costs, `veteran_every`, `upgrade_card`, `card_upgraded` | Approved |
 | Stars & Rewards | Soft | none | It grants the gold spent here, through Currencies & Economy; its time goals should be re-run with veterans | Approved |
 | Rival AI | Soft | none | No veterans for the rival in the UAT build; its `threat` and `incoming` read a veteran's real strength; a later hook | Approved |
 
@@ -344,7 +344,7 @@ This system has no screen of its own. It supplies:
 
 | # | Question | Owner | Resolve by |
 |---|----------|-------|------------|
-| 1 | Does the rival get card levels in later regions, and where is the level stored (a region field, a level field, or Rival AI data)? In the UAT build it has none (rule 13) | Rival AI, Campaign Level Data | After UAT, when a second region ships |
+| 1 | Does the rival get card levels in later regions, and where is the level stored (a region field, a level field, or Rival AI data)? In the UAT build it has none (rule 13); confirmed 2026-12-02 for both UAT regions after the Green Vale split (user): the rival stays at card level 1, revisit with region 3 | Rival AI, Campaign Level Data | After UAT, when a second region ships |
 | 2 | Which card is the better buy in play? Per launch the three cost the same per troop gained; the soldier is launched most. Measure launches per tier in real matches, then adjust `veteran_every` or Currencies' `tier_cost_percent` | economy-designer | First UAT-2 playtest |
 | 3 | Capture pace with maxed cards: re-run Troop Generation's F4 example (59 s) and Stars & Rewards' time goals with veterans every 5th, 4th and 3rd | systems-designer | Before the UAT-2 balance pass |
 | 4 | Gold has no use after the 24th purchase until God & Goddess Powers. Is a longer sink needed in the UAT build? | Currencies & Economy | First UAT-2 playtest |

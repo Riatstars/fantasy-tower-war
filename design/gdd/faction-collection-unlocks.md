@@ -1,6 +1,6 @@
 # Faction Collection & Unlocks
 
-> **Status**: Designed (pending review)
+> **Status**: Approved (lean re-review 2026-11-26; see its review log)
 > **Author**: the player + Claude (design-system, lean)
 > **Last Updated**: 2026-11-25
 > **Last Verified**: 2026-11-25
@@ -100,14 +100,14 @@ The collection_reach formula is defined as:
 **Variables:**
 | Variable | Type | Range | Source | Description |
 |----------|------|-------|--------|-------------|
-| diamonds_available | int, diamonds | 0–5,000; 50 in the UAT build | calculated (Currencies & Economy F4) | All the diamonds the campaign can pay. A region with no levels can never be conquered (World Map & Regions F2), so it pays nothing |
+| diamonds_available | int, diamonds | 0–5,000; 100 in the UAT build | calculated (Currencies & Economy F4) | All the diamonds the campaign can pay. A region with no levels can never be conquered (World Map & Regions F2), so it pays nothing |
 | region_diamonds | int, diamonds | 1–1,000; default 50 | data file (Currencies & Economy) | Diamonds paid once for conquering a region; one value for every region |
 | race_unlock_cost | int, diamonds | 1–1,000; `beast` 50 | data file (Currencies & Economy F6) | The price of each `diamonds` race |
-| regions with levels | int | 0–5; 1 in the UAT build | data file (Campaign Level Data) | The Green Vale only: regions 2–5 are loaded but no level names them |
+| regions with levels | int | 0–5; 2 in the UAT build | data file (Campaign Level Data) | The Green Vale and region 2 (2026-12-02): regions 3–5 are loaded but no level names them |
 | diamonds races | int | 0 to `races_max` − 1 (4); 1 in the UAT build | data file (Factions) | The loaded races the sum of prices runs over |
 
 **Output Range:** −4,000 to 5,000. A value of 0 or more is the diamonds left when every race is owned and every region conquered; a negative value is the number of diamonds the campaign cannot supply, which is a breach of Currencies & Economy's invariant E5. It is a design figure, not a value shown in play and not a check of its own.
-**Example:** the UAT build: one region with levels paying 50 and a beast price of 50 → 50 − 50 = 0. A beast price of 40 → 10 left over. A beast price of 60 → −10: E5 fails and the beast could never be owned.
+**Example:** the UAT build: two regions with levels paying 50 each and a beast price of 50 → 100 − 50 = 50 left over. A fixture with one region with levels: a beast price of 50 → 0; of 40 → 10 left over; of 60 → −10: E5 fails and the beast could never be owned.
 
 ### Invariants (checked at app start, after Currencies & Economy's loader)
 
@@ -121,10 +121,10 @@ A development build reports a breach of C1 as one error naming the check and the
 - **A price of 0 or less** is not a price: `can_unlock` answers `no_price` (rule 13). A race meant to be free is a `starter` race.
 - **No `diamonds` race loaded**: C1 does not apply, `collection_reach` equals `diamonds_available`, and every diamond is left over with nothing to buy.
 - **No region has levels**: `diamonds_available` is 0, C1 does not apply, and any `diamonds` race breaches E5.
-- **A loaded region with no levels** (regions 2–5 in the UAT build) adds nothing to `diamonds_available`, so it never makes a race look reachable.
+- **A loaded region with no levels** (regions 3–5 in the UAT build) adds nothing to `diamonds_available`, so it never makes a race look reachable.
 - **A price above 1,000** is outside Currencies & Economy's range (its E3) and is that loader's to report; the highest balance, `balance_cap` (999,999), is far above any price.
-- **The UAT build**: with one region with levels and one `diamonds` race, C1 and E5 are the same test, beast price ≤ Green Vale's diamonds. Any price below the reward leaves diamonds that buy nothing in the UAT build.
-- **The shipped numbers** (Currencies & Economy F4 and F6, 2026-11-25): the beast costs 50 and the Green Vale pays 50, so one region reads as one race and the counter ends at 0.
+- **The UAT build**: with two regions with levels and one `diamonds` race, C1 and E5 are no longer the same test. C1 asks beast price ≤ the Green Vale's diamonds (50 ≤ 50); E5 asks beast price ≤ both regions' diamonds (50 ≤ 100). Region 2's diamonds buy nothing in the UAT build (accepted 2026-12-02, Currencies & Economy).
+- **The shipped numbers** (Currencies & Economy F4 and F6, 2026-11-25): the beast costs 50 and the Green Vale pays 50, so the first region reads as one race and the counter reads 0 after the unlock. Region 2 then pays 50 more, so the counter ends at 50 with every race owned (`collection_reach` 50).
 
 ### Feedback loop
 
@@ -149,7 +149,7 @@ None. Owning or leading a race earns no diamonds, so an unlock never speeds the 
 - **If a `diamonds` race has no price**: it stays Locked with no price shown, `can_unlock` answers `no_price`, and one log line per launch names the race (rule 13).
 - **If C1 fails in a shipped build**: it is logged and play continues. The player sees a locked race whose price the first region does not cover. A campaign that cannot pay for every race is a breach of E5, which Currencies & Economy's loader reports and repairs (its rule 11); this system charges whatever price the lookup then returns.
 - **If every race is owned**: no card offers an unlock. Diamonds earned later are kept and shown, with nothing to buy until a new race or a new sink ships (Open Questions).
-- **If a UAT-1 save is loaded**: the migration creates an empty collection (rule 16). Stars & Rewards' own step pays the diamonds of any region already conquered (its rule 10), so a tester who had conquered Green Vale can unlock the beast on the first visit to the Collection screen.
+- **If a UAT-1 save is loaded**: the migration creates an empty collection (rule 16). Stars & Rewards' own step pays the diamonds of any region already conquered (its rule 10), so a tester who had conquered Green Vale can unlock the beast on the first visit to the Collection screen; one who had conquered region 2 as well arrives with 100.
 - **If the session is read-only** (a save from a newer version): unlocks and choices work in memory and are gone at the next launch, together with the diamonds they spent.
 - **If Delete progress is confirmed**: the wallet and the collection are emptied together; the beast is Locked again and `human` is active.
 - **If the active race is changed while a match is running** (a development tool): the match keeps its race; the next match build, a retry included, uses the new one (Factions rule 9).
@@ -161,15 +161,15 @@ Factions, Save & Progress, Campaign Level Data, Screen Flow & Scene Manager, Cur
 
 | System | Nature | Direction | What this GDD needs or gives | GDD status |
 |---|---|---|---|---|
-| Factions | Hard | in/out | In: `races()` with each `unlock` and `order`; the meaning of Locked, Owned, Active. Out: `is_owned(race)`, `active_race()` | In Review |
-| Currencies & Economy | Hard | in | `race_unlock_cost(race_id)` (none when a race has no price), `can_afford`, `spend_currency(diamonds, cost)`, `balance(diamonds)`, `region_diamonds(region_id)` for C1, `diamonds_available` for F2; its invariant E5 | Designed, pending review |
+| Factions | Hard | in/out | In: `races()` with each `unlock` and `order`; the meaning of Locked, Owned, Active. Out: `is_owned(race)`, `active_race()` | Approved |
+| Currencies & Economy | Hard | in | `race_unlock_cost(race_id)` (none when a race has no price), `can_afford`, `spend_currency(diamonds, cost)`, `balance(diamonds)`, `region_diamonds(region_id)` for C1, `diamonds_available` for F2; its invariant E5 | Approved |
 | Save & Progress | Hard | both | The `collection` block, one migration step, the flush at the end of the frame | Approved |
 | Campaign Level Data | Soft | in | The loaded regions, their `order` and which have levels, for C1 | Approved |
 | **Depended on by** | | | | |
-| Collection & Upgrade Screens | Hard | out/in | `collection()`, `can_unlock`, `unlock`, `set_active`, both events, `unlock_shortfall` | Designed, pending review |
+| Collection & Upgrade Screens | Hard | out/in | `collection()`, `can_unlock`, `unlock`, `set_active`, both events, `unlock_shortfall` | Approved |
 | Screen Flow & Scene Manager | Soft | (through the screen) | Its confirmation box with an unlock text | Approved |
-| Unit Cards & Upgrades | Hard | out | `is_owned(race)`: only the cards of owned races can be upgraded (its rule 3) | Designed, pending review |
-| Factions | Hard | out | Listed above: it reads `is_owned` and `active_race` at match build | In Review |
+| Unit Cards & Upgrades | Hard | out | `is_owned(race)`: only the cards of owned races can be upgraded (its rule 3) | Approved |
+| Factions | Hard | out | Listed above: it reads `is_owned` and `active_race` at match build | Approved |
 
 **Bidirectional check.** Factions names this GDD (rule 11, States, Interactions, Dependencies, AC13, AC19). Currencies & Economy names it (rules 2, 9, 11, 15, Interactions). Save & Progress names it (rule 3, Interactions, Dependencies). Stars & Rewards names it as a spender (Dependencies). Unit Cards & Upgrades names it (rule 3, Interactions, Dependencies). Campaign Level Data, Screen Flow & Scene Manager and Menus & Screens do not name it yet; the edits they need are under Cross-References. The systems index lists Factions, Currencies & Economy, Save & Progress and Campaign Level Data (soft) as this system's dependencies.
 
@@ -190,7 +190,7 @@ Factions, Save & Progress, Campaign Level Data, Screen Flow & Scene Manager, Cur
 - **One region, one race.** With the shipped price (50 for 50), conquering Green Vale pays exactly the beast: the reward on the map and the unlock in the collection read as one event in two places (Pillar 3).
 - **A deliberate purchase.** The confirmation makes the unlock a decision; after Yes the card changes at once, in the same frame as the counter.
 - **Leading is a separate, free choice.** Nothing changes in the army until the player taps the new race, and they can change back at any time.
-- **Playtest questions for UAT-2** (not acceptance criteria): after conquering Green Vale, do testers find the Collection screen without being told? Do they unlock the beast, and then lead it in a replay?
+- **Playtest questions for UAT-2** (not acceptance criteria): after conquering Green Vale, do testers find the Collection screen without being told? Do they unlock the beast, and then lead it into gv-04, the next unbeaten level (cross-GDD review B1, 2026-12-02)? Recorded per tester: of those who unlock the beast, how many start region 2 with it leading, and how many replay a Green Vale level with it first.
 
 ## UI Requirements
 

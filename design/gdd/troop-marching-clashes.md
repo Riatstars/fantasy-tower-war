@@ -41,11 +41,11 @@ banner pop. It serves Challenge and Sensation (MDA) and is the match's Competenc
 
 1. **A pawn exists from launch to its end.** Rope Links launches it (`pawn_launched(origin, target, owner, lane)`, at every send and relay; a relay also passes the pawn's unit, `hp` and `relays`, and `unit_for` is applied only at a send, rule 3); from then on it belongs to this system whatever happens to its rope or origin. It carries `seq` (launch sequence number), `owner`, `origin`, `target`, `lane`, a copy of its unit's stats, `hp` (remaining strength), `marches` and `relays`.
 2. **The owner is fixed at launch.** Friend or enemy of the target is decided only on arrival, against the target's owner at that moment.
-3. **The unit is chosen at launch**: `unit_for(owner, origin.level)` from Unit Roster & Stats (MVP: always the baseline unit). Stats are copied at launch; later changes to the keep or the data do not alter a pawn in flight. A relayed pawn keeps its unit, `hp` and `relays` (default, pending OQ 3). **Veterans** (from UAT-2; Unit Cards & Upgrades, decided 2026-11-25): at a send, after `unit_for`, this system calls `veteran_for_launch(owner, kind_id)` once. On yes the pawn is launched with `strength` and `hp` of the kind's strength + `veteran_bonus` (1), inside M4, and carries a veteran mark for the Level HUD; its speed and size are the kind's. A relay is not a send: the pawn keeps its strength and mark and no call is made. Sends are made in ascending `rope_id` (per-step order, phase 2), so the answer is the same on every run. The rival's sends always answer no in the UAT build.
+3. **The unit is chosen at launch**: `unit_for(owner, origin.level)` from Unit Roster & Stats (MVP: always the baseline unit). Stats are copied at launch; later changes to the keep or the data do not alter a pawn in flight. A relayed pawn keeps its unit, `hp` and `relays` (decided 2026-11-22: Unit Roster & Stats rule 3 accepts this default; OQ 3 closed). **Veterans** (from UAT-2; Unit Cards & Upgrades, decided 2026-11-25): at a send, after `unit_for`, this system calls `veteran_for_launch(owner, kind_id)` once. On yes the pawn is launched with `strength` and `hp` of the kind's strength + `veteran_bonus` (1), inside M4, and carries a veteran mark for the Level HUD; its speed and size are the kind's. A relay is not a send: the pawn keeps its strength and mark and no call is made. Sends are made in ascending `rope_id` (per-step order, phase 2), so the answer is the same on every run. The rival's sends always answer no in the UAT build.
 4. **Marching.** Each step every pawn in flight gains one march of `speed × step_dt` along the straight line between the keep centres (F1). The lane only shifts where it is drawn (F2). Pawns never stop, turn back, retarget or block each other; a faster pawn passes a slower one.
 5. **A cut rope does not recall its pawns** (Rope Links' Core Rule 8, the player's rule). They march on and act at the target.
 6. **Clashes** (the player's rule). Two pawns clash when they have different owners, march between the same two keeps in opposite directions, and have met: `d_p + d_q ≥ L` (the prototype's test). Lanes are ignored.
-7. **A clash costs both sides equally**: each loses `min(hp_p, hp_q)`; a pawn at 0 falls on that step (default, pending OQ 1). At strength 1 both fall, as in the prototype. A survivor marches on and may clash again on the same step.
+7. **A clash costs both sides equally**: each loses `min(hp_p, hp_q)`; a pawn at 0 falls on that step (decided 2026-11-22: Unit Roster & Stats rule 8 accepts attrition; OQ 1 closed). At strength 1 both fall, as in the prototype. A survivor marches on and may clash again on the same step.
 8. **Clash order is fixed** (F4): lead pawn against lead pawn per keep pair and pair of opposing owners. The result never depends on storage order.
 9. **Nothing else clashes**: not pawns marching the same direction, not pawns on different keep pairs whose paths cross, not pawns of one owner.
 10. **Arrival.** A pawn arrives on the step `marches = arrive_marches`, after that step's clashes (a fallen pawn does not arrive), and acts once (F5, F6):
@@ -57,7 +57,7 @@ banner pop. It serves Challenge and Sensation (MDA) and is the match's Competenc
 12. **Capture.** Owner becomes the pawn's owner; `troops` becomes `capture_troops` (1); surplus strength is discarded (the user's decision). `keep_captured(keep, old_owner, new_owner)` is raised, and within the same step Troop Generation resets the timer, Keep Levels resets the level to 1 and Rope Links cuts the keep's outgoing ropes (reason `capture`); ropes into it stay. A captured keep is never neutral again.
 13. **Relay limit** (the user's decision; amends Rope Links' Core Rule 10). An allied pawn arriving at a full keep with `relays ≥ relay_hops_max` (6) is lost (`pawn_lost`, reason `hops`). As a safety net, one arriving while the table holds `pawns_in_flight_max` pawns is lost (reason `backstop`) and logged as a defect. Rope sends are never refused by this system.
 14. **The only changes this system makes to a keep** are those of rules 10 and 12. It never changes a level, rope or timer directly and never launches a pawn.
-15. **Reads for other systems.** Queries: `pawns_in_flight(owner)` (Marching pawns only: a Fallen pawn still fading on screen is not counted; Level State's loss test relies on this), `marching_strength(owner)` (sum of `hp`), `incoming(keep, owner)` (sum of `hp` heading for the keep), `pawns()` (position, lane, owner, unit). Events: `pawn_clashed(position, pawn_a, pawn_b, loss)`, `keep_reinforced(keep, amount)`, `keep_hit(keep, amount, attacker)`, `keep_captured(keep, old_owner, new_owner)`, `ally_arrived_full(keep, pawn)`, `pawn_lost(keep, pawn, reason: hops | backstop | no_rope)`; `no_rope` is an allied pawn at a full keep for which Rope Links' `ally_arrived_full` returns `no_rope` (its rule 10, F3): this system raises it and removes the pawn on the same step (decided 2026-11-22).
+15. **Reads for other systems.** Queries: `pawns_in_flight(owner)` (Marching pawns only: a Fallen pawn still fading on screen is not counted; Level State's loss test relies on this), `marching_strength(owner)` (sum of `hp`), `incoming(keep, owner)` (sum of `hp` heading for the keep), `pawns()` (position, lane, owner, unit, and from UAT-2 the veteran mark of rule 3, which Level HUD draws). Events: `pawn_clashed(position, pawn_a, pawn_b, loss)`, `keep_reinforced(keep, amount)`, `keep_hit(keep, amount, attacker)`, `keep_captured(keep, old_owner, new_owner)`, `ally_arrived_full(keep, pawn)`, `pawn_lost(keep, pawn, reason: hops | backstop | no_rope)`; `no_rope` is an allied pawn at a full keep for which Rope Links' `ally_arrived_full` returns `no_rope` (its rule 10, F3): this system raises it and removes the pawn on the same step (decided 2026-11-22).
 16. **The `UnitStats` contract.** One record per unit kind; this system reads nothing else about a unit.
 
     | Field | Type | Default (baseline pawn) | Hard range | Meaning |
@@ -65,7 +65,7 @@ banner pop. It serves Challenge and Sensation (MDA) and is the match's Competenc
     | `id` | StringName | `baseline_pawn` | non-empty, unique | Unit type key |
     | `speed` | float, px/s | 110 (`pawn_speed`) | 30–400 | March speed |
     | `strength` | int | 1 | 1–`troop_cap` | Troops the pawn is worth in a clash and on arrival; whole, so no rounding rule |
-    | `size` | float | 1.0 | 0.5–2.0 | Drawing scale and footprint (M3); no combat effect (default, pending OQ 2) |
+    | `size` | float | 1.0 | 0.5–2.0 | Drawing scale and footprint (M3); no combat effect (decided 2026-11-22: Unit Roster & Stats rule 8; OQ 2 closed) |
 
     Defaults give the prototype pawn. Unit Roster, Unit Cards & Upgrades and Factions change values, never rules, for later launches; new fields may be added, these keep their meaning.
 17. **Time and determinism.** Fixed steps only (a paused game moves no pawn), in the phase order under Formulas. No randomness.
@@ -296,7 +296,7 @@ Rope Links, Troop Generation, Keep Levels, Level State & Match Flow, Rival AI, L
 | Keep Levels | Soft (hard from UAT-2) | Reset on capture; origin `level` at launch from UAT-2 | Checked against its Core Rules 4, 7 (edits applied 2026-11-22) |
 | Touch & Mouse Input | Soft (a value and an invariant) | `keep_hit_radius` and invariant I2, which bound F1's L (minimum 2r) | Checked against its F1 and I2 (2026-11-22) |
 | Unit Roster & Stats (UAT-2) | Soft | `UnitStats` values, `unit_for` | Approved 2026-11-25 |
-| Unit Cards & Upgrades (UAT-2) | Soft | The answer of `veteran_for_launch` at each send (rule 3) | Designed 2026-11-25, pending review |
+| Unit Cards & Upgrades (UAT-2) | Soft | The answer of `veteran_for_launch` at each send (rule 3) | Approved |
 
 ### Depended on by (downstream)
 
@@ -419,9 +419,9 @@ Baseline data: `pawn_speed` 110, `strength` 1, `capture_troops` 1, `relay_hops_m
 
 | # | Question | Recommended | Owner | Resolve by |
 |---|----------|-------------|-------|------------|
-| 1 | Clash between units of different strength: attrition, always 1:1, or stronger wins outright? | Attrition (written default); no MVP effect | user | Before Unit Roster & Stats |
-| 2 | What does `size` do: drawing and footprint only, a second troop value, or dropped? | Drawing and footprint only | user, art-director | Before Unit Roster & Stats |
-| 3 | Does a relayed pawn keep its unit kind or become the relaying keep's kind? | Keeps its kind | user | Unit Roster & Stats GDD |
+| 1 | Closed (2026-11-22, Unit Roster & Stats rule 8): attrition; each side loses `min(hp_p, hp_q)` (rule 7) | Attrition | — | — |
+| 2 | Closed (2026-11-22, Unit Roster & Stats rule 8): `size` is drawing and footprint only | Drawing and footprint only | — | — |
+| 3 | Closed (2026-11-22, Unit Roster & Stats rule 3): a relayed pawn keeps its kind (AC-M34) | Keeps its kind | — | — |
 | 4 | Do stand-offs last too long, and do contested keeps flicker at `capture_troops` 1? | Leave both; watch in playtest (AC-M45) | game-designer, Rival AI | First Godot playable |
 | 5 | Keep the clash at the gate, or give a pawn near its target a free arrival? | Keep (prototype; it makes roping back a real defence) | user | After the first playable |
 | 6 | Pawns launched before an opposite rope stay on the centre line | Keep lanes frozen (Rope Links) | ux-designer, art-director | First Godot playable |

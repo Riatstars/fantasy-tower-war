@@ -54,7 +54,7 @@
 #   in any other shape is reported as unsupported layout, with its number.
 
 version: 1
-last_updated: 2026-11-29
+last_updated: 2026-12-02
 
 # ─── ENTITIES ────────────────────────────────────────────────────────────────
 # Named game-world objects: enemies, NPCs, characters, factions, bosses.
@@ -629,9 +629,9 @@ formulas:
       - win_gold
     output_range: [0, 6200]
     expression: "level_gold_max(level_id) = 3 * star_gold(level_id) + win_gold(level_id)"
-    notes: "Currencies and Economy F3. The most a level pays once (a first win meeting all three goals); the maximum of Stars and Rewards' win_payout. Green Vale 310 per level, 1,550 for the region. A design check, not runtime code."
+    notes: "Currencies and Economy F3. The most a level pays once (a first win meeting all three goals); the maximum of Stars and Rewards' win_payout. Green Vale 310 per level, 930 for its three levels; region 2 465 per level, 930 for its two; 1,860 for the UAT build (2026-12-02). A design check, not runtime code."
     added: 2026-11-25
-    revised: ""
+    revised: "2026-12-02"
   - name: diamonds_available
     status: active
     source: design/gdd/currencies-economy.md
@@ -642,9 +642,9 @@ formulas:
       - regions_with_levels
     output_range: [0, 5000]
     expression: "diamonds_available = region_diamonds * regions_with_levels"
-    notes: "Currencies and Economy F4. All the diamonds a campaign can pay; 50 with the Green Vale only, 250 with five regions. Invariant E5: the race_cost values of the loaded diamonds races sum to no more than this. A design check, not runtime code."
+    notes: "Currencies and Economy F4. All the diamonds a campaign can pay; 100 in the UAT build (the Green Vale and region 2 hold levels, 2026-12-02), 250 with five regions. Invariant E5: the race_cost values of the loaded diamonds races sum to no more than this. A design check, not runtime code."
     added: 2026-11-25
-    revised: ""
+    revised: "2026-12-02"
   - name: card_upgrade_cost
     status: active
     source: design/gdd/currencies-economy.md
@@ -792,10 +792,10 @@ formulas:
       - veteran_every
       - strength
     output_range: [0, 0.25]
-    expression: "card_power_gain = veteran_bonus / (veteran_every * strength), and 0 when veteran_every is 0"
-    notes: "Unit Cards and Upgrades F2. The share by which the average strength of a kind's launches rises; capped by card_power_cap (invariant C3)."
+    expression: "card_power_gain = veteran_bonus / (veteran_every * strength), and 0 when veteran_every is 0 or when strength + veteran_bonus would pass Unit Roster's U3 maximum (3)"
+    notes: "Unit Cards and Upgrades F2. The share by which the average strength of a kind's launches rises; capped by card_power_cap (invariant C3). A kind with base strength 3 launches no veterans (its rule 11), so its gain is 0."
     added: 2026-11-25
-    revised: ""
+    revised: 2026-12-02
   - name: upgraded_power
     status: active
     source: design/gdd/unit-cards-upgrades.md
@@ -806,8 +806,24 @@ formulas:
       - card_power_gain
     output_range: [0.90, 2.75]
     expression: "upgraded_power = unit_power * (1 + card_power_gain)"
-    notes: "Unit Cards and Upgrades F3. Used only by the loader's tier-order check (C4); nothing in a match reads it. unit_power is Unit Roster and Stats' F1 (not yet registered)."
+    notes: "Unit Cards and Upgrades F3. Used only by the loader's tier-order check (C4); nothing in a match reads it. unit_power is Unit Roster and Stats' F1."
     added: 2026-11-25
+    revised: ""
+  - name: unit_power
+    status: active
+    source: design/gdd/unit-roster-stats.md
+    referenced_by:
+      - design/gdd/unit-roster-stats.md
+      - design/gdd/unit-cards-upgrades.md
+    variables:
+      - strength
+      - speed
+      - pawn_speed
+      - speed_exponent
+    output_range: [0.71, 4.24]
+    expression: "unit_power = strength * (speed / pawn_speed) ^ speed_exponent"
+    notes: "Unit Roster and Stats F1. 0.71 (strength 1 at 55 px/s) to 4.24 (strength 3 at 220 px/s) over the hard ranges; 0.90 to 2.20 for a legal kind (its F2 tier bands). speed_exponent 0.5 at baseline. Read by Unit Cards and Upgrades F3 (upgraded_power)."
+    added: 2026-12-02
     revised: ""
   - name: speed_bar
     status: active
@@ -1333,6 +1349,7 @@ constants:
     referenced_by:
       - design/gdd/menus-screens.md
       - design/gdd/level-hud.md
+      - design/gdd/collection-upgrade-screens.md
     value: 18
     unit: px
     notes: "Range 16-24. The overflow floor only: text is laid out at text_layout_min_px or larger, and only a string that overflows scales down to this before it truncates with an ellipsis (Menus edge cases; accessibility requirement V2)."
@@ -1376,6 +1393,31 @@ constants:
     notes: "Range 21-60 match steps (0.35-1.0 s on the 60-step clock). Fewest steps between two flash starts on one keep, arrival flashes and capture bursts counted together, so no keep flashes more than 3 times in any second (Level HUD rule 7; design/accessibility-requirements.md V8). Never below 21. Was 0.34 s; set to a whole number of steps and extended to capture bursts 2026-12-02 (user)."
     added: 2026-12-02
     revised: 2026-12-02
+  - name: arrival_flash_time
+    status: active
+    source: design/gdd/troop-marching-clashes.md
+    referenced_by:
+      - design/gdd/troop-marching-clashes.md
+      - design/ux/level-hud.md
+      - design/ux/interaction-patterns.md
+    value: 0.25
+    unit: seconds
+    notes: "Range 0.1-0.25 (art bible section 2, small flare). How long a keep flashes on a hit. How often a keep may flash is keep_flash_gap (21 steps, capture bursts counted). Was 0.6 s; lowered to the small-flare limit 2026-12-02."
+    added: 2026-12-02
+    revised: ""
+  - name: pause_dim
+    status: active
+    source: design/gdd/menus-screens.md
+    referenced_by:
+      - design/gdd/menus-screens.md
+      - design/gdd/level-hud.md
+      - design/ux/level-hud.md
+      - design/accessibility-requirements.md
+    value: 45
+    unit: percent
+    notes: "Range 35-47. The Deep Wood dim over the frozen Level under Pause (art bible section 4). Never above 47: past it the Level HUD's band text falls below 4.5:1 (design/accessibility-requirements.md V3). win_dim is 45 and lose_dim 60 (Menus tuning knobs; not registered). Was 55; lowered 2026-12-02 (user)."
+    added: 2026-12-02
+    revised: ""
   - name: celebration_time
     status: active
     source: design/gdd/world-map-regions.md

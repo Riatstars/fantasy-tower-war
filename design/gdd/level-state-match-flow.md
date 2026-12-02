@@ -174,20 +174,20 @@ Each formula was worked at its minimum, its maximum and at 0. F1 is vacuously tr
 
 | System | Nature | Direction | What this GDD needs or gives | GDD status |
 |---|---|---|---|---|
-| Troop Marching & Clashes | Hard | in | `pawns_in_flight(owner)` for F2; phase 7 of its per-step order is this system's test | In Review |
-| Troop Generation | Hard | in/out | In: each keep's `owner` for F1 and F2. Out: initialise (timers 0) and the Rule 5 exception, which it already records | In Review |
-| Rope Links | Hard | in/out | In: `tie_legal` while Armed; the first tie accepted on arrival starts the clock (Core Rule 2). Out: initialise (no ropes, counters 0) | In Review |
-| Screen Flow & Scene Manager | Hard | both | In: `start(level_id)` (for a first start, Restart, Retry and Next level), `match_quit`, the pause state. Out: the overlay request with the result record, `pause_allowed`, the input lock in Ending | In Review |
-| Save & Progress | Hard | out | `record_level_result` or `record_level_played`, then `flush()`, before the overlay request | In Review |
-| Keep Levels | Soft | out | Initialise each keep's level from its starting troops (its Rule 8) | In Review |
-| Campaign Level Data | Soft (data contract) | in | The level record: `level_id`, `keeps[]` (id, position, owner, starting troops), `wait_for_first_rope`, the rival's parameters. **This GDD defines what it needs; Campaign Level Data fills it.** Not a design cycle: the contract is defined here | In Review |
-| Touch & Mouse Input | Soft | via Screen Flow | Input is locked during Ending (see Interactions) | In Review |
+| Troop Marching & Clashes | Hard | in | `pawns_in_flight(owner)` for F2; phase 7 of its per-step order is this system's test | Approved |
+| Troop Generation | Hard | in/out | In: each keep's `owner` for F1 and F2. Out: initialise (timers 0) and the Rule 5 exception, which it already records | Approved |
+| Rope Links | Hard | in/out | In: `tie_legal` while Armed; the first tie accepted on arrival starts the clock (Core Rule 2). Out: initialise (no ropes, counters 0) | Approved |
+| Screen Flow & Scene Manager | Hard | both | In: `start(level_id)` (for a first start, Restart, Retry and Next level), `match_quit`, the pause state. Out: the overlay request with the result record, `pause_allowed`, the input lock in Ending | Approved |
+| Save & Progress | Hard | out | `record_level_result` or `record_level_played`, then `flush()`, before the overlay request | Approved |
+| Keep Levels | Soft | out | Initialise each keep's level from its starting troops (its Rule 8) | Approved |
+| Campaign Level Data | Soft (data contract) | in | The level record: `level_id`, `keeps[]` (id, position, owner, starting troops), `wait_for_first_rope`, the rival's parameters. **This GDD defines what it needs; Campaign Level Data fills it.** Not a design cycle: the contract is defined here | Approved |
+| Touch & Mouse Input | Soft | via Screen Flow | Input is locked during Ending (see Interactions) | Approved |
 | **Depended on by** | | | | |
-| Rival AI | Hard | out | `clock_started` and `match_ending`; it does nothing before the first and stops at the second | In Review |
-| Level HUD | Hard | out | State (Armed, Running, Ending, Closed), `pause_allowed` and the Armed hint | In Review |
-| Menus & Screens | Soft | out | The content of the Win and Lose overlays (the result record); from UAT-2 `elapsed_time()` for the Pause panel | In Review |
-| Stars & Rewards (UAT-2) | Hard | in/out | `score_win` returns `stars` in place of `win_stars`; it is told when a match is built | Designed 2026-11-25, pending review |
-| Factions (UAT-2) | Soft | in | Both sides' races at match build | In Review (2026-11-25) |
+| Rival AI | Hard | out | `clock_started` and `match_ending`; it does nothing before the first and stops at the second | Approved |
+| Level HUD | Hard | out | State (Armed, Running, Ending, Closed), `pause_allowed` and the Armed hint | Approved |
+| Menus & Screens | Soft | out | The content of the Win and Lose overlays (the result record); from UAT-2 `elapsed_time()` for the Pause panel | Approved |
+| Stars & Rewards (UAT-2) | Hard | in/out | `score_win` returns `stars` in place of `win_stars`; it is told when a match is built | Approved |
+| Factions (UAT-2) | Soft | in | Both sides' races at match build | Approved |
 
 **Bidirectional check** (re-checked 2026-11-22, cross-GDD review). Every system in this table that has a GDD names this one: Troop Marching & Clashes, Troop Generation, Rope Links, Screen Flow & Scene Manager, Save & Progress, Keep Levels, Campaign Level Data, Touch & Mouse Input (through Screen Flow's lock), Rival AI, Level HUD and Menus & Screens. `systems-index.md` row 8 lists the upstream set.
 

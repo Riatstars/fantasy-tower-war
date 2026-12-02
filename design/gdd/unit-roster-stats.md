@@ -160,13 +160,13 @@ Troop Marching & Clashes, Keep Levels, Rival AI, Campaign Level Data, Level HUD 
 |---|---|---|---|---|
 | Troop Marching & Clashes | Hard | in/out | In: the `UnitStats` contract (its rule 16) and bounds M1–M7. Out: the records and `unit_for(owner, level)` | Approved |
 | Keep Levels | Hard | in | The keep's `level` (the tier); `level_drop_margin` for U3's margin warning | Approved |
-| Factions (UAT-2) | Soft | in/out | In: each owner's race (`race_of(owner)`, human when absent). Out: the three kinds per race | Designed, pending review |
+| Factions (UAT-2) | Soft | in/out | In: each owner's race (`race_of(owner)`, human when absent). Out: the three kinds per race | Approved |
 | **Depended on by** | | | | |
-| Unit Cards & Upgrades (UAT-2) | Hard | out | The kinds a card upgrades; bound U3 on a veteran's strength | Designed, pending review |
+| Unit Cards & Upgrades (UAT-2) | Hard | out | The kinds a card upgrades; bound U3 on a veteran's strength | Approved |
 | Rival AI | Soft | out | `unit_for(rival, level)`; `strength` behind `threat` and `incoming` | Approved |
 | Campaign Level Data | Soft | out | `speed_min` of the races a level can launch, for R3 and M2 | Approved |
 | Level HUD | Soft | out | The kind's `id` and `size`, to pick and scale the pawn sprite | Approved |
-| Collection & Upgrade Screens (UAT-2) | Soft | out | Each kind's name, tier, speed and strength for its card | Designed, pending review |
+| Collection & Upgrade Screens (UAT-2) | Soft | out | Each kind's name, tier, speed and strength for its card | Approved |
 
 **Bidirectional check.** Troop Marching & Clashes (rules 3 and 16, Interactions, Dependencies, AC-M34), Keep Levels (Interactions, Dependencies, Open Question 4) and Rival AI (rule 11, Interactions, Dependencies) name Unit Roster & Stats. Campaign Level Data uses `speed_min` and cites Troop Marching F8 as its source; it should also name this GDD as the supplier from UAT-2. Level HUD draws `pawns()` with a unit field and does not name this GDD.
 

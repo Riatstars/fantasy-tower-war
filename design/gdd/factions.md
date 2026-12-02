@@ -1,6 +1,6 @@
 # Factions
 
-> **Status**: In Review
+> **Status**: Approved (lean re-review 2026-11-26; see its review log)
 > **Author**: user + Claude
 > **Last Updated**: 2026-11-25
 > **Last Verified**: 2026-11-25
@@ -132,7 +132,7 @@ The time_to_level formula is defined as:
 - **T2 alone is not enough.** Offsets −3 and 0 give 57.5 s, inside the 10% window, yet the race is sooner to both levels; T3 rejects it.
 - **The edges of the beast's tuning room.** With level 2 at 12, level 3 at 41 or 42 gives 65.0 s and passes; 43 gives 67.5 s and fails T2. Level 3 at 39 gives 62.5 s; 35 gives 57.5 s and fails T3.
 - **Nothing divides by zero.** The divisors are `gen_amount_level_1` and `gen_amount_level_2`, both at least 1 (Troop Generation I2). An offset of 0 on both is the identity. `trait_budget` 0 would allow only races whose `time_to_l3` equals the human's exactly, so the beast would lose its trait in a shipped build; hence the safe floor of 0.05.
-- **A beast rival changes starting levels.** Starting levels use the owner's thresholds (rule 7), so a rival keep that starts with 12 to 14 troops is level 1 for a human rival and level 2 for a beast rival (gv-03's rival keeps hold 14). The Green Vale's rival is human (decided 2026-11-25), so no shipped level changes.
+- **A beast rival changes starting levels.** Starting levels use the owner's thresholds (rule 7), so a rival keep that starts with 12 to 14 troops is level 1 for a human rival and level 2 for a beast rival (gv-03's rival keeps hold 14). The rivals of both shipped regions are human (the Green Vale decided 2026-11-25, region 2 on 2026-12-02), so no shipped level changes.
 - **The budget prices generation, not units.** The beast also has quicker soldiers and slower summons (Unit Roster & Stats, inside its own budget U5). The two budgets are checked separately; whether early riders on top of quick soldiers is too strong together is a playtest question (Open Questions).
 
 ### Feedback loop
@@ -171,16 +171,16 @@ Unit Roster & Stats, Keep Levels, Troop Generation, Rope Links, Troop Marching &
 | Unit Roster & Stats | Hard | in/out | In: a roster per race id; its fallback for an id with no roster. Out: `race_of(owner)` behind `unit_for` | Approved |
 | Keep Levels | Hard | out | `LevelModifiers` per race (`lv2_offset`, `lv3_offset`); K1–K3 applied to each race's set (T1) | Approved |
 | Troop Generation | Hard | in | `gen_interval`, `gen_amount_level_1`, `gen_amount_level_2` for F2; I1 for T1. Its `GenerationModifiers` hook is unused in UAT | Approved |
-| Troop Marching & Clashes | Soft | in | `capture_troops` for F2 | In Review |
-| Campaign Level Data | Hard | in | `rival_race` on the region record and, optionally, the level record; starting levels from the owner's thresholds | In Review |
+| Troop Marching & Clashes | Soft | in | `capture_troops` for F2 | Approved |
+| Campaign Level Data | Hard | in | `rival_race` on the region record and, optionally, the level record; starting levels from the owner's thresholds | Approved |
 | Rope Links | Soft | out | Its `send_interval` override per race is unused in UAT | Approved |
 | **Depended on by** | | | | |
 | Level State & Match Flow | Hard | out | `race_of(owner)` for both sides at match build, frozen for the match | Approved |
 | Rival AI | Soft | out | `race_of(rival)`; no other change to the rival | Approved |
-| Faction Collection & Unlocks (UAT-2) | Hard | out/in | Out: `races()` and each `unlock`. In: `is_owned(race)`, `active_race()` | Designed, pending review |
-| Currencies & Economy (UAT-2) | Soft | out | Which loaded races are `diamonds` races (its E5); it owns `race_unlock_cost` | Designed, pending review |
-| Unit Cards & Upgrades (UAT-2) | Soft | out | The races whose kinds have cards | Designed, pending review |
-| Collection & Upgrade Screens (UAT-2) | Soft | out | Name, trait name and description, lock state and the active marker per race | Designed, pending review |
+| Faction Collection & Unlocks (UAT-2) | Hard | out/in | Out: `races()` and each `unlock`. In: `is_owned(race)`, `active_race()` | Approved |
+| Currencies & Economy (UAT-2) | Soft | out | Which loaded races are `diamonds` races (its E5); it owns `race_unlock_cost` | Approved |
+| Unit Cards & Upgrades (UAT-2) | Soft | out | The races whose kinds have cards | Approved |
+| Collection & Upgrade Screens (UAT-2) | Soft | out | Name, trait name and description, lock state and the active marker per race | Approved |
 | Level HUD | Soft | out | The two races of the match, for sprites | Approved |
 
 **Bidirectional check.** Keep Levels (rule 10, Interactions, Dependencies, Open Question 6), Troop Generation (rule 10, Interactions, Dependencies, Open Question 4), Rope Links (rule 14, Interactions), Rival AI (rule 11, Interactions, Dependencies, Open Question 3), Troop Marching & Clashes (rule 16, Interactions) and Unit Roster & Stats (rules 7 and 9, Interactions, Dependencies, Open Questions 5 and 7) name Factions. Faction Collection & Unlocks (rules 1, 3, 10, 15, Interactions) and Currencies & Economy (Interactions, E5) name it too. Campaign Level Data, Level HUD and Level State & Match Flow do not name it yet; the edits they need are listed under Cross-References (items 1, 10 and 11). The systems index lists Factions as depending on Unit Roster & Stats, Troop Generation and Keep Levels; Campaign Level Data should be added.
@@ -214,7 +214,7 @@ Nothing new during a match. Outside a match:
 - **Setting the active race** is the Lead button in the race panel of an owned race (a tap on its card only selects it; Collection & Upgrade Screens rules 6 and 9); a locked race cannot be made active.
 - **The rival's race before a level**: the rival's race name and crest, so the player can choose who to lead before starting. There is no level start panel (World Map & Regions rule 8, decided 2026-11-29: a node tap opens the level), so where this would show is undecided; the request is held as World Map & Regions Open Question 7. It is a request, not a rule here (Open Questions).
 
-> **UX Flag — Factions**: this system supplies content to the Collection & Upgrade Screens and asks for one line on the level start panel. Run `/ux-design` for those screens before writing epics; stories that touch the UI should cite `design/ux/[screen].md`.
+> **UX Flag — Factions**: this system supplies content to the Collection & Upgrade Screens and asks for the rival's race to be shown before a level (there is no level start panel, World Map & Regions rule 8; the request is its Open Question 7). Run `/ux-design` for those screens before writing epics; stories that touch the UI should cite `design/ux/[screen].md`.
 
 ## Cross-References
 
@@ -264,7 +264,7 @@ Baseline data unless a criterion says otherwise: `lv2_at` 15, `lv3_at` 35, `leve
 - **AC14 [Integration: Unit Roster & Stats] (rule 8)**: GIVEN the player's active race is `beast` and the rival's is `human`, WHEN a level 1 keep of each side launches a pawn, THEN the player's marches at 132 px/s (`beast_t1`) and the rival's at 110 px/s (`human_t1`).
 - **AC15 [Integration: Level State & Match Flow] (rule 9)**: GIVEN a running match built with the player as `human`, WHEN the active race is set to `beast`, THEN the player's keeps still rise at 15 troops and send human units until the match ends; GIVEN a retry of the level, THEN they rise at 12 and send beast units.
 - **AC16 [Integration: Troop Marching & Clashes, Keep Levels] (rule 7, capture)**: GIVEN a human rival keep at level 2 with 14 troops, WHEN a beast player captures it, THEN it is level 1 with 1 troop on that step and rises to level 2 at 12; GIVEN a beast keep captured by a human side, THEN it rises at 15; GIVEN a neutral keep with 13 troops in a match where both sides are beast, THEN it is level 1.
-- **AC17 [Integration: Campaign Level Data] (rule 7, starting level)**: GIVEN a level whose rival keeps start with 14 troops, THEN they start at level 1 when the rival is `human` and at level 2 when it is `beast`; GIVEN the shipped Green Vale with the player as `human`, THEN every keep on gv-01 to gv-05 starts at the same level as in UAT-1.
+- **AC17 [Integration: Campaign Level Data] (rule 7, starting level)**: GIVEN a level whose rival keeps start with 14 troops, THEN they start at level 1 when the rival is `human` and at level 2 when it is `beast`; GIVEN the shipped levels (both regions' `rival_race` is `human`) with the player as `human`, THEN every keep on gv-01 to gv-05 starts at the same level as in UAT-1.
 - **AC18 [Logic] (rule 12)**: GIVEN a rival whose race is `beast`, THEN its keeps use thresholds 12 and 40 and `unit_for` returns the beast kinds, the same values a beast player gets.
 - **AC19 [UI] (UI Requirements)**: retained screenshots in `production/qa/evidence/` show the Collection screen with the human card marked active and the beast card locked, and after an unlock the beast card owned and then active; GIVEN the beast's `lv2_offset` is changed to −2 in data, THEN its trait description reads 13 troops with no other change.
 - **AC20 [Logic] (rule 13b, unknown `unlock`)**: GIVEN a shipped build and a beast record whose `unlock` is `gems`, THEN `races()` returns the beast with `unlock` `diamonds` and offsets −3 and +5, beast keeps use thresholds 12 and 40, and exactly one log line names `beast` and `gems`; GIVEN a development build, THEN it stops with one error naming `beast` and `gems`.
@@ -281,8 +281,8 @@ Baseline data unless a criterion says otherwise: `lv2_at` 15, `lv3_at` 35, `leve
 | 2 | A pricing rule for the reserved modifiers (margin, `max_ropes`, generation, `send_interval`) before any race may use them; F2 prices thresholds only | systems-designer | Before a third race is designed |
 | 3 | Rosters and traits for the elf, the spirit and the dragon | Factions, Unit Roster & Stats | After the UAT build |
 | 4 | Does a beast rival need its own `think` and `aggro`? Default: no change; a level's own numbers already tune it (Rival AI Open Question; Unit Roster & Stats Open Question 7) | Rival AI | First UAT-2 playtest |
-| 5 | Which races the rivals of regions 2–5 play (the beast in region 2 is the suggestion), and whether the UAT-2 build has a level with a beast rival at all, since only the Green Vale has levels and its rival is human | Campaign Level Data, the user | When UAT-2 content is planned |
+| 5 | Which races the rivals of regions 3–5 play. Region 2 now holds gv-04 and gv-05 and its rival is human (decided 2026-12-02: the beast is unlocked before region 2 is played, and the two levels' recorded wins are against a human rival), so the UAT-2 build has no level with a beast rival | Campaign Level Data, the user | When region 3 content is planned |
 | 6 | Can the beast be unlocked in the UAT build? Closed 2026-11-25 by Currencies & Economy (`race_unlock_cost`, E5): yes; the beast costs 50 diamonds and conquering the Green Vale pays 50 | Currencies & Economy | Closed |
 | 7 | How a beast pawn, which has no helm, carries the owner marks in greyscale | art-director | Art bible §5; `/asset-spec` |
 | 8 | Do beast keeps get their own three silhouettes in the UAT build, or reuse the human keeps with a beast banner (6 extra keep sprites per owner colouring) | art-director, producer | `/asset-spec system:keep-levels` |
-| 9 | Should the level start panel show the rival's race and crest (UI Requirements)? | Menus & Screens, World Map & Regions | Their next revision |
+| 9 | Should the player see the rival's race and crest before a level starts (UI Requirements)? There is no level start panel (World Map & Regions rule 8, decided 2026-11-29); the question is held as World Map & Regions Open Question 7 | World Map & Regions (game-designer, ux-designer) | Before the UAT-2 build |

@@ -177,3 +177,7 @@ Reviewed-Content-Hash: design/gdd/reviews/menus-screens-review-log.md af15ca24fc
 ## Revision — 2026-12-02 (no verdict change: Approved)
 User decisions 2026-12-02, applied by session 53 and verified (re-reviews-4/a11y-verification.md; Menus spec reviewer): pause_dim 45%% (range 35-47%%); hover: no control has a hover state; overlay_closed(kind) raised from UAT-1 for World Map and Collection, 'open or waiting' via message_pending(); a message box over a live level keeps the HUD rules of Pause; the confirmation box puts No where the opening button was (buttons stacked), lone World Map button secondary; text and contrast rules aligned with design/accessibility-requirements.md.
 Receipt note: not re-stamped; the file changed after its last review, so the next /design-review runs in full.
+
+## Revision — 2026-12-02, after /review-all-gdds (no verdict change: Approved)
+Edits from design/gdd/gdd-cross-review-2026-12-02.md, all user-approved: the scenario fixes (a queued save error withdrawn after a later successful save; Save rule 10 checks after the last migration step; World Map sequences freeze in background) and mechanical consistency fixes (140 edits), and the Green Vale split (region 1 Green Vale = gv-01-03, region 2 Forest = gv-04-05; 109 edits) where they touch this document. Both changesets were verified by focused Fable checks (verdicts and the three fixes they asked for in that report, "Post-fix verification").
+Receipt note: not re-stamped; the file changed after its last review, so the next /design-review runs in full.

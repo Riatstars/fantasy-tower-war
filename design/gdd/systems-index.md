@@ -2,7 +2,7 @@
 
 > **Status**: Draft
 > **Created**: 2026-11-21
-> **Last Updated**: 2026-11-22
+> **Last Updated**: 2026-12-02
 > **Source Concept**: design/gdd/game-concept.md (and design/game-brief.md)
 
 ---
@@ -62,14 +62,14 @@ Brief paragraph per system (balanced density):
 
 | # | System Name | Category | Priority | Status | Design Doc | Depends On |
 |---|-------------|----------|----------|--------|------------|------------|
-| 1 | Troop Generation | Gameplay | MVP | Approved | design/gdd/troop-generation.md | Keep Levels (level input; cycle resolved by per-step order) |
+| 1 | Troop Generation | Gameplay | MVP | Approved | design/gdd/troop-generation.md | Keep Levels (level input; cycle resolved by per-step order), Campaign Level Data (data: each keep's starting owner and troops), Factions (soft, UAT-2: `GenerationModifiers`, unused in the UAT build) |
 | 2 | Screen Flow & Scene Manager (inferred) | Core | MVP | Approved | design/gdd/screen-flow-scene-manager.md | Touch & Mouse Input (soft), Save & Progress (soft: message events), Level HUD (soft: pause_pressed) |
-| 3 | Touch & Mouse Input | Core | MVP | Approved | design/gdd/touch-mouse-input.md | — |
+| 3 | Touch & Mouse Input | Core | MVP | Approved | design/gdd/touch-mouse-input.md | Rope Links (runtime, injected: the hit-test provider), Accessibility (soft, Alpha: `touch_radius_setting`) |
 | 4 | Save & Progress | Persistence | MVP | Approved (lean re-review 2026-11-29; 9 recommended items open) | design/gdd/save-progress.md | Campaign Level Data (soft: id validation), Stars & Rewards (soft: goal names for the load check) |
-| 5 | Keep Levels | Gameplay | MVP | Approved | design/gdd/keep-levels.md | Troop Generation, Campaign Level Data (soft), Factions (soft) |
-| 6 | Rope Links | Gameplay | MVP | Approved | design/gdd/rope-links.md | Keep Levels, Touch & Mouse Input, Troop Generation (soft), Troop Marching & Clashes (runtime callback) |
-| 7 | Troop Marching & Clashes | Gameplay | MVP | Approved | design/gdd/troop-marching-clashes.md | Rope Links, Keep Levels, Troop Generation |
-| 8 | Level State & Match Flow | Core | MVP | Approved | design/gdd/level-state-match-flow.md | Troop Marching & Clashes, Troop Generation, Rope Links, Screen Flow & Scene Manager, Save & Progress, Keep Levels (soft), Campaign Level Data (soft: level record contract) |
+| 5 | Keep Levels | Gameplay | MVP | Approved | design/gdd/keep-levels.md | Troop Generation, Campaign Level Data (soft), Factions (soft), Troop Marching & Clashes (soft: `keep_captured`) |
+| 6 | Rope Links | Gameplay | MVP | Approved | design/gdd/rope-links.md | Keep Levels, Touch & Mouse Input, Troop Generation (soft), Troop Marching & Clashes (runtime callback), Level State & Match Flow (initialisation, match state) |
+| 7 | Troop Marching & Clashes | Gameplay | MVP | Approved | design/gdd/troop-marching-clashes.md | Rope Links, Keep Levels, Troop Generation, Touch & Mouse Input (soft: `keep_hit_radius`, invariant I2) |
+| 8 | Level State & Match Flow | Core | MVP | Approved | design/gdd/level-state-match-flow.md | Troop Marching & Clashes, Troop Generation, Rope Links, Screen Flow & Scene Manager, Save & Progress, Keep Levels (soft), Campaign Level Data (soft: level record contract), Stars & Rewards (UAT-2: `score_win`), Factions (soft, UAT-2: `race_of`) |
 | 9 | Rival AI | Gameplay | MVP | Approved | design/gdd/rival-ai.md | Rope Links, Troop Marching & Clashes, Troop Generation, Keep Levels, Level State & Match Flow, Campaign Level Data (soft: think, aggro, rival.seed per level) |
 | 10 | Campaign Level Data | Progression | MVP | Approved (lean re-review 2026-11-29; 8 recommended items open) | design/gdd/campaign-level-data.md | Keep Levels, Rival AI, Level State & Match Flow, Save & Progress (id registration), Touch & Mouse Input (invariant I2), Rope Links (invariant R3), Troop Marching & Clashes (soft: speed_min, keep id order), Troop Generation (soft: troop_cap), Level HUD (soft: band sizes for B6), Unit Roster & Stats (soft, UAT-2: speed_min) |
 | 11 | World Map & Regions | Progression | MVP | Approved (lean re-review 2026-11-29; 8 recommended items open) | design/gdd/world-map-regions.md | Campaign Level Data, Save & Progress, Screen Flow & Scene Manager, Touch & Mouse Input (soft) |
@@ -78,7 +78,7 @@ Brief paragraph per system (balanced density):
 | 14 | Settings (inferred) | Persistence | Vertical Slice | Not Started | — | Save & Progress (settings file, Delete progress) |
 | 15 | Currencies & Economy | Economy | MVP | Approved (lean re-review 2026-11-26; 10 recommended items open; UX: the collection and upgrade screens' specs cover its UI) | design/gdd/currencies-economy.md | Save & Progress, Campaign Level Data (soft: ids, region order, level counts), Factions (soft: which races cost diamonds), Unit Roster & Stats (soft: unit tier) |
 | 16 | Audio | Audio | Vertical Slice | Not Started | — | Settings |
-| 17 | Stars & Rewards | Progression | MVP | Approved | design/gdd/stars-rewards.md | Level State & Match Flow, Troop Marching & Clashes (`keep_captured`), Campaign Level Data (`stars.time`), Currencies & Economy (provisional: amounts), World Map & Regions, Save & Progress |
+| 17 | Stars & Rewards | Progression | MVP | Approved | design/gdd/stars-rewards.md | Level State & Match Flow, Troop Marching & Clashes (`keep_captured`), Campaign Level Data (`stars.time`), Currencies & Economy (amounts), World Map & Regions, Save & Progress |
 | 18 | Feedback & Juice | UI | Vertical Slice | Not Started | — | Troop Marching & Clashes, Keep Levels, Rope Links, Audio |
 | 19 | Tutorial & Onboarding | Meta | Vertical Slice | Not Started | — | Touch & Mouse Input, Rope Links, Level HUD, Campaign Level Data, Save & Progress (soft: first-run flag) |
 | 20 | Mobile Platform Integration | Meta | Vertical Slice | Not Started | — | Screen Flow & Scene Manager, Save & Progress, Settings |
@@ -123,7 +123,7 @@ build after UAT), online versus, cloud save and accounts.
 | **Alpha** | All features present in rough form. Complete mechanical scope, placeholder content OK. | Alpha milestone | Design THIRD |
 | **Full Vision** | Polish, edge cases, nice-to-haves, and content-complete features. | Beta / Release | Design as needed |
 
-Tier counts: MVP 20 · Vertical Slice 5 · Alpha 3 · Full Vision 0 (re-tiered 2026-11-22: Currencies & Economy, Stars & Rewards, Unit Roster & Stats, Factions, Unit Cards & Upgrades, Faction Collection & Unlocks and Collection & Upgrade Screens moved into MVP for the UAT build). The Full Vision tier holds
+Tier counts: MVP 20 · Vertical Slice 5 · Alpha 4 · Full Vision 0 (re-tiered 2026-11-22: Currencies & Economy, Stars & Rewards, Unit Roster & Stats, Factions, Unit Cards & Upgrades, Faction Collection & Unlocks and Collection & Upgrade Screens moved into MVP for the UAT build). The Full Vision tier holds
 content volume (5 regions × 10 levels, 5 races), not additional systems.
 
 Review gates: TD-SYSTEM-BOUNDARY, PR-SCOPE and CD-SYSTEMS were skipped (review mode: lean).
@@ -250,9 +250,9 @@ defines the `UnitStats` contract that Unit Roster (order 9) fills in.
 
 - ~~How are diamonds earned without in-app purchases?~~ Decided 2026-11-22: a fixed reward per conquered region. Amounts are the Currencies & Economy GDD's.
 - ~~How is gold split between unit card upgrades and god power upgrades?~~ In the UAT build gold upgrades cards only; god powers come after UAT, so the split is decided then.
-- Does the rival pick a race? One rival race per region? (Factions)
-- Are the 5 races (human, beast, elf, spirit, dragon) all in the UAT build, and what is the unlock
-  order and cost of each? (Factions, Faction Collection & Unlocks)
+- ~~Does the rival pick a race? One rival race per region?~~ Decided 2026-11-25: one rival race per region, and a level may override it (Factions rule 8).
+- ~~Are the 5 races (human, beast, elf, spirit, dragon) all in the UAT build, and what is the unlock
+  order and cost of each?~~ Decided 2026-11-22 and 2026-11-25: the UAT build ships two races, the human (owned from the first launch) and the beast (unlocked with diamonds, priced by Currencies & Economy's `race_unlock_cost`); the other three are data Factions schedules later (Unit Roster & Stats rule 7; Factions rule 11).
 
 ---
 

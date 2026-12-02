@@ -79,19 +79,20 @@ Sizes are in logical px on the 720 × 1,280 frame (about 0.09 mm per px on a pho
  |     ~ ~ ~ fog r5 ~ ~ ~                         |
  |                    ~ ~ fog r4 ~ ~              |
  |   ~ ~ fog r3 ~ ~                               |
- |                                                |
- |          ~ ~ ~ fog r2 ~ ~ ~                    |
- |            [ More to come ]                    |   at r2's banner_anchor, once gv's sequence has ended or been skipped
- |                                                |
- |   ===== GREEN VALE (region 1) =====            |
- |                          ,------------------.  |
- |      (o) gv-05           | Beat Crossroads  |  |   T: the hint tag, above a tapped locked node
- |                          `--------v---------'  |      (names the current node, gv-03)
- |                               (o) gv-04        |   Locked: dim, nameless
- |            (@) gv-03                           |   @ = current node, gold pulse
- |            Crossroads                          |
- |  [#] gv-02                                     |   [#] = Beaten: blue banner
- |   ***  The Ford                                |   *** = held stars (UAT-2)
+ |     [ More to come ]                           |   at r3's banner_anchor, once r2's sequence has ended or been skipped
+ |                                                |      (drawn here for its position only: r2 is not conquered in this frame)
+ |   ===== FOREST (region 2, placeholder) =====   |   clear once the Green Vale's sequence and r2's fog clear have played
+ |           ,------------------.                 |
+ |           | Beat Twin Hills  |                 |   T: the hint tag, above a tapped locked node
+ |           `--------v---------'                 |      (names the current node, gv-04)
+ |               (o) gv-05                        |   Locked: dim, nameless
+ |                               (@) gv-04        |   @ = current node, gold pulse
+ |                               Twin Hills       |
+ |   ===== GREEN VALE (region 1) =====            |   conquered: blue and gold
+ |            [#] gv-03                           |   [#] = Beaten: blue banner
+ |             ***  Crossroads                    |   *** = held stars (UAT-2)
+ |  [#] gv-02                                     |
+ |   ***  The Ford                                |
  |                                                |
  |        [#] gv-01 ((outline))                   |   outline = the node the player came from
  |         ***  First Field                       |   (names: Campaign Level Data placeholders)
@@ -100,7 +101,7 @@ Sizes are in logical px on the 720 × 1,280 frame (about 0.09 mm per px on a pho
  +------------------------------------------------+ 1280
 ```
 
-The level names and node positions in the wireframe are placeholders (only "Crossroads" for gv-03 comes from Campaign Level Data). Real positions come from the level data.
+The level names, region 2's name and the node positions in the wireframe are placeholders. Real positions come from the level data: the Green Vale's three nodes sit in its area and gv-04 and gv-05 in region 2's (Campaign Level Data rule 12, decided 2026-12-02). On a fresh map region 2 is fog and draws neither node.
 
 ### Layout Zones
 
@@ -166,9 +167,9 @@ Rank 1 is the only element that moves while the map is at rest, so the eye goes 
 
 | Variant | Trigger | What the map shows |
 |---|---|---|
-| **Fresh** (empty state) | No results | gv-01 lit and named, pulsing, with the outline stacked on it; gv-02…05 dim and nameless; r2–r5 plain fog; no "More to come" |
+| **Fresh** (empty state) | No results | gv-01 lit and named, pulsing, with the outline stacked on it; gv-02 and gv-03 dim and nameless; r2–r5 plain fog (gv-04 and gv-05 are not drawn under r2's fog); no "More to come" |
 | **Mid-region** | Some levels beaten | Banners on the beaten nodes; the pulse on the next one; the outline on the node the player came from |
-| **Region conquered** | Every level in the region beaten and celebrated | The region painted blue and gold, banners on every node. In UAT-1 there is **no pulse anywhere** (no current node), and "More to come" on r2 answers "what next?" |
+| **Region conquered** | Every level in the region beaten and celebrated | The region painted blue and gold, banners on every node. After the Green Vale, region 2's fog has cleared and the pulse is on gv-04. After region 2, the last region with levels in the UAT builds, there is **no pulse anywhere** (no current node), and "More to come" on r3 answers "what next?" |
 | **All beaten** (later builds) | Every level beaten | No pulse; the outline on the last node touched. Every node is replayable |
 | **Replay** | Tap a Beaten node | Same as Unlocked: it opens the level. The node keeps its banner whatever the result |
 | **Dropped level** (shipped build) | A level failed to load | No node is drawn for it; `next` skips it. If the dropped level is the region's first, the lowest loaded level counts as first (GDD F1, F2) |
@@ -287,7 +288,7 @@ Keyboard and gamepad are not supported (Platform Target), so their blocks are dr
 **Touch**
 - [x] All touch targets at least 96 logical px on the short side (Touch I1): the smallest is 96 px
 - [x] Swipe gestures don't conflict with system swipes: the map uses no swipes, and the system Back swipe is ignored like Back
-- [x] Every action works one-handed in portrait. The UAT-1 nodes sit in the lower half, and Collection is at the thumb. Top-of-map reach for regions 2–5 is Open Question 7
+- [x] Every action works one-handed in portrait. The Green Vale's three nodes sit in the lower third and region 2's two in the middle band, none above y 500 (provisional until the map art; checked in the art pass), and Collection is at the thumb. Top-of-map reach for regions 3–5 is Open Question 7
 - [x] Long-press: none. A held press released inside the circle is a tap, and released outside it is cancelled (Interaction Map)
 
 ---
@@ -329,11 +330,11 @@ Evidence: **[UI]** items need a retained screenshot in `production/qa/evidence/`
 - [ ] **Performance:** with 50 levels of test data, the map's derive-and-draw takes under 16 ms on the minimum phone (the figure is provisional until Technical Setup names that phone), so the map is fully drawn before the transition cover fades and never shows a partly drawn frame.
 - [ ] **Navigation:** tapping an Unlocked node opens that level after one cover fade. From that level, Quit → Yes returns to the map with that node outlined from the first visible frame.
 - [ ] **Navigation (UAT-2):** the Collection button opens the Collection, and its Back returns to the map. Back and Esc on the map do nothing.
-- [ ] **Empty state [UI]:** a fresh profile shows gv-01 lit, named, pulsing and outlined; gv-02…05 dim with no names; r2–r5 as plain fog; no "More to come"; no buttons in UAT-1.
+- [ ] **Empty state [UI]:** a fresh profile shows gv-01 lit, named, pulsing and outlined; gv-02 and gv-03 dim with no names; r2–r5 as plain fog with no nodes; no "More to come"; no buttons in UAT-1.
 - [ ] **Core purpose [UI]:** after beating gv-02 and returning, within 1 s of the cover clearing, gv-02 shows a banner and the outline, gv-03 is lit, named and pulsing, and nothing else on the map moves.
-- [ ] **Locked tap:** with gv-01 and gv-02 beaten (so gv-03, Crossroads, is the current node), tapping gv-04 shakes it once and shows "Beat Crossroads first" above it for 2.0 s; a tap on gv-03 during that time opens gv-03 at once.
+- [ ] **Locked tap:** with gv-01 beaten (so gv-02, The Ford, is the current node), tapping gv-03 shakes it once and shows "Beat The Ford first" above it for 2.0 s; a tap on gv-02 during that time opens gv-02 at once. A tap on region 2's fog, where gv-04 will appear, does nothing.
 - [ ] **Hint placement:** a Locked node with its centre within 140 px of the safe area's top shows its hint below it, fully on screen and clear of the Settings corner.
-- [ ] **Conquest [UI]:** beating gv-05 returns to the map and plays the sequence. A tap 0.5 s in jumps to its final frame and does not open any node; afterwards gv is painted blue and gold, with "More to come" on r2 only. The Settings and Collection buttons are not drawn while it plays.
+- [ ] **Conquest [UI]:** beating gv-03 returns to the map and plays the Green Vale's sequence, then region 2's fog clear. A tap 0.5 s in jumps to the sequence's final frame, a second tap ends the clear, and neither opens a node; afterwards gv is painted blue and gold, r2 is clear with gv-04 lit, named and pulsing and gv-05 dim, and no "More to come" shows. Beating gv-05 plays region 2's sequence with no fog clear; afterwards gv and r2 are painted, nothing pulses, and "More to come" shows on r3 only. The Settings and Collection buttons are not drawn while either plays.
 - [ ] **Diamond line (UAT-2) [UI]:** the first conquest of gv shows a diamond line with the amount `conquest_reward(gv)` returns. A replayed sequence (app killed before the record) shows it again, and the wallet gains it only once.
 - [ ] **Collection mark (UAT-2) [UI]:** with an affordable, unseen race, the button shows the gem mark right after the conquest record, and it does not loop. With none, there is no mark.
 - [ ] **Error state:** with Save set to fail its next write, the "could not be saved" box appears over the map only after the sequence (and its fog clear) has ended, and map input is blocked until Continue.
@@ -354,6 +355,6 @@ Evidence: **[UI]** items need a retained screenshot in `production/qa/evidence/`
 | 4 | Closed (2026-11-29): no start panel; a node tap opens the level (World Map GDD rule 8). The rival-race request moved to World Map GDD Open Question 7 | — | — |
 | 5 | Closed (2026-11-29): the World Map GDD now states the Collection button hides during sequences and that a waiting region is drawn Open (rule 6, AC19) | — | — |
 | 6 | Closed (2026-11-29): Campaign Level Data B5 adopts the 104 px spacing, the no-node zones and the name-tag overlap warning as B5c–B5e, with a fixed tag box (180 px × 2 lines, top edge 68 px below the node's centre). The region-area check left the loader for the art pass | — | — |
-| 7 | One-handed reach for nodes near the top once regions 2–5 have levels (with GDD OQ5, readability of a fixed map) | game-designer | Before region 2 content |
+| 7 | One-handed reach for nodes near the top once regions 3–5 have levels (with GDD OQ5, readability of a fixed map). Region 2's two nodes are placed in the middle band (the Touch checklist, 2026-12-02) | game-designer | Before region 3 content |
 | 8 | Linked spec not yet written: `design/ux/settings.md`. `design/ux/collection.md` and `design/ux/menus.md` exist; the held-star icons are shared with the Win overlay's star row (`design/ux/menus.md`) | ux-designer | Pre-Production |
 | 9 | Five new patterns for the interaction pattern library: map node, attention pulse, pointer tag, attention badge, inert marker | ux-designer (`/ux-design patterns`) | Pre-Production |

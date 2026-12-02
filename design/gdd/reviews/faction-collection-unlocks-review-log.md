@@ -27,3 +27,7 @@ Reviewed-Content-Hash: design/gdd/save-progress.md fb39f39f63d1004f1eeaa697f4784
 Reviewed-Content-Hash: design/gdd/unit-cards-upgrades.md 799ce20212d97d81e979687c487582b6b2714ae8
 Reviewed-Content-Hash: design/gdd/world-map-regions.md 79d004a7067254037a4eda0d63a994b3bfaa2087
 Reviewed-Content-Hash: design/gdd/game-concept.md 936cf985fc96e306679c0fef7894f898eb4f728c
+
+## Revision — 2026-12-02, after /review-all-gdds (no verdict change: Approved)
+Edits from design/gdd/gdd-cross-review-2026-12-02.md, all user-approved: the scenario fixes (a queued save error withdrawn after a later successful save; Save rule 10 checks after the last migration step; World Map sequences freeze in background) and mechanical consistency fixes (140 edits), and the Green Vale split (region 1 Green Vale = gv-01-03, region 2 Forest = gv-04-05; 109 edits) where they touch this document. Both changesets were verified by focused Fable checks (verdicts and the three fixes they asked for in that report, "Post-fix verification").
+Receipt note: not re-stamped; the file changed after its last review, so the next /design-review runs in full.

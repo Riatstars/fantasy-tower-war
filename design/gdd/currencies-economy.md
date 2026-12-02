@@ -1,6 +1,6 @@
 # Currencies & Economy
 
-> **Status**: In Design
+> **Status**: Approved (lean re-review 2026-11-26; see its review log)
 > **Author**: the player + Claude (design-system, lean)
 > **Last Updated**: 2026-11-25
 > **Last Verified**: 2026-11-25
@@ -113,18 +113,18 @@ The level_gold_max formula is defined as:
 | win_gold | int | 0–200 | calculated (F2) | Gold per win |
 | loaded levels | list | 0–N per region | data file (Campaign Level Data) | The levels a region ships with |
 
-**Output Range:** `level_gold_max` is the most a level pays once: a first win that meets all three goals (Stars & Rewards' `win_payout` at its maximum). 0 to 6,200; Green Vale 310. After that the level pays `win_gold` per win, without limit. This is a design check, not runtime code.
-**Example:** Green Vale, 5 levels: 5 × 310 = 1,550 (1,500 star gold, paid once, and 50 from the five first wins).
+**Output Range:** `level_gold_max` is the most a level pays once: a first win that meets all three goals (Stars & Rewards' `win_payout` at its maximum). 0 to 6,200; Green Vale 310, region 2 465. After that the level pays `win_gold` per win, without limit. This is a design check, not runtime code.
+**Example:** Green Vale, 3 levels: 3 × 310 = 930 (900 star gold, paid once, and 30 from the three first wins). Region 2, 2 levels: 2 × 465 = 930 (900 and 30). The UAT build: 1,860.
 
-**Campaign totals** (regions 2–5 have no levels yet; 5 levels each is assumed and provisional):
+**Campaign totals** (regions 1 and 2 as shipped since 2026-12-02; regions 3–5 have no levels yet, and 5 levels each is assumed and provisional):
 
 | Region `order` | `star_gold` | `level_gold_max` | `region_gold_max` | Running total |
 |---|---|---|---|---|
-| 1 (Green Vale) | 100 | 310 | 1,550 | 1,550 |
-| 2 | 150 | 465 | 2,325 | 3,875 |
-| 3 | 200 | 620 | 3,100 | 6,975 |
-| 4 | 250 | 775 | 3,875 | 10,850 |
-| 5 | 300 | 930 | 4,650 | 15,500 |
+| 1 (Green Vale, 3 levels) | 100 | 310 | 930 | 930 |
+| 2 (2 levels) | 150 | 465 | 930 | 1,860 |
+| 3 | 200 | 620 | 3,100 | 4,960 |
+| 4 | 250 | 775 | 3,875 | 8,835 |
+| 5 | 300 | 930 | 4,650 | 13,485 |
 
 ### F4. Diamond income
 
@@ -138,7 +138,7 @@ The diamonds_available formula is defined as:
 | region_diamonds | int | 1–1,000; default 50 | data file | Diamonds for a region's first conquest; one value for every region (the player's decision, 2026-11-22: a fixed reward). `region_diamonds(region_id)` returns it |
 | regions_with_levels | int | 0–5 | calculated (Campaign Level Data) | The number of regions with at least one loaded level; only such a region can be conquered (World Map & Regions F2) |
 
-**Output Range:** 0 to 5,000. UAT build with the Green Vale only: 50. All five regions: 250. A design check, not runtime code.
+**Output Range:** 0 to 5,000. UAT build (the Green Vale and region 2 hold levels, 2026-12-02): 100. All five regions: 250. A design check, not runtime code.
 **Example:** two regions with levels → 2 × 50 = 100.
 
 ### F5. Card upgrade cost
@@ -181,7 +181,7 @@ The race_unlock_cost formula is defined as:
 | race_id | id | a `diamonds` race | data file (Factions) | A `starter` race has no price |
 
 **Output Range:** 1 to 1,000. A `starter` race, or an id that is not a loaded race, has no price: the lookup returns none. The elf, the spirit and the dragon get a price when they are added as data (Factions rule 2); E5 must hold when they are.
-**Example:** `race_unlock_cost(beast)` = 50. Conquering the Green Vale pays 50, so the beast can be unlocked in a UAT build with one playable region (this answers Factions Open Question 6).
+**Example:** `race_unlock_cost(beast)` = 50. Conquering the Green Vale pays 50, so the beast can be unlocked after the UAT build's third level, with region 2's two levels still unbeaten (decided 2026-12-02, cross-GDD review B1; this answers Factions Open Question 6). Region 2 pays 50 more, which no race in the UAT build costs.
 
 ### Invariants
 
@@ -190,29 +190,29 @@ The loader checks these at game start (rule 11).
 - **E1, the farm guard.** `win_gold(level) ≤ star_gold(level) / 10` for every level, so 30 replay wins pay no more than one level's three stars (Stars & Rewards F4, `replay_ratio ≥ 30`). It holds by construction while `replay_percent ≤ 10`. A `replay_percent` above 10 also breaches E3 (its range); E1 stays its own check in case that range is ever widened.
 - **E2, the first upgrade.** `star_gold(first level) + win_gold(first level) ≥` the cheapest `card_upgrade_cost` (a tier 1 card to level 2): a first win with only the win goal buys one upgrade. Defaults: 110 ≥ 100.
 - **E3, whole and ordered.** Every amount and price is a whole number inside its range; every `card_upgrade_cost` is 1 or more; `region_star_gold`, `card_cost` and `tier_cost_percent` never fall from one entry to the next.
-- **E4, under the cap.** The sum of `region_gold_max` over the campaign is at most `balance_cap / 2`, `diamonds_available ≤ balance_cap`, and no single cost is above `balance_cap`. Defaults: 15,500 ≤ 499,999.
-- **E5, every race can be earned.** Every loaded `diamonds` race has a `race_cost`, and the sum of those costs is at most `diamonds_available`. Nothing is sold for money in the UAT build, so a race the campaign cannot pay for would stay locked for ever. Defaults: 50 ≤ 50.
+- **E4, under the cap.** The sum of `region_gold_max` over the campaign is at most `balance_cap / 2`, `diamonds_available ≤ balance_cap`, and no single cost is above `balance_cap`. Defaults: 13,485 ≤ 499,999 (the provisional campaign of F3; 1,860 as shipped).
+- **E5, every race can be earned.** Every loaded `diamonds` race has a `race_cost`, and the sum of those costs is at most `diamonds_available`. Nothing is sold for money in the UAT build, so a race the campaign cannot pay for would stay locked for ever. Defaults: 50 ≤ 100 (two regions with levels, one `diamonds` race).
 
-### Pace check: the Green Vale
+### Pace check: the UAT build (the Green Vale and region 2)
 
-Five levels, human cards only (three cards), default values. Every upgrade bought is the cheapest one open.
+Five levels (three at 100 / 10, two at 150 / 15; revised 2026-12-02), human cards only (three cards), default values. Every upgrade bought is the cheapest one open.
 
 | Result on every level | Gold earned | Bought | Left | Upgrades |
 |---|---|---|---|---|
-| Win goal only (1 star) | 5 × 110 = 550 | three cards to level 2 (100 + 125 + 150 = 375) | 175 | 3 |
-| Two goals (2 stars) | 5 × 210 = 1,050 | three cards to level 2 (375), soldier and rider to level 3 (200 + 250) | 225 | 5 |
-| All goals (3 stars) | 5 × 310 = 1,550 | three cards to level 3 (375 + 750), soldier to level 4 (400) | 25 | 7 |
+| Win goal only (1 star) | 3 × 110 + 2 × 165 = 660 | three cards to level 2 (100 + 125 + 150 = 375), soldier to level 3 (200) | 85 | 4 |
+| Two goals (2 stars) | 3 × 210 + 2 × 315 = 1,260 | three cards to level 3 (375 + 750) | 135 | 6 |
+| All goals (3 stars) | 3 × 310 + 2 × 465 = 1,860 | three cards to level 3 (375 + 750), soldier to level 4 (400) | 335 | 7 |
 
-Three to seven upgrades in five levels: about one per level won, the target, and a little under it for a player who only just wins. The conquest pays 50 diamonds, which unlocks the beast; its three cards then open at 100, 125 and 150.
+Four to seven upgrades in five levels: about one per level won, the target. **The first conquest** comes after gv-03, with 330, 630 or 930 gold earned so far. It pays 50 diamonds, which unlocks the beast; its three cards then open at 100, 125 and 150 (375). Region 2's two levels pay 330, 630 or 930 more, so a player who takes the beast can open all three of its cards from region 2's gold at two stars or better, and one first win of gv-04 at three stars (465) pays for all three. **The second conquest** pays 50 diamonds that no UAT race costs: they stay in the wallet (decided 2026-12-02).
 
-**Later regions** (provisional, 5 levels each): through region 4 the campaign has paid 10,850 gold at most, against 11,250 to take the six UAT cards to the top; the full campaign pays 15,500 against 28,125 for fifteen cards. A player cannot max every card from star gold alone, which keeps the choice of what to upgrade alive to the end; replay gold and the sinks added after UAT cover the rest.
+**Later regions** (provisional, 5 levels each in regions 3–5): the two shipped regions pay 1,860 gold at most, against 5,625 to take one race's three cards to the top and 11,250 for the six UAT cards; through region 4 the campaign would pay 8,835, and the full campaign 13,485 against 28,125 for fifteen cards. A player cannot max every card from star gold alone, which keeps the choice of what to upgrade alive to the end; replay gold and the sinks added after UAT cover the rest.
 
 ### Loops and choices
 
 - **The growth loop is intended.** Stronger cards win levels faster and cleaner, which earns the time and no-keep-lost stars, which pay more gold. Three things damp it: each goal pays once per level, so star gold is finite; a card's cost grows eightfold from its first upgrade to its last while a star's gold only triples from region 1 to region 5; and card stats stop at Unit Roster & Stats' bounds (U2–U4).
 - **Replay farming is bounded, not removed.** `win_gold` is the one unlimited source. At about 2 minutes a win, E1 makes an hour of replays worth one level's three stars.
 - **The cheapest upgrade is usually the best buy.** Doubling costs push the player to raise cards evenly, and the soldier card is both the cheapest and the one most keeps send. Whether that makes the choice too easy depends on what a card level gives each tier, which is Unit Cards & Upgrades' to balance; `tier_cost_percent` is the price lever if the soldier card dominates (Open Question 2).
-- **Every source has a sink and every sink a source.** Gold: stars and wins in, card upgrades out. Diamonds: regions in, races out. With one region and one rare race the diamond economy is a single purchase in the UAT build; it becomes a choice of order when more races ship.
+- **Every source has a sink and every sink a source.** Gold: stars and wins in, card upgrades out. Diamonds: regions in, races out. With two regions and one rare race the diamond economy is a single purchase in the UAT build, made with two levels still unbeaten; the second region's 50 diamonds have no sink until another race ships (accepted 2026-12-02). It becomes a choice of order when more races ship.
 
 ## Edge Cases
 
@@ -223,7 +223,7 @@ Three to seven upgrades in five levels: about one per level won, the target, and
 - **If a spend asks for more than the balance**: refused as `short`; nothing changes and no event is raised. The buyer shows why (UI Requirements).
 - **If a spend asks for exactly the balance**: ok; the balance is 0.
 - **If two purchases are asked in the same frame** (a double tap): each `spend_currency` is answered in order from the totals as they then stand. The second is refused as `short` when the first left too little. When the balance covers both, both are spent; whether the second purchase is still valid (the card is now at its top level, the race is now owned) is the buyer's check before it spends (rule 9).
-- **If an add would pass `balance_cap`**: only the part that fits is added, the rest is lost and logged, and `currency_changed` carries the amount really added. When nothing fits (the balance is at the cap) the call returns ok and no event is raised. At default values the cap cannot be reached by star gold (15,500 at most) and replay gold would need over 30,000 wins.
+- **If an add would pass `balance_cap`**: only the part that fits is added, the rest is lost and logged, and `currency_changed` carries the amount really added. When nothing fits (the balance is at the cap) the call returns ok and no event is raised. At default values the cap cannot be reached by star gold (13,485 at most) and replay gold would need over 30,000 wins.
 
 **Saving**
 - **If the app closes after a spend and before the frame's flush**: neither the spend nor the purchase was written. On the next launch the currency is back and the purchase is not there (rule 9).
@@ -248,7 +248,7 @@ Three to seven upgrades in five levels: about one per level won, the target, and
 **Play**
 - **If a win pays gold and a conquest pays diamonds from the same level**: they are two adds at two moments (the win is scored in the match; the conquest is recorded after the map's conquest sequence), each written by its own flush. If the app closes between them, the map shows the sequence on the next open and the diamonds are paid then (World Map & Regions rule 6).
 - **If every card is at its top level**: gold still arrives and has nothing to buy until a new race or a later sink exists. The counter stays visible.
-- **If every `diamonds` race is owned**: any diamonds left stay in the wallet. In the UAT build the beast costs exactly what the one region pays, so the balance is 0.
+- **If every `diamonds` race is owned**: any diamonds left stay in the wallet. In the UAT build the two regions pay 100 and the beast costs 50, so 50 diamonds stay in the wallet once both regions are conquered (decided 2026-12-02). The counter keeps showing them.
 - **Degenerate strategy, replay farming**: a level can be replayed for `win_gold` without limit. It is accepted and bounded by E1 (30 replay wins for one level's three stars); the furthest level won pays the most, so farming also practises the hardest level. If playtests show farming replacing progress, `replay_percent` goes down (0 turns replay gold off).
 
 ## Dependencies
@@ -259,17 +259,17 @@ Three to seven upgrades in five levels: about one per level won, the target, and
 |--------|-------------|-----------|------------------------|--------|
 | Save & Progress | Hard | both | Storage for the `wallet` block (stored as reported), the end-of-frame flush, one migration step, Delete progress and `profile_reset` | Approved; it already expects this block (its rules 3 and 9) |
 | Campaign Level Data | Soft (data) | in | Level and region ids, each level's region and the region's `order`; the counts behind F3 and F4 | Approved. Without it the lookups return none |
-| Factions | Soft (data) | in | Which loaded races are `diamonds` races (E5) | In Design (session 39) |
+| Factions | Soft (data) | in | Which loaded races are `diamonds` races (E5) | Approved |
 | Unit Roster & Stats | Soft (data) | in | Each unit kind's id and tier, which pick a card's `tier_cost_percent` (F5) | Approved |
 
 ### Depended on by (downstream)
 
 | System | Hard / Soft | Direction | What it needs from this system | Status |
 |--------|-------------|-----------|--------------------------------|--------|
-| Stars & Rewards | Hard | in | `add_currency`; `star_gold`, `win_gold`, `region_diamonds`; E1 | In Design (session 01); amounts sent 2026-11-25 |
-| Unit Cards & Upgrades | Hard | in | `card_upgrade_cost`, `can_afford`, `spend_currency(gold, …)` | In design (session bb). Decided there 2026-11-25: 5 card levels, cost by level and tier, card id = unit kind id; the rest is **provisional** |
-| Faction Collection & Unlocks | Hard | in | `race_unlock_cost`, `can_afford`, `spend_currency(diamonds, …)` | Not started: **provisional** |
-| Collection & Upgrade Screens | Hard | out | `balance`, `currency_changed`, the cost lookups | Designed 2026-11-26, pending review |
+| Stars & Rewards | Hard | in | `add_currency`; `star_gold`, `win_gold`, `region_diamonds`; E1 | Approved; amounts sent 2026-11-25 |
+| Unit Cards & Upgrades | Hard | in | `card_upgrade_cost`, `can_afford`, `spend_currency(gold, …)` | Approved (5 card levels, cost by level and tier, card id = unit kind id) |
+| Faction Collection & Unlocks | Hard | in | `race_unlock_cost`, `can_afford`, `spend_currency(diamonds, …)` | Approved |
+| Collection & Upgrade Screens | Hard | out | `balance`, `currency_changed`, the cost lookups | Approved |
 | World Map & Regions, Menus & Screens | Soft | out | `balance` and `currency_changed` for a counter, if they show one | Approved; no counter in UAT-1 |
 | God & Goddess Powers | Soft | in | A gold sink | After UAT |
 
@@ -324,7 +324,7 @@ The layouts are Collection & Upgrade Screens' and the Win overlay's; this GDD fi
 | Storage (the block is stored as reported), flush, migration, validation, Delete progress | `save-progress.md` | Rules 3, 5, 6, 7, 9, 10, 11 | Storage contract |
 | When gold and diamonds are paid; the goals; the old-save re-score | `stars-rewards.md` | Rules 6, 7, 10; F3 `win_payout`; F4 `replay_ratio` | Caller of `add_currency`; reader of the amounts |
 | Which races are bought with diamonds | `factions.md` | Rules 1, 2, 11; Open Question 6 | Data read; price owned here |
-| Level and region ids, region `order`, level counts | `campaign-level-data.md` | Rules 1, 12; the Green Vale content table | Data read |
+| Level and region ids, region `order`, level counts | `campaign-level-data.md` | Rules 1, 12; the content table (the Green Vale and region 2) | Data read |
 | A region with no levels cannot be conquered; the conquest record | `world-map-regions.md` | F2; rule 6; Open Question 6 | Rule this GDD relies on |
 | Card upgrades stop at the stat bounds | `unit-roster-stats.md` | Rule 10; U2–U4 | Limit on the gold sink |
 | Rewards never show only as a number; a level lasts 2–3 minutes | `game-concept.md` | Pillars 2 and 3; Decisions (diamonds) | Design constraint |
@@ -349,10 +349,10 @@ The layouts are Collection & Upgrade Screens' and the Win overlay's; this GDD fi
 - **AC10 [Logic] (double tap)**: GIVEN a gold balance of 150, WHEN `spend_currency(gold, 100)` is called twice in one frame, THEN the first returns ok, the second returns refused with `short`, and the balance is 50.
 
 **Amounts and prices**
-- **AC11 [Logic] (rule 11; F2)**: GIVEN default data, THEN `star_gold` is 100 and `win_gold` is 10 for each of gv-01 to gv-05; and for a fixture level in a region of `order` 2, 3, 4 and 5 they are 150 / 15, 200 / 20, 250 / 25 and 300 / 30.
+- **AC11 [Logic] (rule 11; F2)**: GIVEN default data, THEN `star_gold` is 100 and `win_gold` is 10 for each of gv-01 to gv-03, and 150 and 15 for gv-04 and gv-05 (region 2); and for a fixture level in a region of `order` 3, 4 and 5 they are 200 / 20, 250 / 25 and 300 / 30.
 - **AC12 [Logic] (F2 boundaries)**: GIVEN `replay_percent` 0, THEN `win_gold` is 0 for every level; GIVEN `region_star_gold` of 5 for `order` 1, `card_cost[2]` of 5 (so E2 holds: 5 + 0 ≥ 5) and `replay_percent` 10, THEN `win_gold(gv-01)` is 0; GIVEN a fixture region of `order` 6 and the five default entries, THEN its levels' `star_gold` is 300 and the missing entry is logged.
-- **AC13 [Logic] (F3)**: GIVEN default data and the Green Vale's five levels, THEN `level_gold_max` is 310 for each and `region_gold_max(gv)` is 1,550.
-- **AC14 [Logic] (F4, F6)**: GIVEN default data and only the Green Vale holding levels, THEN `region_diamonds(gv)` is 50, `diamonds_available` is 50, `race_unlock_cost(beast)` is 50, and `race_unlock_cost(human)` and `race_unlock_cost` of an unknown id return none.
+- **AC13 [Logic] (F3)**: GIVEN default data and the shipped levels, THEN `level_gold_max` is 310 for each of gv-01 to gv-03 and `region_gold_max(gv)` is 930; it is 465 for gv-04 and gv-05 and `region_gold_max(r2)` is 930.
+- **AC14 [Logic] (F4, F6)**: GIVEN default data and the shipped campaign (the Green Vale and region 2 holding levels), THEN `region_diamonds(gv)` and `region_diamonds(r2)` are 50, `diamonds_available` is 100, `race_unlock_cost(beast)` is 50, and `race_unlock_cost(human)` and `race_unlock_cost` of an unknown id return none.
 - **AC15 [Logic] (F5)**: GIVEN default data and `card_level_max` 5, THEN `card_upgrade_cost` for `to_level` 2, 3, 4 and 5 is 100, 200, 400 and 800 for `human_t1` (sum 1,500), 125, 250, 500 and 1,000 for `human_t2` (sum 1,875) and 150, 300, 600 and 1,200 for `human_t3` (sum 2,250); the beast's three cards cost the same as the human card of their tier; and `to_level` 1, `to_level` 6 and an unknown card id return none.
 - **AC16 [Config] (E1–E5)**: GIVEN the shipped economy data file and the shipped campaign and race data, WHEN the game starts, THEN E1 to E5 all hold and no economy check is logged.
 - **AC17 [Logic] (E1–E5, each failing)**: GIVEN a fixture with `replay_percent` 11 (E3 and E1), or `card_cost[2]` 120 (E2: 110 < 120), or `card_cost` 100 then 90, or `tier_cost_percent` 100, 90, 150 (E3), or `balance_cap` 9,999 against a 15,500 campaign (E4), or `race_cost[beast]` 60 or absent with one region holding levels (E5), WHEN the loader runs in a development build, THEN it reports an error naming each breached invariant; WHEN it runs as a shipped build, THEN for each fixture every value in the table equals the baseline (`region_star_gold` 100 / 150 / 200 / 250 / 300, `replay_percent` 10, `region_diamonds` 50, `card_cost` 100 / 200 / 400 / 800, `tier_cost_percent` 100 / 125 / 150, `race_cost[beast]` 50, `balance_cap` 999,999), one log line per breached invariant names it (two for the `replay_percent` fixture, E3 then E1; one for each of the others), and E1 to E5 hold afterwards.
@@ -368,8 +368,8 @@ The layouts are Collection & Upgrade Screens' and the Win overlay's; this GDD fi
 
 **With the rest of the game**
 - **AC24 [Integration] (rule 3; E2; Stars & Rewards)**: GIVEN a fresh profile and default data, WHEN gv-01 is won for the first time meeting only the win goal, THEN the gold balance is 110 and `can_afford(gold, card_upgrade_cost(human_t1, 2))` is true; WHEN gv-01 is won again with no new goal, THEN the balance rises by exactly 10; WHEN gv-01 is lost or quit, THEN no total changes.
-- **AC25 [Integration] (rule 3; F4, F6; Stars & Rewards)**: GIVEN default data and every Green Vale level beaten, WHEN the region's conquest is recorded for the first time, THEN the diamond balance is 50 and `can_afford(diamonds, race_unlock_cost(beast))` is true; WHEN the app is relaunched and the map is opened again, THEN the diamond balance is still 50.
-- **AC26 [Integration] (pace check)**: GIVEN default data and a scripted profile that wins gv-01 to gv-05 once each meeting two goals, THEN gold earned is 1,050; WHEN it buys level 2 on the three human cards and level 3 on `human_t1` and `human_t2`, THEN five spends return ok and the balance is 225; WHEN it then asks for level 3 on `human_t3` (300), THEN the spend returns refused with `short`.
+- **AC25 [Integration] (rule 3; F4, F6; Stars & Rewards)**: GIVEN default data and every Green Vale level beaten, WHEN the region's conquest is recorded for the first time, THEN the diamond balance is 50 and `can_afford(diamonds, race_unlock_cost(beast))` is true; WHEN the app is relaunched and the map is opened again, THEN the diamond balance is still 50. GIVEN the beast then unlocked (balance 0) and region 2's two levels beaten, WHEN region 2's conquest is recorded for the first time, THEN the diamond balance is 50 and `diamonds_earned` is 100.
+- **AC26 [Integration] (pace check)**: GIVEN default data and a scripted profile that wins gv-01 to gv-05 once each meeting two goals, THEN gold earned is 630 after gv-03 and 1,260 after gv-05; WHEN it buys level 2 and level 3 on the three human cards, THEN six spends return ok and the balance is 135; WHEN it then asks for level 4 on `human_t1` (400), THEN the spend returns refused with `short`.
 - **AC27 [Review] (rule 2)**: In the code, `spend_currency(gold, …)` is called only by Unit Cards & Upgrades and `spend_currency(diamonds, …)` only by Faction Collection & Unlocks; `add_currency` is called only by Stars & Rewards. Checked at code review, not by a test.
 
 **Coverage check.** Rules 1 and 3–14 and formulas F1–F6 with E1–E5 have criteria above; rule 2 is a review check (AC27); rules 15 and 16 state scope and have none. The edge cases on closing mid-purchase, load checks, a missing table entry, a price change and a double tap are AC20, AC21, AC12, AC18 and AC10. Two edge cases have no criterion here because another GDD owns the behaviour: the old-save re-score (Stars & Rewards) and the conquest paid on the next open (World Map & Regions). The criteria for what the screens show are the screens' GDDs' to write.
@@ -378,7 +378,7 @@ The layouts are Collection & Upgrade Screens' and the Win overlay's; this GDD fi
 
 | # | Question | Owner | Target |
 |---|----------|-------|--------|
-| 1 | How many levels regions 2–5 hold. The campaign totals in F3 assume 5 each | Campaign Level Data, level-designer | When UAT-2 content is planned; re-run `/balance-check` then |
+| 1 | How many levels regions 3–5 hold (region 2 holds 2 since 2026-12-02). The campaign totals in F3 assume 5 each | Campaign Level Data, level-designer | When UAT-2 content is planned; re-run `/balance-check` then |
 | 2 | Whether "the cheapest upgrade is always best" makes the choice too easy: the soldier card is the cheapest and, if a card level adds the same to every tier, gains the most per pawn. `tier_cost_percent` (100 / 125 / 150) is the lever | Unit Cards & Upgrades (session bb), then `/balance-check` | That GDD's Formulas; F5 is re-checked then |
 | 3 | The prices of the elf, the spirit and the dragon. E5 caps their sum at what the regions pay | This GDD, with Factions | When each race is added as data |
 | 4 | Hand-edited save files give free currency. Accepted offline with nothing sold | security-engineer | Before the store build |

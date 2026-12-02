@@ -188,8 +188,8 @@ Every system here that has a GDD (Troop Generation, Rope Links, Touch & Mouse In
 |--------|------|------------------------|--------|
 | Troop Generation | Hard | `troops` of every keep at the end of each step. The cycle (Troop Generation needs the level) is resolved by per-step order: Keep Levels recomputes first, Troop Generation uses the result on its next beat. Both GDDs state it | Checked: Troop Generation Core Rule 3, Interactions, Dependencies and AC11b say the same |
 | Campaign Level Data | Soft (data only) | Initial troops per keep, for the starting level | Checked 2026-11-22: its F3 applies F1 (`rise_level`) |
-| Troop Marching & Clashes | Soft | `keep_captured(keep, new_owner)`, which triggers the capture reset to level 1 (rule 7) | Checked 2026-11-22: its rule 15 and Interactions raise it; Rope Links cuts on the same event |
-| Factions (UAT-2) | Soft | `LevelModifiers` per race: `lv2_offset` and `lv3_offset` only in the UAT build; identity by default | In Review (2026-11-25) |
+| Troop Marching & Clashes | Soft | `keep_captured(keep, old_owner, new_owner)`, which triggers the capture reset to level 1 (rule 7) | Checked 2026-11-22: its rule 15 and Interactions raise it; Rope Links cuts on the same event |
+| Factions (UAT-2) | Soft | `LevelModifiers` per race: `lv2_offset` and `lv3_offset` only in the UAT build; identity by default | Approved |
 
 ### Depended on by (downstream)
 

@@ -190,3 +190,7 @@ Reviewed-Content-Hash: design/ux/world-map.md 95ee778332932bf70c6529a3b5073efceb
 ## Revision — 2026-12-02 (no verdict change: Approved)
 World Map rule 6, the Deriving row and AC19: a waiting conquest sequence also waits for a message box that is waiting to show (Screen Flow's message_pending(); two held messages: starts after the second). Confirmed by the Screen Flow re-reviewer (session 53, 2026-12-02): stays APPROVED. Also from the UX spec review: the HUD/Menus HUD-clear numbers and pattern standards in the World Map spec.
 Receipt note: not re-stamped; the file changed after its last review, so the next /design-review runs in full.
+
+## Revision — 2026-12-02, after /review-all-gdds (no verdict change: Approved)
+Edits from design/gdd/gdd-cross-review-2026-12-02.md, all user-approved: the scenario fixes (a queued save error withdrawn after a later successful save; Save rule 10 checks after the last migration step; World Map sequences freeze in background) and mechanical consistency fixes (140 edits), and the Green Vale split (region 1 Green Vale = gv-01-03, region 2 Forest = gv-04-05; 109 edits) where they touch this document. Both changesets were verified by focused Fable checks (verdicts and the three fixes they asked for in that report, "Post-fix verification").
+Receipt note: not re-stamped; the file changed after its last review, so the next /design-review runs in full.

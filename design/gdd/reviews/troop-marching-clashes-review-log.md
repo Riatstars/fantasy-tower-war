@@ -156,3 +156,7 @@ Reviewed-Content-Hash: design/gdd/troop-marching-clashes.md 5125df2b81d39e905027
 ## Revision — 2026-12-02 (no verdict change: Approved)
 Accessibility alignment (user decisions 2026-12-02): arrival_flash_time 0.25 s (was 0.6 s) and the per-keep flash cap keep_flash_gap (21 steps, 0.35 s) shared by capture bursts; Ink-outlined capture words. Verified by session 53's focused check (re-reviews-4/a11y-verification.md) and the Level HUD spec reviewer.
 Receipt note: not re-stamped; the file changed after its last review, so the next /design-review runs in full.
+
+## Revision — 2026-12-02, after /review-all-gdds (no verdict change: Approved)
+Edits from design/gdd/gdd-cross-review-2026-12-02.md, all user-approved: the scenario fixes (a queued save error withdrawn after a later successful save; Save rule 10 checks after the last migration step; World Map sequences freeze in background) and mechanical consistency fixes (140 edits), and the Green Vale split (region 1 Green Vale = gv-01-03, region 2 Forest = gv-04-05; 109 edits) where they touch this document. Both changesets were verified by focused Fable checks (verdicts and the three fixes they asked for in that report, "Post-fix verification").
+Receipt note: not re-stamped; the file changed after its last review, so the next /design-review runs in full.

@@ -96,8 +96,8 @@ The next_level_enabled formula is defined as:
 `show_next = next(level) ≠ none ∧ region(next(level)) = region(level) ∧ is_unlocked(next(level))`
 
 **Variables:** `next(level)` (Campaign Level Data F4, which crosses into the next region); `region(level)` (Campaign Level Data); `is_unlocked` (World Map & Regions F1, evaluated after this result is recorded).
-**Output Range:** true or false. After a win, `next(level)`'s `prev` is this level, now beaten, so `is_unlocked` is true whenever `next` exists: the button is hidden on a region's last level, even when `next` points into the next region (decided 2026-11-22), so a region's last win always returns to the World Map, which plays the conquest sequence (World Map rule 6); UAT-1's gv-05 has no `next` at all. The World Map call is kept rather than assumed so a reordered campaign cannot show a button to a locked level (Screen Flow's "stale or forged request" edge case).
-**Example:** win on gv-03 → `next` gv-04, unlocked → *Next level* shown. Win on gv-05 → `next` none → hidden; *World Map* is the only button.
+**Output Range:** true or false. After a win, `next(level)`'s `prev` is this level, now beaten, so `is_unlocked` is true whenever `next` exists: the button is hidden on a region's last level, even when `next` points into the next region (decided 2026-11-22), so a region's last win always returns to the World Map, which plays the conquest sequence (World Map rule 6); in UAT-1 gv-03's `next` is gv-04 in region 2, so the button is hidden there (2026-12-02), and gv-05 has no `next` at all. The World Map call is kept rather than assumed so a reordered campaign cannot show a button to a locked level (Screen Flow's "stale or forged request" edge case).
+**Example:** win on gv-02 → `next` gv-03, same region, unlocked → *Next level* shown. Win on gv-03 → `next` gv-04, in region 2 → hidden. Win on gv-05 → `next` none → hidden; *World Map* is the only button.
 
 ### F3. Time format
 
@@ -164,7 +164,7 @@ Worked at the extremes (lens: systems-designer): F1 on a first clear shows `best
 - **If the Pause overlay opens while the strip shows a refusal**: the HUD keeps it (Level HUD edge case); the Pause panel overlaps neither the strip nor the top band (rule 11).
 - **If the app is backgrounded on the Title**: nothing changes (Screen Flow rule 7); the splash resumes.
 - **If a result overlay is requested for a level with no stored result** (impossible after Level State rule 6, but the view model must not crash): `best` reads `t` and F1 shows "Clear!" / "t · best t".
-- **If the player wins the last level of the only region (gv-05 in UAT-1)**: the Win overlay shows no *Next level* and its header is unchanged; the conquest celebration is the map's, not the overlay's.
+- **If the player wins a region's last level (gv-03 and gv-05 in UAT-1)**: the Win overlay shows no *Next level* and its header is unchanged; the conquest celebration is the map's, not the overlay's. After gv-03 the map then clears region 2's fog; after gv-05 nothing follows, because no later region has levels.
 - **If Settings (Vertical Slice) is opened from Pause**: the frame hides Delete progress (Save rule 11); the frame's Close returns to Pause (Screen Flow table).
 - **If a UAT-2 build's `win_report()` is empty or absent when the Win overlay opens** (impossible after Level State's `score_win`, but the view model must not crash): the slot draws as in UAT-1, with no star and no reward line; nothing is logged here.
 - **If Stars & Rewards drops or replaces the report while the Win overlay is still drawn** (*Next level* sends `start(level_id)` as the overlay closes): the overlay keeps the copy it read on opening, so the drawn row and lines never change.
@@ -177,16 +177,16 @@ Worked at the extremes (lens: systems-designer): F1 on a first clear shows `best
 |---|---|---|---|---|
 | Screen Flow & Scene Manager | Hard | both | Which screen to show and its payload; button taps as its named requests | Approved |
 | Level State & Match Flow | Hard | in | The result record | Approved |
-| Save & Progress | Hard | in | Best time; message texts; delete text | In Review |
+| Save & Progress | Hard | in | Best time; message texts; delete text | Approved |
 | World Map & Regions | Soft | in | `is_unlocked` for F2 | Approved |
-| Campaign Level Data | Soft | in | Names, order, `next`, `region` | Needs Revision |
+| Campaign Level Data | Soft | in | Names, order, `next`, `region` | Approved |
 | Touch & Mouse Input | Soft | in | Controls list text; touch minimum | Approved |
 | Stars & Rewards (UAT-2) | Hard | in | `win_report()` for the Win overlay's star row, star time line, keeps-lost line and gold line (F4, F5) | Approved |
 | Level HUD | Soft | in | The place of the top band and the bottom strip, kept clear by the Pause panel | Approved |
 | Faction Collection & Unlocks (UAT-2) | Soft | in | The race-unlock confirmation text | Approved |
 | Currencies & Economy (UAT-2) | Soft | in | The number format of the gold line (F5) | Approved |
 | **Depended on by** | | | | |
-| Collection & Upgrade Screens (UAT-2) | Hard | out | The confirmation box for a race unlock; button styles; `press_time` | Needs Revision |
+| Collection & Upgrade Screens (UAT-2) | Hard | out | The confirmation box for a race unlock; button styles; `press_time` | Approved |
 | Settings (Vertical Slice) | Hard | out | The Settings frame | Not yet designed |
 | Tutorial & Onboarding (after UAT) | Soft | out | A first-run panel over the Title | Not yet designed |
 | Accessibility (Alpha); Localization (after UAT) | Soft | out | Size hooks; the strings data file and its 30% room, which Localization takes over | Not yet designed |
@@ -279,12 +279,12 @@ Every button meets the touch minimum (about 9 mm: 96 logical px, `design/accessi
 
 ## Acceptance Criteria
 
-Baseline data: the Green Vale; `overlay_fade` 0.2 s; `press_time` 0.08 s; dims 55 / 45 / 60%. Tags: **[Logic]** automated test in `tests/unit/` against the screen view models (texts, which buttons are shown, their styles); **[Integration: X]** in `tests/integration/`; **[UI]** retained screenshot in `production/qa/evidence/`; **[Playtest]** observed in UAT. `qa-lead` lens applied: every rule and formula has a criterion; boundaries are AC2, AC4, AC6.
+Baseline data: the shipped campaign (the Green Vale, gv-01 … gv-03, and region 2, gv-04 and gv-05); `overlay_fade` 0.2 s; `press_time` 0.08 s; dims 45 / 45 / 60% (pause / win / lose; `pause_dim` 45%, never above 47%). Tags: **[Logic]** automated test in `tests/unit/` against the screen view models (texts, which buttons are shown, their styles); **[Integration: X]** in `tests/integration/`; **[UI]** retained screenshot in `production/qa/evidence/`; **[Playtest]** observed in UAT. `qa-lead` lens applied: every rule and formula has a criterion; boundaries are AC2, AC4, AC6.
 
 - **AC1 [Logic] (F1)**: GIVEN a win on gv-03 with time 90.5 and stored best 72.0, THEN the Win overlay shows "Clear!" and the line "1:30.5 · best 1:12.0"; GIVEN time 70.0 (so best becomes 70.0), THEN "Clear!" and "1:10.0 · best 1:10.0".
 - **AC2 [Logic] (F1 boundary)**: GIVEN a first clear in 95.0, or a win after earlier losses (plays > 1, never beaten before), THEN "Clear!" and "1:35.0 · best 1:35.0", and no "First clear!" or "New best!" text appears in any case; GIVEN time 0.0, THEN the time reads "0:00.0".
-- **AC3 [Logic] (F2)**: GIVEN a win on gv-03, THEN *Next level* is shown and primary and *World Map* is shown; GIVEN a win on gv-05, THEN only *World Map* is shown; GIVEN a two-region test campaign and a win on region 1's last level (whose `next` is region 2's first level, unlocked), THEN only *World Map* is shown.
-- **AC4 [Logic] (F2 boundary)**: GIVEN a win on gv-03 but `is_unlocked(gv-04)` returns false, THEN *Next level* is hidden.
+- **AC3 [Logic] (F2)**: GIVEN a win on gv-02, THEN *Next level* is shown and primary and *World Map* is shown; GIVEN a win on gv-04, THEN the same (its `next`, gv-05, is in its region); GIVEN a win on gv-05, THEN only *World Map* is shown; GIVEN a win on gv-03, the Green Vale's last level (whose `next` is gv-04, region 2's first level, unlocked), THEN only *World Map* is shown.
+- **AC4 [Logic] (F2 boundary)**: GIVEN a win on gv-02 but `is_unlocked(gv-03)` returns false, THEN *Next level* is hidden.
 - **AC5 [Logic] (F3)**: GIVEN 72.0 → "1:12.0"; 185.3 → "3:05.3"; 3,600.0 → "60:00.0".
 - **AC6 [Logic] (rule 4 boundary)**: GIVEN any win in a build without Stars & Rewards (UAT-1), THEN the star row slot is present in the layout and draws no star and no reward line; GIVEN a `win_report()` with `win` and `time` held and `clean` missed, THEN the row draws three stars (held, held, missed) and every button's position equals its position in the UAT-1 case; GIVEN a UAT-2 build whose `win_report()` is empty or absent, THEN the slot draws as in the UAT-1 case.
 - **AC7 [Logic] (rule 6)**: GIVEN the confirmation opens for Quit, THEN its text is "Leave this match? Its progress will be lost.", No is primary and default, Yes is plain; GIVEN Restart, THEN "Restart this level? Its progress will be lost."; GIVEN Delete progress, THEN Save & Progress' text.
@@ -294,7 +294,7 @@ Baseline data: the Green Vale; `overlay_fade` 0.2 s; `press_time` 0.08 s; dims 5
 - **AC10 [Logic] (rules 10, 13)**: GIVEN the tagline string changed in the strings table and `pause_dim` changed in the data file, THEN both take effect with no code change.
 - **AC11 [Integration: Screen Flow] (rules 3, 9)**: GIVEN Pause open, WHEN Resume is tapped, THEN the press state shows on that frame and the overlay is closed within `overlay_fade`; WHEN Back is pressed, THEN the same as Resume.
 - **AC12 [Integration: Screen Flow, Level State] (rule 4)**: GIVEN a win with deciding step D, THEN the Win overlay opens on step D + 90 with the record's time and the frozen table visible beneath an amber dim.
-- **AC13 [UI] (rules 2–8)**: retained screenshots on the minimum phone of the Title (touch controls), Pause over a mid-match table, Win on gv-03 (both buttons, empty star slot, time and best), Win on gv-05 (World Map only), Lose, the Quit confirmation, and a message box over the Title. Every button at or above the touch minimum (measured).
+- **AC13 [UI] (rules 2–8)**: retained screenshots on the minimum phone of the Title (touch controls), Pause over a mid-match table, Win on gv-02 (both buttons, empty star slot, time and best), Win on gv-03 and on gv-05 (World Map only), Lose, the Quit confirmation, and a message box over the Title. Every button at or above the touch minimum (measured).
 - **AC14 [Playtest] (Game Feel)**: after each loss in UAT-1, note whether the tester taps Retry within 3 s; 4 of 5 testers doing so on their first loss passes. Also ask: "Did the loss screen feel fair?"
 - **AC15 [UI] (Visual/Audio)**: in the Lose screenshot, Retry's contrast ratio against the card (relative luminance) is at least 3:1 and higher than any other button's against the card, and Retry is the only saturated element on the card (text is excluded: Ink Brown on parchment is about 9.5:1 by design and must stay at 4.5:1 or better); in the Win screenshot, every keep's plaque number has a contrast ratio of at least 4.5:1 against its dimmed tag (about 5.0:1 computed; a 24 px number is not large text).
 - **AC17 [Logic] (F3)**: GIVEN t 60.3, 0.1, 599.9, 90.5 and 180.0, THEN format gives "1:00.3", "0:00.1", "9:59.9", "1:30.5" and "3:00.0"; GIVEN t 60.299999999999997, THEN "1:00.3"; GIVEN t −1.0, THEN "0:00.0" and one log line.
@@ -314,5 +314,5 @@ Baseline data: the Green Vale; `overlay_fade` 0.2 s; `press_time` 0.08 s; dims 5
 | 2 | Exact panel sizes, button sizes and positions, the Title's layout and the cover's look | ux-designer (`/ux-design menus`), art-director (`/asset-spec`) | Pre-Production |
 | 3 | The revive on a loss (a rewarded ad or gems, the brief's provisional idea) adds a button to the Lose overlay and a state to Level State | Store build | After UAT |
 | 4 | Closed (2026-11-29, user): no. The Pause panel never covers the HUD's top band, so the bar and its labels stay readable under the dim (`design/ux/menus.md`) | — | — |
-| 5 | Closed (2026-11-29, user): no line; the map's highlight is enough. Revisit when region 2 has content (`design/ux/menus.md`) | — | — |
+| 5 | Closed (2026-11-29, user): no line; the map's highlight is enough. Revisited 2026-12-02 after the Green Vale split gave region 2 levels: still no line (user) (`design/ux/menus.md`) | — | — |
 | 6 | Settings frame contents and the Vertical Slice Settings GDD | Settings | Vertical Slice |

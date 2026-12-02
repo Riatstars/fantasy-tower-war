@@ -198,8 +198,8 @@ Every system named here that has a GDD (Keep Levels, Rope Links, Troop Marching 
 | System | Kind | What this system needs | Status |
 |--------|------|------------------------|--------|
 | Keep Levels | Hard | The keep's `level` (1–3), to pick `gen_amount`. Resolved without a cycle by per-step order: Keep Levels recomputes the level from `troops`, then Troop Generation uses it | Checked: Keep Levels Core Rule 4 states the same order |
-| Campaign Level Data | Hard (data only) | Initial `owner` and `troops` of each keep | In Review |
-| Factions (UAT-2) | Soft | `GenerationModifiers`, identity by default (unused in the UAT build, Factions rule 4) | Designed, pending review |
+| Campaign Level Data | Hard (data only) | Initial `owner` and `troops` of each keep | Approved |
+| Factions (UAT-2) | Soft | `GenerationModifiers`, identity by default (unused in the UAT build, Factions rule 4) | Approved |
 
 ### Depended on by (downstream)
 
@@ -291,7 +291,7 @@ Baseline data unless a criterion says otherwise: `gen_interval` 2.5 s, `gen_l1` 
 - **AC13 [Logic] (F2)**: GIVEN baseline data, WHEN `R_gen` is computed for levels 1, 2 and 3, THEN it returns 0.4, 0.8 and 1.2 troops per second.
 - **AC14 [Integration: Keep Levels] (F3, boundary)**: GIVEN a player keep at 10 troops with no combat, WHEN the game runs, THEN it has 59 troops at 57.5 s and 60 at 60.0 s, and its level is 2 from 12.5 s and 3 from 37.5 s.
 - **AC15 [Integration: Troop Marching & Clashes, Keep Levels] (F4, I3)**: GIVEN a level 3 keep with 40 troops and timer 0, attacked by one enemy rope of 300 px tied at t = 0 and no other change, WHEN the game runs with Keep Levels' margin 5, THEN it is captured between 55 s and 63 s (step simulation: step 3,541 = 59.0 s; same case as Troop Marching AC-M32).
-- **AC26 [Integration: Level State & Match Flow] (Rule 5 exception)**: GIVEN `gv-01` (`wait_for_first_rope` true) with every timer at 0, WHEN 600 frames pass while the match is Armed and no rope is tied, THEN every keep's `troops` equals its start value and every timer reads 0; WHEN the player's first rope is accepted on clock step 0, THEN after that step every owned keep's timer reads 1, and its first beat fires on clock step 149. GIVEN a level whose `wait_for_first_rope` is false, THEN timers advance from the match's step 0.
+- **AC26 [Integration: Level State & Match Flow] (Rule 5 exception)**: GIVEN `gv-01` (`wait_for_first_rope` true) with every timer at 0, WHEN 600 frames pass while the match is Armed and no rope is tied, THEN every keep's `troops` equals its start value and every timer reads 0; WHEN the player's first rope is accepted (on a frame, since no step runs while Armed; the next step is clock step 0, Level State & Match Flow rule 2), THEN after step 0 every owned keep's timer reads 1, and its first beat fires on clock step 149. GIVEN a level whose `wait_for_first_rope` is false, THEN timers advance from the match's step 0.
 
 **Invariants and loader**
 

@@ -263,3 +263,7 @@ Reviewed-Content-Hash: design/gdd/screen-flow-scene-manager.md 037bf6a3e84efd4ef
 Reviewed-Content-Hash: design/gdd/world-map-regions.md 86129a645f102973ac452e6311950a68a2acf893
 Reviewed-Content-Hash: design/gdd/campaign-level-data.md 53aeba11277857758149ef485b060b3644faf295
 Reviewed-Content-Hash: design/gdd/systems-index.md 728f8603d77630ccff86e0901f1907759ddc8671
+
+## Revision — 2026-12-02, after /review-all-gdds (no verdict change: Approved)
+Edits from design/gdd/gdd-cross-review-2026-12-02.md, all user-approved: the scenario fixes (a queued save error withdrawn after a later successful save; Save rule 10 checks after the last migration step; World Map sequences freeze in background) and mechanical consistency fixes (140 edits), and the Green Vale split (region 1 Green Vale = gv-01-03, region 2 Forest = gv-04-05; 109 edits) where they touch this document. Both changesets were verified by focused Fable checks (verdicts and the three fixes they asked for in that report, "Post-fix verification").
+Receipt note: not re-stamped; the file changed after its last review, so the next /design-review runs in full.
