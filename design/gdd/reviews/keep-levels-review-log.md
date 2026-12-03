@@ -227,3 +227,27 @@ Reviewed-Content-Hash: design/art/art-bible.md ba5108017d92910ecd72383e63a2db768
 Reviewed-Content-Hash: design/gdd/gdd-cross-review-2026-12-02.md 6d588084b96679424e212eea9764e7dfc7063997
 Reviewed-Content-Hash: design/gdd/gdd-cross-review-2026-11-26.md 2fc82b5cef9b1df49a905422e4b1147e4628e88f
 Reviewed-Content-Hash: design/gdd/reviews/keep-levels-review-log.md 03cfc232c45a0122e70524c72d902f116ed95029
+
+## Review — 2026-12-03 (match-layer consistency check F9, blocking fix confirm) — Verdict: APPROVED
+Review mode: lean · Workflow: standard
+Scope signal: S
+Specialists: none (lean mode)
+Blocking items: 1 (fixed) | Recommended: 3 for this doc (logged, not applied: user's review-cost rule)
+Prior verdict resolved: Yes
+Summary: Match-layer /consistency-check (gate follow-up F9, slice A: Troop Marching, Troop Generation, Keep Levels; Opus checker) found one blocking conflict: the F2 `prev` row let a keep captured this step reach level 2 through later same-step arrivals, while the States table, Edge Cases, troop-marching-clashes.md and the registry say capture wins. Fixed in the `prev` row only (user-approved 2026-12-03); the same checker re-read the changed row and the four sources and CONFIRMED. Logged, not applied: OQ 9 can be marked closed citing F2's `prev` row; OQ 4 is stale (answered by Unit Roster rules 2-3 and Troop Marching rule 3); rule 7 writes "1"/"±1" where Troop Marching has `capture_troops` and pawn strength; the shipped repair order TG I1 vs K1-K3 is unstated. Report kept in session scratchpad match-layer/A-tmc-tg-kl.md.
+Reviewed-Content-Hash: design/gdd/keep-levels.md 971b296839c2402e47ad2a7c8d71e561d12ff65f
+Reviewed-Content-Hash: design/registry/entities.yaml f20897fabc755187e44f01ca4ec1466c697fd6af
+Reviewed-Content-Hash: .claude/skills/design-review/SKILL.md c1afa55116b1c2f752e01f9d6deb637beae8e7a9
+Reviewed-Content-Hash: design/gdd/troop-generation.md 03e7c415500e4d24732c8fbc39df78e172536739
+Reviewed-Content-Hash: design/gdd/rope-links.md 3c196303951bfe876d4d499e592b8dcdd00bb12a
+Reviewed-Content-Hash: design/gdd/troop-marching-clashes.md c4ad9c1fa80b3697cb0231cd006e24f6592ff5ff
+Reviewed-Content-Hash: design/gdd/factions.md 30d409927c9f4d80b7c3dad6ed4613d3d4dee3f0
+Reviewed-Content-Hash: design/gdd/level-hud.md 9e4ebb614e36757fe48fcb71554c02fc02ce9cd9
+Reviewed-Content-Hash: design/gdd/rival-ai.md ec6cfe8b859b85df010224228054d52c3d40e42f
+Reviewed-Content-Hash: design/gdd/unit-roster-stats.md 7944dd19d590bfba884bceb2a986e934ab104be9
+Reviewed-Content-Hash: design/gdd/campaign-level-data.md 799699289915e7608d6d1fbaa8a9c1031dc0a8de
+Reviewed-Content-Hash: design/gdd/level-state-match-flow.md 9b7f6f4177584eac09b0d7e27d02f7ef558436cc
+Reviewed-Content-Hash: design/art/art-bible.md ba5108017d92910ecd72383e63a2db768412acfb
+Reviewed-Content-Hash: design/gdd/gdd-cross-review-2026-12-02.md 6d588084b96679424e212eea9764e7dfc7063997
+Reviewed-Content-Hash: design/gdd/gdd-cross-review-2026-11-26.md 2fc82b5cef9b1df49a905422e4b1147e4628e88f
+Reviewed-Content-Hash: design/gdd/reviews/keep-levels-review-log.md 684a41490bb1355ca2ab9d585c27602eb50e8b66

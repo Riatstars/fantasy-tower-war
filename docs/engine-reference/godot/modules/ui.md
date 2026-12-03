@@ -1,6 +1,6 @@
 # Godot UI — Quick Reference
 
-Last verified: 2026-10-17 (4.7 changes); 2026-02-12 (rest) | Engine: Godot 4.7
+Last verified: 2026-12-03 (CSV translations, headless probes on 4.7.2); 2026-10-17 (4.7 changes); 2026-02-12 (rest) | Engine: Godot 4.7
 
 ## What Changed Since ~4.3 (LLM Cutoff)
 
@@ -86,6 +86,17 @@ label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 
 # Test with live translation preview in editor (4.5+)
 ```
+
+### CSV translations (verified on 4.7.2, headless import)
+- The first CSV column is the key column whatever its header says; each other column is a locale
+- A column whose header starts with `_` (e.g. `_notes`) is ignored; any other extra column becomes a bogus locale (`notes` → `x.notes.translation`)
+- The importer writes `<name>.<locale>.translation` NEXT TO the CSV (not under `.godot/`)
+- Importer options: `compress` is an int, default 1 → `OptimizedTranslation` (2 also); `compress=0` → plain `Translation`. `delimiter=0` (comma), `unescape_keys=false`, `unescape_translations=true`
+- `OptimizedTranslation` stores key hashes: `get_message_list()` → `[]` and `get_message_count()` → 0, each with a WARNING. Use `compress=0` when tools need the key list
+- Missing key: `tr()` returns the key itself; `Translation.get_message()` returns `&""` (both translation types)
+- `String.format(dict)` fills `{name}` placeholders (int values stringified, `StringName` keys work) and leaves unknown ones as they are
+- `Font.has_char(char: int) -> bool` also answers for the font's `fallbacks` but not for OS system fonts: check glyph coverage on the `FontFile` itself
+- `Node.AUTO_TRANSLATE_MODE_INHERIT` = 0, `_ALWAYS` = 1, `_DISABLED` = 2 (root Window defaults to ALWAYS); Disabled stops automatic property translation only, `tr()` still translates
 
 ## Common Mistakes
 - Assuming `grab_focus()` affects mouse focus (keyboard/gamepad only in 4.6)

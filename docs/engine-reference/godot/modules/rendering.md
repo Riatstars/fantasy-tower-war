@@ -1,6 +1,6 @@
 # Godot Rendering — Quick Reference
 
-Last verified: 2026-10-21 (Windows driver default, Compositor); 2026-10-17 (4.7 changes); 2026-02-12 (rest) | Engine: Godot 4.7
+Last verified: 2026-12-03 (project-setting defaults, headless probe on 4.7.2); 2026-10-21 (Windows driver default, Compositor); 2026-10-17 (4.7 changes); 2026-02-12 (rest) | Engine: Godot 4.7
 
 ## What Changed Since ~4.3 (LLM Cutoff)
 
@@ -76,7 +76,15 @@ is set to `d3d12` (Godot source, main/main.cpp at 4.6, 4.7 and 4.7.2)
 - MultiMesh color and custom data are stored as half floats (FP16); 2D+color+custom `buffer` = 16 floats per instance
 - `RENDER_TOTAL_DRAW_CALLS_IN_FRAME` is populated for canvas rendering
 
+### Renderer and import defaults (probed on 4.7.2, new project)
+- `rendering/renderer/rendering_method` = `forward_plus`; `rendering_method.mobile` = `mobile` (Vulkan); `rendering_method.web` = `gl_compatibility`
+- Setting only `rendering_method` does NOT change the `.mobile` override: for Compatibility on Android also set `rendering/renderer/rendering_method.mobile = "gl_compatibility"`
+- `rendering/gl_compatibility/driver.android` = `opengl3`; `rendering/rendering_device/fallback_to_opengl3` = true
+- `rendering/textures/vram_compression/import_etc2_astc` = false, `import_s3tc_bptc` = false
+- `editor/export/convert_text_resources_to_binary` = true (exported `.tres` become binary)
+
 ## Common Mistakes
+- Setting `rendering_method = "gl_compatibility"` and expecting Android to use it (the `.mobile` override still defaults to `mobile`)
 - Assuming D3D12 is the default driver on Windows (it is Vulkan through 4.7.2; D3D12 is opt-in)
 - Adding `Compositor` to the scene tree as a node (it is a `Resource`; assign it to the `compositor` property;
   Godot source, scene/resources/compositor.h, scene/3d/world_environment.h and scene/3d/camera_3d.h at 4.6 and 4.7.2)

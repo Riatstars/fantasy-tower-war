@@ -182,3 +182,25 @@ Reviewed-Content-Hash: design/gdd/campaign-level-data.md 799699289915e7608d6d1fb
 Reviewed-Content-Hash: design/gdd/game-concept.md 936cf985fc96e306679c0fef7894f898eb4f728c
 Reviewed-Content-Hash: design/gdd/systems-index.md c9b75f5a78bf26c4c4dd758f1314263a77f167ef
 Reviewed-Content-Hash: design/ux/level-hud.md 234d5ee400ebbe5bffb5d43d415557b3779ae1a6
+
+## Review — 2026-12-03 (decision edit, changed-lines confirm) — Verdict: APPROVED
+Review mode: lean · Workflow: standard
+Scope signal: S
+Specialists: none (lean mode)
+Blocking items: 0 | Recommended: 0
+Prior verdict resolved: Yes
+Summary: User decision D1 (2026-12-03, ADR-0006 table rendering): pawns are drawn in fixed layers (ropes, pawns, keeps; plaques and slot runes above) instead of depth-sorted, to keep all pawns in one draw call. Edited: Visual/Audio table, Marching row (l.320): 'depth-sorted with keeps' -> 'drawn below keeps (Level HUD rule 7)' (ADR-0006, user decision D1 2026-12-03). An Opus reviewer re-read the changed lines and searched these docs, the art bible, interaction patterns and accessibility requirements for any remaining depth-sort dependency or AC; it found one more line (level-hud.md:206), fixed, then CONFIRMED.
+Reviewed-Content-Hash: design/gdd/troop-marching-clashes.md a45b6eabea02920ad5ed10a80c6fe0a1aa348602
+Reviewed-Content-Hash: design/registry/entities.yaml f20897fabc755187e44f01ca4ec1466c697fd6af
+Reviewed-Content-Hash: .claude/skills/design-review/SKILL.md c1afa55116b1c2f752e01f9d6deb637beae8e7a9
+Reviewed-Content-Hash: design/gdd/rope-links.md 3c196303951bfe876d4d499e592b8dcdd00bb12a
+Reviewed-Content-Hash: design/gdd/keep-levels.md 971b296839c2402e47ad2a7c8d71e561d12ff65f
+Reviewed-Content-Hash: design/gdd/troop-generation.md 03e7c415500e4d24732c8fbc39df78e172536739
+Reviewed-Content-Hash: design/gdd/level-state-match-flow.md 9b7f6f4177584eac09b0d7e27d02f7ef558436cc
+Reviewed-Content-Hash: design/gdd/unit-roster-stats.md 7944dd19d590bfba884bceb2a986e934ab104be9
+Reviewed-Content-Hash: design/gdd/touch-mouse-input.md 8c72cbbcbaebfd31b84b5d3fd05468de2b902900
+Reviewed-Content-Hash: design/gdd/level-hud.md 3bf96250d3e383f46a72e94b28e157a7577dea24
+Reviewed-Content-Hash: design/gdd/campaign-level-data.md 799699289915e7608d6d1fbaa8a9c1031dc0a8de
+Reviewed-Content-Hash: design/gdd/game-concept.md 936cf985fc96e306679c0fef7894f898eb4f728c
+Reviewed-Content-Hash: design/gdd/systems-index.md cfd1bd2c4b8ee529f32fb4978714bd3013a2fd9a
+Reviewed-Content-Hash: design/ux/level-hud.md b451999353b7efa040f96f7203c1e70718dba39b

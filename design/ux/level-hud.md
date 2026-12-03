@@ -149,7 +149,7 @@ The drop order (title, then labels, never the bar) is the information hierarchy 
 
 | Component | Zone | Type | Content | Interactive | Pattern |
 |---|---|---|---|---|---|
-| Keep sprite | P | Art, depth-sorted | One of three silhouettes by `level` (64 / 96 / 124 px tall, art bible §3), in the owner's colours and marks; from UAT-2 by the owner's race | Via Input's hit test (a 78 px circle centred 35 px above the base), not the HUD | — |
+| Keep sprite | P | Art, above ropes and pawns | One of three silhouettes by `level` (64 / 96 / 124 px tall, art bible §3), in the owner's colours and marks; from UAT-2 by the owner's race | Via Input's hit test (a 78 px circle centred 35 px above the base), not the HUD | — |
 | Plaque | P | Table HUD tag | Ink tag at 85%, clipped corners, centred `plaque_offset_px` (36) below the base; `troops` in Info White bold at `plaque_font_px` (**24**, the text rule; the GDD and the registry now say 24); by F3 42–54 px wide and 31 px tall; the owner's colour on its edge only | No | New: *table tag* |
 | Slot runes | P | Icon row | `max_ropes[level]` diamond rune sockets, `slot_row_offset_px` (26) below the plaque centre, `slot_spacing_px` (16) apart; **lit and solid** when a rope is Active or Extending, **empty outline** when free. Owned keeps only (the player's and the rival's). Lit colour: the owner's rope-rune colour, Heraldic Gold for the player and Crimson for the rival; empty sockets in Ink (decided 2026-11-29) | No | New: *slot row* |
 | Rope | P | Line of runes | Player: round beads on a solid line. Rival: barbed chevrons on a dashed line. Extending, Active (send pulse) and Fading (sag, grey) per Rope Links. Each on its own lane, 16 px apart | The player's ropes via Input's hit test; the rival's never | — |
@@ -168,7 +168,7 @@ The drop order (title, then labels, never the bar) is the information hierarchy 
 | Pause button | K | Icon button | 64 px Ink tag with clipped corners and a two-bar Info White glyph; 96 px hit area | Yes, while `pause_allowed` | Table HUD button |
 | Message strip | B | Table HUD tag | One line, 24 px, Info White on Ink, 44 px tall, sized to its text plus 16 px padding each side, at most 688 px wide; then the text shrinks to `min_font_px` (18), then truncates with an ellipsis | No | New: *message strip* |
 
-Draw order, bottom to top: terrain and decor; keeps, ropes and pawns (depth-sorted); plaques and slot runes; effects; float text; preview, ring, cross and trail; the Armed ghost; then the screen layer.
+Draw order, bottom to top: terrain and decor; ropes; pawns; keeps (fixed layers, ADR-0006: a pawn entering or leaving a keep passes behind it); plaques and slot runes; effects; float text; preview, ring, cross and trail; the Armed ghost; then the screen layer.
 
 **Float text rules** (the GDDs give the rise and the life, not the place). One float line per keep at a time: a newer one replaces the older, and on one step a capture word beats level-rise text (the GDD lets the capture burst win the keep's effect slot). The line is clamped 16 px inside the frame's left and right edges. If fewer than 62 px lie between the sprite's top and the level's band limit, the line is instead drawn 20 px under the slot row and fades in place without rising, so it never enters the top band and never crosses the keep's own plaque. There it may cross the sprite of a keep directly below (gv-05's centre column); float text is drawn above every sprite (draw order), so it still reads.
 

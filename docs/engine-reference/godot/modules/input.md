@@ -1,6 +1,6 @@
 # Godot Input — Quick Reference
 
-Last verified: 2026-10-17 (4.7 changes); 2026-02-12 (rest) | Engine: Godot 4.7
+Last verified: 2026-12-03 (Controls and world input, headless probes on 4.7.2); 2026-10-17 (4.7 changes); 2026-02-12 (rest) | Engine: Godot 4.7
 
 ## What Changed Since ~4.3 (LLM Cutoff)
 
@@ -79,6 +79,14 @@ func _input(event: InputEvent) -> void:
 - Android ACTION_CANCEL → ScreenTouch `pressed=false, canceled=true`; iOS touchesCancelled → `pressed=false, canceled=false, position=(-1,-1)`
 - `input_devices/pointing/emulate_mouse_from_touch` default true; `emulate_touch_from_mouse` default false
 - `Input.use_accumulated_input` default true merges consecutive same-index ScreenDrag events
+- `input_devices/pointing/android/enable_long_press_as_right_click` default false; `.../android/enable_pan_and_scale_gestures` default false
+
+### Controls and world input (verified headless on 4.7.2 via `Viewport.push_input`)
+- A Control with mouse filter STOP consumes a ScreenTouch press over it, and that finger's later drags and release (touch focus stays with the Control); a mouse press likewise
+- A drag that started in the world and passes over a STOP Control: the drag/motion events over it are consumed, the release over it still reaches `_unhandled_input`. Gestures must act on the release position, not on continuous moves
+- A Control subtree with `mouse_behavior_recursive = MOUSE_BEHAVIOR_DISABLED`, or a `MOUSE_FILTER_PASS` Control, lets presses, drags and releases through
+- `MOUSE_BUTTON_LEFT` = 1, `MOUSE_BUTTON_RIGHT` = 2; `InputEventMouseMotion.relative`, `.button_mask`; `InputEventKey.echo` (bool)
+- Not verified headless: touch-to-mouse emulation through the Input singleton (the headless display server does not dispatch `Input.parse_input_event`); device check in the phone spike
 
 ## Common Mistakes
 - Not testing both mouse and keyboard focus paths (dual-focus in 4.6)

@@ -111,7 +111,7 @@ The effective_level formula is defined as:
 **Variables:**
 | Variable | Type | Range | Source | Description |
 |----------|------|-------|--------|-------------|
-| prev | int | 1–3 | calculated | The keep's level at the end of the previous step; on a step that captures the keep, 1 (the capture reset, rule 7), so F2 cannot produce a drop and no `level_dropped` is raised on that step |
+| prev | int | 1–3 | calculated | The keep's level at the end of the previous step; on a step that captures the keep, F2 is not applied to it: its level at the end of that step is 1 whatever its count, even if later arrivals that step lift it to `lv2_at` (the capture reset, rule 7; capture wins, Edge Cases), no `level_rose` or `level_dropped` is raised for it on that step, and the next step's recompute uses `prev` 1 |
 | level_drop_margin | int | 0–20 (baseline 5, the player's choice) | data file | How far below its threshold a keep may fall before it loses the level |
 | other variables | | | | As F1 |
 

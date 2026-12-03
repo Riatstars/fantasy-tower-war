@@ -317,7 +317,7 @@ None open. The twelve edits proposed here on 2026-11-22 were applied in the othe
 
 | Moment | Visual | Audio |
 |--------|--------|-------|
-| Marching | Small pixel figure in owner colours, facing its target, bobbing out of phase, depth-sorted with keeps, on its lane | One soft thud per `march_tick_interval` for the table |
+| Marching | Small pixel figure in owner colours, facing its target, bobbing out of phase, drawn below keeps (Level HUD rule 7), on its lane | One soft thud per `march_tick_interval` for the table |
 | Clash | Both drop with a dust puff and steel sparks (art bible: gold means a gain), fading over `pawn_fade_time` | Short dull thud, pooled per step |
 | Hit | Keep flashes `arrival_flash_time`, at most once per `keep_flash_gap` per keep (Level HUD rule 7); count drops the same frame | None (would spam) |
 | Reinforce | Same flash in the owner's colour | None |

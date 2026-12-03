@@ -1,0 +1,4 @@
+keys,en,_notes
+msg_progress_updated_gold,"Progress updated: +{gold} gold, welcome back!",shown once after migration
+menu_title,Tower War,
+rope_refuse_slots_one,Only {n} slot left,

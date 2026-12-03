@@ -294,3 +294,27 @@ Reviewed-Content-Hash: design/gdd/troop-generation.md c6f06a16deaae9e0547dd1bce5
 Reviewed-Content-Hash: design/gdd/touch-mouse-input.md 7bea41749f116743456e8ddcf01a6615dcbe0b8d
 Reviewed-Content-Hash: prototypes/tower-war/config.js 3568e00bd4b74dba537024bce9fab97661938481
 Reviewed-Content-Hash: design/gdd/reviews/level-hud-review-log.md 03201501a98ee415c17fc126ab6532fa1f413bb6
+
+## Review — 2026-12-03 (decision edit, changed-lines confirm) — Verdict: APPROVED
+Review mode: lean · Workflow: standard
+Scope signal: S
+Specialists: none (lean mode)
+Blocking items: 0 | Recommended: 0
+Prior verdict resolved: Yes
+Summary: User decision D1 (2026-12-03, ADR-0006 table rendering): pawns are drawn in fixed layers (ropes, pawns, keeps; plaques and slot runes above) instead of depth-sorted, to keep all pawns in one draw call. Edited: rule 7 (l.30) and the Silhouette sentence (l.206) now give fixed layers ropes, pawns, keeps (ADR-0006, user decision D1 2026-12-03); design/ux/level-hud.md Keep sprite row (l.152) and draw order (l.171) changed to match. An Opus reviewer re-read the changed lines and searched these docs, the art bible, interaction patterns and accessibility requirements for any remaining depth-sort dependency or AC; it found one more line (level-hud.md:206), fixed, then CONFIRMED.
+Reviewed-Content-Hash: design/gdd/level-hud.md 3bf96250d3e383f46a72e94b28e157a7577dea24
+Reviewed-Content-Hash: design/registry/entities.yaml f20897fabc755187e44f01ca4ec1466c697fd6af
+Reviewed-Content-Hash: .claude/skills/design-review/SKILL.md c1afa55116b1c2f752e01f9d6deb637beae8e7a9
+Reviewed-Content-Hash: design/ux/level-hud.md b451999353b7efa040f96f7203c1e70718dba39b
+Reviewed-Content-Hash: design/ux/menus.md aca834ec398919df93b08e487bd5408b1dd5f6d9
+Reviewed-Content-Hash: design/ux/interaction-patterns.md f37a8581bbb1d6fc0eb80d278d5dae444a1908d1
+Reviewed-Content-Hash: design/accessibility-requirements.md 3d379daf5ef621aa0677a227393f8523d12200f1
+Reviewed-Content-Hash: design/gdd/campaign-level-data.md 799699289915e7608d6d1fbaa8a9c1031dc0a8de
+Reviewed-Content-Hash: design/gdd/screen-flow-scene-manager.md c7a0eef57444cdc9bac83372b76f212de07737ac
+Reviewed-Content-Hash: design/gdd/level-state-match-flow.md 9b7f6f4177584eac09b0d7e27d02f7ef558436cc
+Reviewed-Content-Hash: design/gdd/menus-screens.md d0e242bed46696f6cd10a8a1bc5a0fb14558b655
+Reviewed-Content-Hash: design/gdd/troop-marching-clashes.md a45b6eabea02920ad5ed10a80c6fe0a1aa348602
+Reviewed-Content-Hash: design/gdd/troop-generation.md 03e7c415500e4d24732c8fbc39df78e172536739
+Reviewed-Content-Hash: design/gdd/touch-mouse-input.md 8c72cbbcbaebfd31b84b5d3fd05468de2b902900
+Reviewed-Content-Hash: prototypes/tower-war/config.js 3568e00bd4b74dba537024bce9fab97661938481
+Reviewed-Content-Hash: design/gdd/reviews/level-hud-review-log.md eb3824c6a51b23f0d2c4b5afa90d6e930574f511

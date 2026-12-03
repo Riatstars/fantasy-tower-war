@@ -1,0 +1,13 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+rendering/renderer/rendering_method = forward_plus  has=true
+rendering/renderer/rendering_method.mobile = mobile  has=true
+rendering/renderer/rendering_method.web = gl_compatibility  has=true
+rendering/textures/vram_compression/import_etc2_astc = false  has=true
+rendering/textures/vram_compression/import_s3tc_bptc = false  has=true
+editor/export/convert_text_resources_to_binary = true  has=true
+application/config/version =   has=true
+application/config/quit_on_go_back = true  has=true
+rendering/gl_compatibility/driver.android = opengl3  has=true
+rendering/rendering_device/fallback_to_opengl3 = true  has=true
+version 4.7.2-stable (official)
