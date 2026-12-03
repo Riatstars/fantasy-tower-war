@@ -57,8 +57,8 @@ naming:
   scenes: snake_case
 
 commands:
-  # TODO: build needs an export preset (export_presets.cfg) and the 4.7.2 export templates; set it when the first export target is chosen
-  build: "[TO BE CONFIGURED]"
+  # Debug APK of the `Android` preset (ADR-0011 § 6). The exit code of a failed export is unverified: also check the APK exists and is new.
+  build: 'mkdir -p build/android && "C:/Users/APC/AppData/Local/Programs/Godot/Godot_v4.7.2-stable_win64_console.exe" --headless --path . --export-debug "Android" build/android/tower-war-debug.apk'
   test: '"C:/Users/APC/AppData/Local/Programs/Godot/Godot_v4.7.2-stable_win64_console.exe" --headless -s -d --remote-debug tcp://127.0.0.1:0 res://addons/gdUnit4/bin/GdUnitCmdTool.gd -a res://tests --ignoreHeadlessMode -c'
   run: '"C:/Users/APC/AppData/Local/Programs/Godot/Godot_v4.7.2-stable_win64.exe" --path . --windowed --resolution 720x1280'
   smoke: '"C:/Users/APC/AppData/Local/Programs/Godot/Godot_v4.7.2-stable_win64_console.exe" --headless --quit-after 5'
