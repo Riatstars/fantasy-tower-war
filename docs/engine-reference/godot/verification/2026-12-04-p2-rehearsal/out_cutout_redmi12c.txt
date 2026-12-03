@@ -1,0 +1,6 @@
+# Android 14 emulator AVD towerwar_api34 reconfigured 2026-12-04 to mirror the reference Redmi 12C: hw.lcd 720x1650, density 280, 3 GB RAM;
+# overlays: com.android.internal.display.cutout.emulation.tall + com.android.internal.systemui.navbar.gestural. App: p2r-release.apk (perf_probe).
+# adb logcat (P2R START line):
+ godot   : P2R START os=Android model=sdk_gphone64_x86_64 renderer=gl_compatibility/opengl3 visible=(720.0, 1650.0) screen=(720, 1650) scale=(1.000000,1.000000) origin=(0.0, 0.0) safe_area_px=[P: (0, 84), S: (720, 1566)] max_fps=60 debug=false release=true template=true editor=false mobile=true android=true perf_probe=true is_debug_build=false
+# adb shell dumpsys display (cutout excerpt):
+cutout DisplayCutout{insets=Rect(0, 84 - 0, 0) ... boundingRect={Bounds=[Rect(0, 0 - 0, 0), Rect(276, 0 - 444, 84), Rect(0, 0 - 0, 0), Rect(0, 0 - 0, 0)]} ... displayWidth=720 displayHeight=1650 ... density={1.75}

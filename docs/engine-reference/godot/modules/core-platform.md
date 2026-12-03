@@ -81,7 +81,8 @@ Last verified: 2026-12-03 (P4: run on 4.7.2 + source at 4.7.2-stable; ADR engine
 - `canvas_items` + `expand` on a 720 × 1,280 base: `Viewport.get_visible_rect()` starts at (0, 0) and is never smaller than the base (window 450×1000 → 720×1600; 1000×600 → 2133×1280); `Viewport.size_changed` fires on each resize (`verification/2026-12-03-adr-check/check2/` — `stretch/`)
 - The visible size is whole pixels (2133, not 2133.33), so the final transform's two axis scales can differ slightly (X 0.468823, Y 0.46875): map screen to world with `get_final_transform()`, not one scale
 - Android 14 emulator, 720×1600 screen, same settings: visible rect 720 × 1,600 (`verification/2026-12-03-adr-check/emulator/out_logcat.txt`)
-- `DisplayServer.get_display_safe_area()` on the Android 14 emulator (no cutout): `(0, 0, 720, 1600)` = `screen_get_size()`, i.e. screen pixels with scale 1. A phone with a cutout or gesture bar is still needed to confirm the inset units (`verification/2026-12-04-p2-rehearsal/`)
+- `DisplayServer.get_display_safe_area()` on the Android 14 emulator (no cutout): `(0, 0, 720, 1600)` = `screen_get_size()`, i.e. screen pixels with scale 1 (`verification/2026-12-04-p2-rehearsal/`)
+- With an emulated notch (AVD 720×1650, 280 dpi, overlay `com.android.internal.display.cutout.emulation.tall`, gesture navigation): Android reports `DisplayCutout` insets top 84 px, and `get_display_safe_area()` = `(0, 84, 720, 1566)`: the cutout inset in screen pixels, top only; the gesture-navigation area at the bottom is NOT excluded (the app runs immersive). Under `canvas_items`/`expand` the visible rect is 720 × 1,650 (`verification/2026-12-04-p2-rehearsal/out_cutout_redmi12c.txt`). A real notched phone repeats this in P2
 
 ## Feature tags
 - Editor run: `is_debug_build()` true, `debug` true, `editor` true, `template` false, `release` false, `editor_hint` false
