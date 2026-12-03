@@ -38,32 +38,746 @@
 #   line in any other shape is reported as unsupported layout, with its number.
 
 version: 1
-last_updated: ""
+last_updated: "2026-12-04"
 
-requirements: []
+# Registered 2026-12-04 from the 92 provisional IDs in docs/architecture/architecture.md
+# "Technical Requirements Baseline" (extracted from the 20 MVP GDDs, 2026-12-02); IDs and
+# numbering kept as provisioned. TR-cross-001 spans every GDD; its gdd field points at the
+# systems index. Text is the baseline summary; /architecture-review revises wording
+# against the GDDs and never renumbers.
+requirements:
+- id: TR-troopgen-001
+  system: troopgen
+  gdd: design/gdd/troop-generation.md
+  requirement: "Owned keeps gain `gen_amount[level]` every `gen_interval` (2.5 s = 150 steps), capped at `troop_cap` 60; neutral keeps never generate"
+  created: 2026-12-04
+  revised: ""
+  status: active
 
-# --- EXAMPLE ENTRIES (remove when first real entries are added) ---
-#
-# - id: TR-combat-001
-#   system: combat
-#   gdd: design/gdd/combat-system.md
-#   requirement: "Player takes damage from enemies based on attack power minus defence"
-#   created: 2026-03-10
-#   revised: ""
-#   status: active
-#
-# - id: TR-combat-002
-#   system: combat
-#   gdd: design/gdd/combat-system.md
-#   requirement: "Combo window timing is 0.4 seconds between hits"
-#   created: 2026-03-10
-#   revised: "2026-04-01"
-#   status: active
-#
-# - id: TR-combat-003
-#   system: combat
-#   gdd: design/gdd/combat-system.md
-#   requirement: "Old damage formula using raw stats"
-#   created: 2026-03-10
-#   revised: ""
-#   status: "superseded-by: TR-combat-001"
+- id: TR-troopgen-002
+  system: troopgen
+  gdd: design/gdd/troop-generation.md
+  requirement: "Timer reset on capture in the same step; no generation before `clock_started` (Armed exception)"
+  created: 2026-12-04
+  revised: ""
+  status: active
+
+- id: TR-troopgen-003
+  system: troopgen
+  gdd: design/gdd/troop-generation.md
+  requirement: "Owns `owner`/`troops` per keep; others read, only Marching changes `troops` by its rules"
+  created: 2026-12-04
+  revised: ""
+  status: active
+
+- id: TR-troopgen-004
+  system: troopgen
+  gdd: design/gdd/troop-generation.md
+  requirement: "Invariants I1–I3 checked at load; values data-driven"
+  created: 2026-12-04
+  revised: ""
+  status: active
+
+- id: TR-keeplevels-001
+  system: keeplevels
+  gdd: design/gdd/keep-levels.md
+  requirement: "Level 1–3 from troops with `level_drop_margin` hysteresis; recompute in phase 6 before next beat"
+  created: 2026-12-04
+  revised: ""
+  status: active
+
+- id: TR-keeplevels-002
+  system: keeplevels
+  gdd: design/gdd/keep-levels.md
+  requirement: "`max_ropes[level]`; `level_dropped` cuts newest ropes; capture resets to 1 with no `level_dropped`"
+  created: 2026-12-04
+  revised: ""
+  status: active
+
+- id: TR-keeplevels-003
+  system: keeplevels
+  gdd: design/gdd/keep-levels.md
+  requirement: "Initial level from starting troops, no history; `LevelModifiers` per race (UAT-2)"
+  created: 2026-12-04
+  revised: ""
+  status: active
+
+- id: TR-rope-001
+  system: rope
+  gdd: design/gdd/rope-links.md
+  requirement: "`tie_legal` refusals (`not_yours`, `self`, `duplicate`, `reverse`, `slots`, `blocked`); `blocking_keep` F6"
+  created: 2026-12-04
+  revised: ""
+  status: active
+
+- id: TR-rope-002
+  system: rope
+  gdd: design/gdd/rope-links.md
+  requirement: "Rope states Extending/Active/Cutting/Fading; sends every `send_interval` in ascending `rope_id`"
+  created: 2026-12-04
+  revised: ""
+  status: active
+
+- id: TR-rope-003
+  system: rope
+  gdd: design/gdd/rope-links.md
+  requirement: "Relay of allied pawns at full keeps via synchronous `ally_arrived_full` → `relayed`/`no_rope`"
+  created: 2026-12-04
+  revised: ""
+  status: active
+
+- id: TR-rope-004
+  system: rope
+  gdd: design/gdd/rope-links.md
+  requirement: "Implements Input's hit-test provider every frame, Armed included"
+  created: 2026-12-04
+  revised: ""
+  status: active
+
+- id: TR-rope-005
+  system: rope
+  gdd: design/gdd/rope-links.md
+  requirement: "Ties while Armed queued and applied in step 0's phase 0 in received order"
+  created: 2026-12-04
+  revised: ""
+  status: active
+
+- id: TR-rope-006
+  system: rope
+  gdd: design/gdd/rope-links.md
+  requirement: "Own step cost ≤ 0.2 ms with 15 keeps, 30 ropes, 300 pawns (AC31, target)"
+  created: 2026-12-04
+  revised: ""
+  status: active
+
+- id: TR-marching-001
+  system: marching
+  gdd: design/gdd/troop-marching-clashes.md
+  requirement: "Fixed per-step order phases 0–7 (+1b) at `step_dt` 1/60 s; no randomness"
+  created: 2026-12-04
+  revised: ""
+  status: active
+
+- id: TR-marching-002
+  system: marching
+  gdd: design/gdd/troop-marching-clashes.md
+  requirement: "Pawn state (`seq`, owner, origin, target, lane, unit stats copy, `hp`, marches, relays); match-wide `seq` counter"
+  created: 2026-12-04
+  revised: ""
+  status: active
+
+- id: TR-marching-003
+  system: marching
+  gdd: design/gdd/troop-marching-clashes.md
+  requirement: "Clash resolution lead-vs-lead per keep pair, linear in pawns (no all-pairs)"
+  created: 2026-12-04
+  revised: ""
+  status: active
+
+- id: TR-marching-004
+  system: marching
+  gdd: design/gdd/troop-marching-clashes.md
+  requirement: "Arrival order: keep id ascending, own side first, then `seq`; same-step capture consequences"
+  created: 2026-12-04
+  revised: ""
+  status: active
+
+- id: TR-marching-005
+  system: marching
+  gdd: design/gdd/troop-marching-clashes.md
+  requirement: "Relay limit `relay_hops_max`; backstop `pawns_in_flight_max` 600, logged as defect"
+  created: 2026-12-04
+  revised: ""
+  status: active
+
+- id: TR-marching-006
+  system: marching
+  gdd: design/gdd/troop-marching-clashes.md
+  requirement: "Queries `pawns_in_flight`, `marching_strength`, `incoming`, `pawns()`; events clash/hit/reinforce/capture/lost"
+  created: 2026-12-04
+  revised: ""
+  status: active
+
+- id: TR-marching-007
+  system: marching
+  gdd: design/gdd/troop-marching-clashes.md
+  requirement: "`UnitStats` contract (id, speed, strength, size); `unit_for` and `veteran_for_launch` at send"
+  created: 2026-12-04
+  revised: ""
+  status: active
+
+- id: TR-marching-008
+  system: marching
+  gdd: design/gdd/troop-marching-clashes.md
+  requirement: "Phases 3–5 ≤ 0.5 ms per step with 600 pawns on 30 ropes on the target phone (AC-M43, target)"
+  created: 2026-12-04
+  revised: ""
+  status: active
+
+- id: TR-marching-009
+  system: marching
+  gdd: design/gdd/troop-marching-clashes.md
+  requirement: "Invariants M1–M7 checked when data loads"
+  created: 2026-12-04
+  revised: ""
+  status: active
+
+- id: TR-levelstate-001
+  system: levelstate
+  gdd: design/gdd/level-state-match-flow.md
+  requirement: "States Loading/Armed/Running/Ending/Closed; build initialises every match system in order"
+  created: 2026-12-04
+  revised: ""
+  status: active
+
+- id: TR-levelstate-002
+  system: levelstate
+  gdd: design/gdd/level-state-match-flow.md
+  requirement: "Win/loss test as phase 7 on the step's final state"
+  created: 2026-12-04
+  revised: ""
+  status: active
+
+- id: TR-levelstate-003
+  system: levelstate
+  gdd: design/gdd/level-state-match-flow.md
+  requirement: "Deciding step: `match_ending` then `match_won`/`match_lost`; board freezes; `end_delay` 90 ticks not counted while paused"
+  created: 2026-12-04
+  revised: ""
+  status: active
+
+- id: TR-levelstate-004
+  system: levelstate
+  gdd: design/gdd/level-state-match-flow.md
+  requirement: "Recording order: `score_win` → `record_level_result` (or `record_level_played`) → synchronous `flush()` before the overlay request"
+  created: 2026-12-04
+  revised: ""
+  status: active
+
+- id: TR-levelstate-005
+  system: levelstate
+  gdd: design/gdd/level-state-match-flow.md
+  requirement: "`elapsed_time()` getter; `time` = steps/60 rounded to 0.1 s"
+  created: 2026-12-04
+  revised: ""
+  status: active
+
+- id: TR-levelstate-006
+  system: levelstate
+  gdd: design/gdd/level-state-match-flow.md
+  requirement: "Same level, same inputs on same steps → same outcome and time (determinism)"
+  created: 2026-12-04
+  revised: ""
+  status: active
+
+- id: TR-levelstate-007
+  system: levelstate
+  gdd: design/gdd/level-state-match-flow.md
+  requirement: "`start(level_id)` for start, Restart, Retry, Next; `match_quit` records nothing"
+  created: 2026-12-04
+  revised: ""
+  status: active
+
+- id: TR-rival-001
+  system: rival
+  gdd: design/gdd/rival-ai.md
+  requirement: "Acts only through `tie`/`cut`; reads the same board facts as the HUD"
+  created: 2026-12-04
+  revised: ""
+  status: active
+
+- id: TR-rival-002
+  system: rival
+  gdd: design/gdd/rival-ai.md
+  requirement: "One seeded stream from `rival.seed`, reseeded per build, fixed draw order, used only by the rival"
+  created: 2026-12-04
+  revised: ""
+  status: active
+
+- id: TR-rival-003
+  system: rival
+  gdd: design/gdd/rival-ai.md
+  requirement: "Think timer in steps from `clock_started`; pass runs in phase 1b; stops at `match_ending`"
+  created: 2026-12-04
+  revised: ""
+  status: active
+
+- id: TR-rival-004
+  system: rival
+  gdd: design/gdd/rival-ai.md
+  requirement: "Stall breaker counters; tuning file with ranges, clamped in shipped builds"
+  created: 2026-12-04
+  revised: ""
+  status: active
+
+- id: TR-campaign-001
+  system: campaign
+  gdd: design/gdd/campaign-level-data.md
+  requirement: "Regions and levels as data files (one per level, one per region); format by ADR"
+  created: 2026-12-04
+  revised: ""
+  status: active
+
+- id: TR-campaign-002
+  system: campaign
+  gdd: design/gdd/campaign-level-data.md
+  requirement: "Typed parse: missing required field or wrong type → Rejected"
+  created: 2026-12-04
+  revised: ""
+  status: active
+
+- id: TR-campaign-003
+  system: campaign
+  gdd: design/gdd/campaign-level-data.md
+  requirement: "Loader validates L1, I2, R3/M2, M3, B1–B8 at campaign load and on every build request"
+  created: 2026-12-04
+  revised: ""
+  status: active
+
+- id: TR-campaign-004
+  system: campaign
+  gdd: design/gdd/campaign-level-data.md
+  requirement: "Dev builds stop with an error naming level, rule, values; shipped builds drop the level and log"
+  created: 2026-12-04
+  revised: ""
+  status: active
+
+- id: TR-campaign-005
+  system: campaign
+  gdd: design/gdd/campaign-level-data.md
+  requirement: "Dev hot reload of a level file without restart"
+  created: 2026-12-04
+  revised: ""
+  status: active
+
+- id: TR-campaign-006
+  system: campaign
+  gdd: design/gdd/campaign-level-data.md
+  requirement: "Registers known level/region ids with Save; offers `next()` and the sequence to World Map"
+  created: 2026-12-04
+  revised: ""
+  status: active
+
+- id: TR-input-001
+  system: input
+  gdd: design/gdd/touch-mouse-input.md
+  requirement: "One active pointer; logical 720 × 1,280 coordinates"
+  created: 2026-12-04
+  revised: ""
+  status: active
+
+- id: TR-input-002
+  system: input
+  gdd: design/gdd/touch-mouse-input.md
+  requirement: "Gesture state machine (Idle/Pressed/Dragging/Swiping/Ignored/Locked); touch vs mouse button rules"
+  created: 2026-12-04
+  revised: ""
+  status: active
+
+- id: TR-input-003
+  system: input
+  gdd: design/gdd/touch-mouse-input.md
+  requirement: "Frame group (events, drag feedback, `pointer_active`) and step group (swipe test, origin check, trail)"
+  created: 2026-12-04
+  revised: ""
+  status: active
+
+- id: TR-input-004
+  system: input
+  gdd: design/gdd/touch-mouse-input.md
+  requirement: "`lock()`/`unlock()`; a pointer held through unlock is ignored until release"
+  created: 2026-12-04
+  revised: ""
+  status: active
+
+- id: TR-input-005
+  system: input
+  gdd: design/gdd/touch-mouse-input.md
+  requirement: "Hit-test provider injected; Input calls no system by name"
+  created: 2026-12-04
+  revised: ""
+  status: active
+
+- id: TR-input-006
+  system: input
+  gdd: design/gdd/touch-mouse-input.md
+  requirement: "Keyboard fallback (Tab/arrows/Space/X/P/M/Esc) producing the same events, for desktop and automated tests"
+  created: 2026-12-04
+  revised: ""
+  status: active
+
+- id: TR-input-007
+  system: input
+  gdd: design/gdd/touch-mouse-input.md
+  requirement: "UI controls take presses before world hit tests"
+  created: 2026-12-04
+  revised: ""
+  status: active
+
+- id: TR-input-008
+  system: input
+  gdd: design/gdd/touch-mouse-input.md
+  requirement: "Input step cost ≤ 0.1 ms (AC33 placeholder)"
+  created: 2026-12-04
+  revised: ""
+  status: active
+
+- id: TR-screenflow-001
+  system: screenflow
+  gdd: design/gdd/screen-flow-scene-manager.md
+  requirement: "Screens (Title, World Map, Level, Collection) and at most one overlay; transitions table; illegal moves ignored (dev error)"
+  created: 2026-12-04
+  revised: ""
+  status: active
+
+- id: TR-screenflow-002
+  system: screenflow
+  gdd: design/gdd/screen-flow-scene-manager.md
+  requirement: "One transition at a time; input locked during fades"
+  created: 2026-12-04
+  revised: ""
+  status: active
+
+- id: TR-screenflow-003
+  system: screenflow
+  gdd: design/gdd/screen-flow-scene-manager.md
+  requirement: "Overlays pause the match; `pause_allowed` honoured"
+  created: 2026-12-04
+  revised: ""
+  status: active
+
+- id: TR-screenflow-004
+  system: screenflow
+  gdd: design/gdd/screen-flow-scene-manager.md
+  requirement: "Back mapping per screen; app background opens Pause in a Level"
+  created: 2026-12-04
+  revised: ""
+  status: active
+
+- id: TR-screenflow-005
+  system: screenflow
+  gdd: design/gdd/screen-flow-scene-manager.md
+  requirement: "Message queue: waits behind overlays/transitions/Ending; `message_pending()`; withdraw on `save_recovered`, raise `message_withdrawn`"
+  created: 2026-12-04
+  revised: ""
+  status: active
+
+- id: TR-screenflow-006
+  system: screenflow
+  gdd: design/gdd/screen-flow-scene-manager.md
+  requirement: "Loading failure returns to the previous screen with a message box"
+  created: 2026-12-04
+  revised: ""
+  status: active
+
+- id: TR-save-001
+  system: save
+  gdd: design/gdd/save-progress.md
+  requirement: "Separate progress and settings files; settings have no backup, no migration"
+  created: 2026-12-04
+  revised: ""
+  status: active
+
+- id: TR-save-002
+  system: save
+  gdd: design/gdd/save-progress.md
+  requirement: "End-of-frame flush when changed; explicit synchronous `flush()`; writes never overlap"
+  created: 2026-12-04
+  revised: ""
+  status: active
+
+- id: TR-save-003
+  system: save
+  gdd: design/gdd/save-progress.md
+  requirement: "Temp file, verify, replace; single backup; `.corrupt` pairs (keep 3)"
+  created: 2026-12-04
+  revised: ""
+  status: active
+
+- id: TR-save-004
+  system: save
+  gdd: design/gdd/save-progress.md
+  requirement: "Schema version; pure migration steps N→N+1 on a copy; checks after the last step; write-back"
+  created: 2026-12-04
+  revised: ""
+  status: active
+
+- id: TR-save-005
+  system: save
+  gdd: design/gdd/save-progress.md
+  requirement: "Newer-version file → read-only session; `flush()` succeeds without writing"
+  created: 2026-12-04
+  revised: ""
+  status: active
+
+- id: TR-save-006
+  system: save
+  gdd: design/gdd/save-progress.md
+  requirement: "Merge rules (stars max, time min, `beaten` sticky); named blocks replaced as reported; unknown ids/blocks kept"
+  created: 2026-12-04
+  revised: ""
+  status: active
+
+- id: TR-save-007
+  system: save
+  gdd: design/gdd/save-progress.md
+  requirement: "`register_goal_names` held-goals count; `register` of known ids; skipped when absent"
+  created: 2026-12-04
+  revised: ""
+  status: active
+
+- id: TR-save-008
+  system: save
+  gdd: design/gdd/save-progress.md
+  requirement: "Events: one-time messages, `save_recovered`, `profile_reset`; Save calls no system"
+  created: 2026-12-04
+  revised: ""
+  status: active
+
+- id: TR-save-009
+  system: save
+  gdd: design/gdd/save-progress.md
+  requirement: "Write ≤ 50 ms on the target phone (AC22)"
+  created: 2026-12-04
+  revised: ""
+  status: active
+
+- id: TR-save-010
+  system: save
+  gdd: design/gdd/save-progress.md
+  requirement: "Retry once on app-to-background (engine notification in UAT)"
+  created: 2026-12-04
+  revised: ""
+  status: active
+
+- id: TR-worldmap-001
+  system: worldmap
+  gdd: design/gdd/world-map-regions.md
+  requirement: "Node and region states derived from Save + Campaign on every open and after own records; nothing stored"
+  created: 2026-12-04
+  revised: ""
+  status: active
+
+- id: TR-worldmap-002
+  system: worldmap
+  gdd: design/gdd/world-map-regions.md
+  requirement: "Conquest sequence once per region; `score_conquest` → `record_region_conquered` → `flush()`"
+  created: 2026-12-04
+  revised: ""
+  status: active
+
+- id: TR-worldmap-003
+  system: worldmap
+  gdd: design/gdd/world-map-regions.md
+  requirement: "Sequences skippable, never block; freeze on app background"
+  created: 2026-12-04
+  revised: ""
+  status: active
+
+- id: TR-worldmap-004
+  system: worldmap
+  gdd: design/gdd/world-map-regions.md
+  requirement: "`set_map_position` deferred to Idle; waits on `message_pending()`, `overlay_closed`, `message_withdrawn`"
+  created: 2026-12-04
+  revised: ""
+  status: active
+
+- id: TR-worldmap-005
+  system: worldmap
+  gdd: design/gdd/world-map-regions.md
+  requirement: "Map sizes/timings in a `world_map` UI data file; texts in the strings file"
+  created: 2026-12-04
+  revised: ""
+  status: active
+
+- id: TR-hud-001
+  system: hud
+  gdd: design/gdd/level-hud.md
+  requirement: "Read-only every frame; table layer in table pixels, screen layer in safe area"
+  created: 2026-12-04
+  revised: ""
+  status: active
+
+- id: TR-hud-002
+  system: hud
+  gdd: design/gdd/level-hud.md
+  requirement: "Draw up to 600 pawns, 30+ ropes, 15 keeps at 60 fps on the minimum phone"
+  created: 2026-12-04
+  revised: ""
+  status: active
+
+- id: TR-hud-003
+  system: hud
+  gdd: design/gdd/level-hud.md
+  requirement: "Flash cap: ≥ 21 steps between flash starts per keep (V8)"
+  created: 2026-12-04
+  revised: ""
+  status: active
+
+- id: TR-hud-004
+  system: hud
+  gdd: design/gdd/level-hud.md
+  requirement: "Strip timers in unpaused rendered time; Armed ghost drag"
+  created: 2026-12-04
+  revised: ""
+  status: active
+
+- id: TR-hud-005
+  system: hud
+  gdd: design/gdd/level-hud.md
+  requirement: "Every size/time in data; every string in the strings file"
+  created: 2026-12-04
+  revised: ""
+  status: active
+
+- id: TR-menus-001
+  system: menus
+  gdd: design/gdd/menus-screens.md
+  requirement: "Title, Pause, Win/Lose, confirmation, message box, transition cover; raises `overlay_closed(kind)`"
+  created: 2026-12-04
+  revised: ""
+  status: active
+
+- id: TR-menus-002
+  system: menus
+  gdd: design/gdd/menus-screens.md
+  requirement: "Reads result record, `best_time`, `is_unlocked`, `win_report()` (UAT-2), `elapsed_time()`"
+  created: 2026-12-04
+  revised: ""
+  status: active
+
+- id: TR-menus-003
+  system: menus
+  gdd: design/gdd/menus-screens.md
+  requirement: "`menus.tres` data; 24 px text floor, overflow to `min_font_px`"
+  created: 2026-12-04
+  revised: ""
+  status: active
+
+- id: TR-economy-001
+  system: economy
+  gdd: design/gdd/currencies-economy.md
+  requirement: "Wallet: four totals, `add_currency`, `spend_currency`, `can_afford`, `balance`, `currency_changed`; `balance_cap`"
+  created: 2026-12-04
+  revised: ""
+  status: active
+
+- id: TR-economy-002
+  system: economy
+  gdd: design/gdd/currencies-economy.md
+  requirement: "Wallet calls only Save (`wallet` block); price/amount lookups from data"
+  created: 2026-12-04
+  revised: ""
+  status: active
+
+- id: TR-economy-003
+  system: economy
+  gdd: design/gdd/currencies-economy.md
+  requirement: "`wallet` migration step; validation on load"
+  created: 2026-12-04
+  revised: ""
+  status: active
+
+- id: TR-stars-001
+  system: stars
+  gdd: design/gdd/stars-rewards.md
+  requirement: "`score_win` (goals, gold) returns `held_stars`; `win_report()`; tracker reset at match build; `keeps_lost` from `keep_captured`"
+  created: 2026-12-04
+  revised: ""
+  status: active
+
+- id: TR-stars-002
+  system: stars
+  gdd: design/gdd/stars-rewards.md
+  requirement: "`score_conquest`, `conquest_reward`; `stars` block; migration step pays into the copy's `wallet`"
+  created: 2026-12-04
+  revised: ""
+  status: active
+
+- id: TR-stars-003
+  system: stars
+  gdd: design/gdd/stars-rewards.md
+  requirement: "`register_goal_names` before Save loads"
+  created: 2026-12-04
+  revised: ""
+  status: active
+
+- id: TR-roster-001
+  system: roster
+  gdd: design/gdd/unit-roster-stats.md
+  requirement: "Three kinds per race filling `UnitStats`; `unit_for(owner, level)`; budget checks U1–U3 at load"
+  created: 2026-12-04
+  revised: ""
+  status: active
+
+- id: TR-factions-001
+  system: factions
+  gdd: design/gdd/factions.md
+  requirement: "`race_of(owner)` fixed at match build; `LevelModifiers`/`GenerationModifiers` hooks"
+  created: 2026-12-04
+  revised: ""
+  status: active
+
+- id: TR-factions-002
+  system: factions
+  gdd: design/gdd/factions.md
+  requirement: "Race records data; fallback to human roster"
+  created: 2026-12-04
+  revised: ""
+  status: active
+
+- id: TR-cards-001
+  system: cards
+  gdd: design/gdd/unit-cards-upgrades.md
+  requirement: "Card levels 1–5; `upgrade_card` spends gold; `cards` block + migration"
+  created: 2026-12-04
+  revised: ""
+  status: active
+
+- id: TR-cards-002
+  system: cards
+  gdd: design/gdd/unit-cards-upgrades.md
+  requirement: "`veteran_for_launch(owner, kind_id)` deterministic per send order; rival always no"
+  created: 2026-12-04
+  revised: ""
+  status: active
+
+- id: TR-collection-001
+  system: collection
+  gdd: design/gdd/faction-collection-unlocks.md
+  requirement: "Owned set and active race; `unlock` spends diamonds; `collection` block + migration"
+  created: 2026-12-04
+  revised: ""
+  status: active
+
+- id: TR-collection-002
+  system: collection
+  gdd: design/gdd/faction-collection-unlocks.md
+  requirement: "Events `race_unlocked`, `active_race_changed`; `is_owned`, `active_race`"
+  created: 2026-12-04
+  revised: ""
+  status: active
+
+- id: TR-colscreens-001
+  system: colscreens
+  gdd: design/gdd/collection-upgrade-screens.md
+  requirement: "One screen reading three army systems; one call per tap; unlock reveal waits on `overlay_closed` and `message_pending()`"
+  created: 2026-12-04
+  revised: ""
+  status: active
+
+- id: TR-colscreens-002
+  system: colscreens
+  gdd: design/gdd/collection-upgrade-screens.md
+  requirement: "`collection_badge()` answered for the World Map; `collection.tres` data"
+  created: 2026-12-04
+  revised: ""
+  status: active
+
+- id: TR-cross-001
+  system: cross
+  gdd: design/gdd/systems-index.md
+  requirement: "Gameplay values data-driven; strings in one strings file (one language in UAT)"
+  created: 2026-12-04
+  revised: ""
+  status: active
