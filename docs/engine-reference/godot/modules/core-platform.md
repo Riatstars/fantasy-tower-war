@@ -1,6 +1,6 @@
 # Godot Core and Platform — Quick Reference
 
-Last verified: 2026-12-03 (P4: run on 4.7.2 + source at 4.7.2-stable; ADR engine checks 1 and 2: headless probes on 4.7.2; Android 14 x86_64 emulator, debug APK) | Engine: Godot 4.7
+Last verified: 2026-12-03 (P4: run on 4.7.2 + source at 4.7.2-stable; ADR engine checks 1 and 2: headless probes on 4.7.2; Android 14 x86_64 emulator, debug APK; 2026-12-04 P2 rehearsal: debug and release APKs on the emulator) | Engine: Godot 4.7
 
 ## Files and saves
 - `FileAccess.open(path, flags) -> FileAccess` (null on failure; `FileAccess.get_open_error() -> Error`); `store_*` return `bool` (4.4+); `close()`, `flush()` (no fsync)
@@ -56,7 +56,8 @@ Last verified: 2026-12-03 (P4: run on 4.7.2 + source at 4.7.2-stable; ADR engine
 ## Timing and monitors (P4 U15)
 - `Time.get_ticks_usec() -> int`, `get_ticks_msec() -> int`; `Engine.get_frames_per_second() -> float`; `RenderingServer.get_rendering_info(info) -> int`
 - `Performance.get_monitor(monitor) -> float`: TIME_FPS 0, TIME_PROCESS 1, TIME_PHYSICS_PROCESS 2, MEMORY_STATIC 4, MEMORY_STATIC_MAX 5, OBJECT_COUNT 7, OBJECT_NODE_COUNT 9, OBJECT_ORPHAN_NODE_COUNT 10, RENDER_TOTAL_OBJECTS_IN_FRAME 11, RENDER_TOTAL_PRIMITIVES_IN_FRAME 12, RENDER_TOTAL_DRAW_CALLS_IN_FRAME 13, RENDER_VIDEO_MEM_USED 14, RENDER_TEXTURE_MEM_USED 15, RENDER_BUFFER_MEM_USED 16, PIPELINE_COMPILATIONS_CANVAS 34
-- Whether MEMORY_STATIC and the timers read real values in a release export: unverified (device). MEMORY_STATIC reads 25 MB in an editor run; it is expected to read 0 in a release template (counter believed debug-only — recollection, not checked on 4.7.2 source); take release memory from `adb shell dumpsys meminfo <package>`
+- Release export (Android 4.7.2 release template, emulator): `Time.get_ticks_usec()` and the monitors read real values (`TIME_PROCESS`, `RENDER_TOTAL_DRAW_CALLS_IN_FRAME`, `RENDER_VIDEO_MEM_USED`, `OBJECT_COUNT` non-zero), but **`MEMORY_STATIC` reads 0** (debug APK ~31 MB, editor ~25 MB): take release memory from `adb shell dumpsys meminfo <package>` (TOTAL PSS read fine for both builds) (`verification/2026-12-04-p2-rehearsal/`)
+- `print()` reaches `adb logcat` (tag `godot`, level I) in a release export as well as in a debug one (`verification/2026-12-04-p2-rehearsal/`)
 - `RENDER_TOTAL_DRAW_CALLS_IN_FRAME` read in `_process` is the previous rendered frame's value: read it one frame after the content changes (`verification/2026-12-03-adr-check/check2/` — `out_p8_gl.txt`)
 - Engine defaults: `display/window/vsync/vsync_mode` 1 (enabled)
 - `application/config/version` default ""; `Engine.max_fps` 0 = unlimited (`application/run/max_fps` default 0)
@@ -80,12 +81,15 @@ Last verified: 2026-12-03 (P4: run on 4.7.2 + source at 4.7.2-stable; ADR engine
 - `canvas_items` + `expand` on a 720 × 1,280 base: `Viewport.get_visible_rect()` starts at (0, 0) and is never smaller than the base (window 450×1000 → 720×1600; 1000×600 → 2133×1280); `Viewport.size_changed` fires on each resize (`verification/2026-12-03-adr-check/check2/` — `stretch/`)
 - The visible size is whole pixels (2133, not 2133.33), so the final transform's two axis scales can differ slightly (X 0.468823, Y 0.46875): map screen to world with `get_final_transform()`, not one scale
 - Android 14 emulator, 720×1600 screen, same settings: visible rect 720 × 1,600 (`verification/2026-12-03-adr-check/emulator/out_logcat.txt`)
+- `DisplayServer.get_display_safe_area()` on the Android 14 emulator (no cutout): `(0, 0, 720, 1600)` = `screen_get_size()`, i.e. screen pixels with scale 1. A phone with a cutout or gesture bar is still needed to confirm the inset units (`verification/2026-12-04-p2-rehearsal/`)
 
 ## Feature tags
 - Editor run: `is_debug_build()` true, `debug` true, `editor` true, `template` false, `release` false, `editor_hint` false
 - A custom feature tag set in an export preset is NOT active in an editor run (`has_feature("perf_probe")` false): code that asserts a tag needs an injectable feature check to be tested in the editor (`verification/2026-12-03-adr-check/check2/` — `out_p9.txt`)
 - `OS.get_name() -> String`: `Windows` in the editor, `Android` in the APK
-- In the Android debug APK: `is_debug_build()` true. The other tags in an APK: unverified
+- Android APK tags (emulator, `verification/2026-12-04-p2-rehearsal/`): debug APK → `debug` true, `release` false, **`template` true**, `editor` false, `mobile` true, `android` true, `is_debug_build()` true; release APK → `debug` false, `release` true, `template` true, `mobile` true, `android` true, `is_debug_build()` false
+- A preset's custom feature tag IS active in its export: `custom_features="perf_probe"` → `has_feature("perf_probe")` true in the release APK (`verification/2026-12-04-p2-rehearsal/`)
+- `template` is true in debug exports too: tell debug from release with `is_debug_build()` or the `debug`/`release` tags, never `template`
 
 ## Export (CLI)
 - `--export-debug <preset> <path>` and `--export-release <preset> <path>` are listed by `--help` (editor binary only); the preset name must match `export_presets.cfg` (`verification/2026-12-03-adr-check/check2/` — `out_help.txt`)
