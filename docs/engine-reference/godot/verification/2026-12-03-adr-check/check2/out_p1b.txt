@@ -1,0 +1,8 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Vector2(4097,0).dot(self)=16785408.0 (exact 16785409)
+Vector2(4097,1).cross(Vector2(-1,4097))=16785408.0 (exact 16785410)
+int math=16785409
+4.15*60=249.00000000000003000 ceil=250.0 ceili=250
+2.05*60=122.99999999999999000 int()=122 floori=122
+json 1.1*60 ceil=66 json 4.15*60 ceil=250

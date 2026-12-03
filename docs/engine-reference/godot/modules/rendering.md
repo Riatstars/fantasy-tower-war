@@ -1,6 +1,6 @@
 # Godot Rendering — Quick Reference
 
-Last verified: 2026-12-03 (project-setting defaults, headless probe on 4.7.2); 2026-10-21 (Windows driver default, Compositor); 2026-10-17 (4.7 changes); 2026-02-12 (rest) | Engine: Godot 4.7
+Last verified: 2026-12-03 (project-setting defaults, headless probe on 4.7.2; ADR engine check 2: GLES3 on PC, Intel Iris Xe; Android 14 x86_64 emulator); 2026-10-21 (Windows driver default, Compositor); 2026-10-17 (4.7 changes); 2026-02-12 (rest) | Engine: Godot 4.7
 
 ## What Changed Since ~4.3 (LLM Cutoff)
 
@@ -76,6 +76,16 @@ is set to `d3d12` (Godot source, main/main.cpp at 4.6, 4.7 and 4.7.2)
 - MultiMesh color and custom data are stored as half floats (FP16); 2D+color+custom `buffer` = 16 floats per instance
 - `RENDER_TOTAL_DRAW_CALLS_IN_FRAME` is populated for canvas rendering
 
+### Compatibility 2D probes (4.7.2, GLES3 on PC — ADR engine check 2, `verification/2026-12-03-adr-check/check2/`)
+- Draw calls for 20 calls of one kind in one CanvasItem (`out_p8_gl.txt`). **Batch into 1:** `draw_line` (thin, width 4, and width 4 antialiased), `draw_multiline` at width > 0, filled `draw_rect`. **One draw per call:** `draw_polyline` (any width), thin (width −1) `draw_multiline`, unfilled `draw_rect`
+- `antialiased = true` on a line still adds geometry in 4.7.2 (18 primitives per line vs 2); still one batch
+- MultiMesh 2D `buffer` per instance: transform `[x.x, y.x, 0, origin.x, x.y, y.y, 0, origin.y]`, then colour (4), then custom data (4) = 16 floats; checked both ways with `set_instance_transform_2d` / `get_instance_transform_2d` (`out_p6_gl.txt`). Packing is engine code (`drivers/gles3`); on-screen device check pending
+- The dummy renderer (`--headless`) stores no MultiMesh data: `buffer` reads back `[]` (`out_p6_headless.txt`)
+- Default `QuadMesh` (orientation FACE_Z, size 1 × 1, centred) puts v = 1 at the vertex with y = −0.5, the screen TOP in 2D: in a `MultiMeshInstance2D` it draws textures upside down, and 1 px wide unless `size` is set. Use a 4-vertex `ArrayMesh` with 2D UVs (v = 0 at the top) sized to the cell
+- A `canvas_item` shader whose `vertex()` uses `INSTANCE_CUSTOM`, `VERTEX`, `UV` and `COLOR` compiles on GLES3 and the dummy renderer; an unknown identifier fails with `SHADER ERROR` on both, so compilation really runs headless
+- `CanvasItem.TEXTURE_FILTER_NEAREST` = 1; the member default is `TEXTURE_FILTER_PARENT_NODE` (0), so children inherit the root's filter
+- Android 14 x86_64 emulator, debug APK with `rendering_method.mobile = "gl_compatibility"`: `RenderingServer.get_current_rendering_driver_name()` = `opengl3` (`verification/2026-12-03-adr-check/emulator/out_logcat.txt`). Emulator GPU, not a real phone
+
 ### Renderer and import defaults (probed on 4.7.2, new project)
 - `rendering/renderer/rendering_method` = `forward_plus`; `rendering_method.mobile` = `mobile` (Vulkan); `rendering_method.web` = `gl_compatibility`
 - Setting only `rendering_method` does NOT change the `.mobile` override: for Compatibility on Android also set `rendering/renderer/rendering_method.mobile = "gl_compatibility"`
@@ -93,3 +103,6 @@ is set to `d3d12` (Godot source, main/main.cpp at 4.6, 4.7 and 4.7.2)
   `get_default_texture_parameter()` (the type is `Texture` since 4.4 — the shading
   language's `sampler2D` / `texture()` did not change)
 - Not using Shader Baker for projects with many shader variants
+- Drawing a texture with the default `QuadMesh` in a `MultiMeshInstance2D` (upside down, 1 px)
+- `draw_polyline`, thin `draw_multiline` or unfilled `draw_rect` inside a loop over many items (one draw call each); use `draw_line` or `draw_multiline` at width > 0
+- Reading MultiMesh `buffer` in a `--headless` test (the dummy renderer returns `[]`)

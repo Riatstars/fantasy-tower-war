@@ -1,0 +1,13 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+form MigStep.step.bind: valid=true static? method=step -> { "a": 1, "ctx": "CTX", "data": [1, 2] }
+form Callable(MigStep,'step').bind: { "ctx": "X", "data": [3] }
+typed Array[Callable] ok size=2 bound args=[[1, 2]]
+floori(2.9)=2 floori(-0.5)=-1 roundi(12.3*10)=123 12.3*10=123.00000000000000000
+floori(1e300)=-9223372036854775808 floori(INF)=-9223372036854775808 floori(NAN)=-9223372036854775808 int(1e19)=-9223372036854775808
+is_finite: 1e300 true INF false NAN false
+[1e400] -> err=0 data=[inf]
+[-1e400] -> err=0 data=[-inf]
+[NaN] -> err=43 data=Expected 'true', 'false', or 'null', got 'NaN'
+[Infinity] -> err=43 data=Expected 'true', 'false', or 'null', got 'Infinity'
+[1e300] -> err=0 data=[1000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000.0]

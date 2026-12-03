@@ -1,0 +1,6 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+vsync_mode=1 max_fps=0
+has_feature perf_probe=false template=false release=false debug=true editor=true is_debug_build=true
+get_monitor(TIME_PROCESS)=0.0 MEMORY_STATIC=25033163.0 type=float
+OS.get_name()=Windows version=

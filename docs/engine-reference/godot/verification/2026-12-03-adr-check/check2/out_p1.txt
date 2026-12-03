@@ -1,0 +1,24 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+4.7.2-stable (official)
+seed12345 randi0=1321476956
+constructed-state randf=1.00000000000000000 ==1.0:true
+same state randi pair=3598256281 4294967295
+round(0.5)=1.0 roundi=1 type=float
+round(1.5)=2.0 roundi=2 type=float
+round(2.5)=3.0 roundi=3 type=float
+round(-0.5)=-1.0 roundi=-1 type=float
+round(-2.5)=-3.0 roundi=-3 type=float
+round(66.5)=67.0 roundi=67 type=float
+1.1*60=66.00000000000000000 ceil=66.0 ceili=66 round=66.0 floori=66
+1.1*60 == 66.0:true
+1.1*60000=66000.00000000000000000 round=66000.0 roundi=66000
+2.5*60=150.00000000000000000 round=150.0; 1.5*60=90.00000000000000000 ceil=90.0; 45*60=2700.0
+(q+500)/1000=66 (q+999)/1000=66
+int(round(2.5))=3 int(-2.7)=-2
+F64 0.1 exact:true F32:false V2.x:false
+Vector2(1,1).length()=1.41421353816986080 sqrt(2.0)=1.41421356237309510 equal:false
+V2 holds 16777217 exactly:false
+is_finite(INF)=false is_finite(NAN)=false is_finite(1.0)=true
+warn integer_division=1
+float is 64-bit: true

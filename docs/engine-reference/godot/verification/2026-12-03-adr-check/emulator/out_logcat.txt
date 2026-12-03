@@ -1,0 +1,16 @@
+# Android Emulator AVD towerwar_api34 (system-images/android-34/google_apis/x86_64, 720x1600, density 280, WHPX).
+# Build: hello-android throwaway project (main.gd, project.godot here), headless `--export-debug`, x86_64 debug APK, Godot 4.7.2.
+#
+# Run A (2026-12-03, copied verbatim from the session's `adb logcat -d | grep HELLO_TOWER_WAR` output): launch, then Home at 23:52:53.
+12-03 23:52:09.464  5994  6029 I godot   : HELLO_TOWER_WAR Hello Tower War | Android | renderer: gl_compatibility / opengl3 | visible: (720.0, 1600.0) | debug: true
+12-03 23:52:53.313  5994  6029 I godot   : HELLO_TOWER_WAR notification 2017
+12-03 23:52:53.315  5994  6029 I godot   : HELLO_TOWER_WAR notification 2015
+#
+# Run B (2026-12-03): logcat cleared; force-stop; launch (monkey LAUNCHER); KEYCODE_HOME; launch again; KEYCODE_BACK.
+# `adb shell pidof com.riatstars.hellotowerwar` after Back: not running (quit_on_go_back default true).
+12-03 23:59:46.589  7385  7419 I godot   : HELLO_TOWER_WAR Hello Tower War | Android | renderer: gl_compatibility / opengl3 | visible: (720.0, 1600.0) | debug: true
+12-03 23:59:49.884  7385  7419 I godot   : HELLO_TOWER_WAR notification 2017
+12-03 23:59:49.888  7385  7419 I godot   : HELLO_TOWER_WAR notification 2015
+12-03 23:59:53.330  7385  7419 I godot   : HELLO_TOWER_WAR notification 2016
+12-03 23:59:53.438  7385  7419 I godot   : HELLO_TOWER_WAR notification 2014
+12-03 23:59:57.666  7385  7419 I godot   : HELLO_TOWER_WAR notification 1007

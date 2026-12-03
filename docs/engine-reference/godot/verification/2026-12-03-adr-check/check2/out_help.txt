@@ -1,0 +1,15 @@
+9:  [1;92mR[0m  Available in editor builds, debug export templates and release export templates.
+10:  [1;94mD[0m  Available in editor builds and debug export templates only.
+11:  [1;93mX[0m  Only available in editor builds, and export templates compiled with `disable_path_overrides=false`.
+29:  [92m--quit                            [1;92mR[0m  Quit after the first iteration.
+30:  [92m--quit-after [95m<int>[0m                [1;92mR[0m  Quit after the given number of iterations. Set to 0 to disable.
+32:  [92m--path [95m<directory>[0m                [1;93mX[0m  Path to a project (<directory> must contain a "project.godot" file).
+47:  [92m--headless                        [1;92mR[0m  Enable headless mode (--display-driver headless --audio-driver Dummy). Useful for servers and with --script.
+53:  [92m                                   [0m  [90m--quit-after can be used to specify the number of frames to write.
+103:  [92m--import                          [1;91mE[0m  Starts the editor, waits for any resources to be imported, and then quits.
+104:  [92m--export-release [95m<preset>[0m [95m<path>[0m  [1;91mE[0m  Export the project in release mode using the given preset and output path. The preset name should match one defined in "export_presets.cfg".
+107:  [92m--export-debug [95m<preset>[0m [95m<path>[0m    [1;91mE[0m  Export the project in debug mode using the given preset and output path. See --export-release description for other considerations.
+108:  [92m--export-pack [95m<preset>[0m [95m<path>[0m     [1;91mE[0m  Export the project data only using the given preset and output path. The <path> extension determines whether it will be in PCK or ZIP format.
+109:  [92m--export-patch [95m<preset>[0m [95m<path>[0m    [1;91mE[0m  Export pack with changed files only. See --export-pack description for other considerations.
+110:  [92m--patches [95m<paths>[0m                 [1;91mE[0m  List of patches to use with --export-patch. The list is comma-separated.
+111:  [92m--install-android-build-template  [1;91mE[0m  Install the Android build template. Used in conjunction with --export-release or --export-debug.
