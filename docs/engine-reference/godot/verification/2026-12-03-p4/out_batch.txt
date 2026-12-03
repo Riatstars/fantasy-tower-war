@@ -1,0 +1,188 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+--U5
+Node.NOTIFICATION_APPLICATION_PAUSED = 2015
+Node.NOTIFICATION_APPLICATION_RESUMED = 2014
+Node.NOTIFICATION_APPLICATION_FOCUS_OUT = 2017
+Node.NOTIFICATION_APPLICATION_FOCUS_IN = 2016
+Node.NOTIFICATION_WM_GO_BACK_REQUEST = 1007
+Node.NOTIFICATION_WM_CLOSE_REQUEST = 1006
+Node.NOTIFICATION_WM_WINDOW_FOCUS_IN = 1004
+Node.NOTIFICATION_WM_WINDOW_FOCUS_OUT = 1005
+Node.NOTIFICATION_OS_MEMORY_WARNING = 2009
+application/config/quit_on_go_back = true
+application/config/auto_accept_quit = true
+SceneTree.set_quit_on_go_back(enabled: bool) -> void
+SceneTree.quit_on_go_back : bool (class= hint=0 hint_string=)
+SceneTree.auto_accept_quit : bool (class= hint=0 hint_string=)
+--U6
+InputEventScreenTouch.index : int (class= hint=0 hint_string=)
+InputEventScreenTouch.position : Vector2 (class= hint=0 hint_string=suffix:px)
+InputEventScreenTouch.pressed : bool (class= hint=0 hint_string=)
+InputEventScreenTouch.canceled : bool (class= hint=0 hint_string=)
+InputEventScreenTouch.double_tap : bool (class= hint=0 hint_string=)
+InputEventScreenDrag.index : int (class= hint=0 hint_string=)
+InputEventScreenDrag.position : Vector2 (class= hint=0 hint_string=suffix:px)
+InputEventScreenDrag.relative : Vector2 (class= hint=0 hint_string=suffix:px)
+InputEventScreenDrag.screen_relative : Vector2 (class= hint=0 hint_string=suffix:px)
+InputEventScreenDrag.velocity : Vector2 (class= hint=0 hint_string=suffix:px/s)
+InputEventScreenDrag.screen_velocity : Vector2 (class= hint=0 hint_string=suffix:px/s)
+InputEventScreenDrag.pressure : float (class= hint=0 hint_string=)
+InputEventScreenDrag.tilt : Vector2 (class= hint=0 hint_string=)
+InputEventScreenDrag.pen_inverted : bool (class= hint=0 hint_string=)
+MISSING prop InputEvent.canceled
+InputEvent.is_canceled() -> bool
+input_devices/pointing/emulate_mouse_from_touch = true
+input_devices/pointing/emulate_touch_from_mouse = false
+Input.set_use_accumulated_input(enable: bool) -> void
+Input.use_accumulated_input : bool (class= hint=0 hint_string=)
+  Input.use_accumulated_input runtime = true
+Input.flush_buffered_events() -> void
+input_devices/buffering/agile_event_flushing = false
+input_devices/pointing/android/enable_long_press_as_right_click = false
+input_devices/pointing/android/enable_pan_and_scale_gestures = false
+input_devices/pointing/android/override_volume_buttons = false
+--U7
+MultiMeshInstance2D.multimesh : Object (class=MultiMesh hint=17 hint_string=MultiMesh)
+MultiMeshInstance2D.texture : Object (class=Texture2D hint=17 hint_string=Texture2D)
+MultiMesh.use_colors : bool (class= hint=0 hint_string=)
+MultiMesh.use_custom_data : bool (class= hint=0 hint_string=)
+MultiMesh.transform_format : int (class= hint=2 hint_string=2D,3D)
+MultiMesh.instance_count : int (class= hint=1 hint_string=0,16384,1,or_greater)
+MultiMesh.visible_instance_count : int (class= hint=1 hint_string=-1,16384,1,or_greater)
+MultiMesh.buffer : PackedFloat32Array (class= hint=0 hint_string=)
+MultiMesh.mesh : Object (class=Mesh hint=17 hint_string=Mesh)
+MultiMesh.physics_interpolation_quality : int (class= hint=2 hint_string=Fast,High)
+MultiMesh.custom_aabb : AABB (class= hint=0 hint_string=suffix:m)
+enum MultiMesh.TransformFormat: TRANSFORM_2D=0, TRANSFORM_3D=1
+MultiMesh.set_instance_transform_2d(instance: int, transform: Transform2D) -> void
+MultiMesh.set_instance_color(instance: int, color: Color) -> void
+MultiMesh.set_instance_custom_data(instance: int, custom_data: Color) -> void
+MultiMesh.set_buffer(buffer: PackedFloat32Array) -> void
+MultiMesh.get_buffer() -> PackedFloat32Array
+MultiMesh.set_buffer_interpolated(buffer_curr: PackedFloat32Array, buffer_prev: PackedFloat32Array) -> void
+MultiMesh.reset_instance_physics_interpolation(instance: int) -> void
+RenderingServer.multimesh_set_buffer(multimesh: RID, buffer: PackedFloat32Array) -> void
+RenderingServer.multimesh_allocate_data(multimesh: RID, instances: int, transform_format: RenderingServer.MultimeshTransformFormat, color_format: bool = false, custom_data_format: bool = false, use_indirect: bool = false) -> void
+  2D+color+custom buffer size for 2 instances = 0 floats; instance0 = []
+  visible_instance_count default -1 ok: -1
+--U9
+CanvasItem.draw_texture_rect_region(texture: Texture2D, rect: Rect2, src_rect: Rect2, modulate: Color = Color(1, 1, 1, 1), transpose: bool = false, clip_uv: bool = true) -> void
+CanvasItem.draw_polyline(points: PackedVector2Array, color: Color, width: float = -1.0, antialiased: bool = false) -> void
+CanvasItem.draw_polyline_colors(points: PackedVector2Array, colors: PackedColorArray, width: float = -1.0, antialiased: bool = false) -> void
+CanvasItem.draw_line(from: Vector2, to: Vector2, color: Color, width: float = -1.0, antialiased: bool = false) -> void
+CanvasItem.draw_dashed_line(from: Vector2, to: Vector2, color: Color, width: float = -1.0, dash: float = 2.0, aligned: bool = true, antialiased: bool = false) -> void
+CanvasItem.draw_circle(position: Vector2, radius: float, color: Color, filled: bool = true, width: float = -1.0, antialiased: bool = false) -> void
+CanvasItem.draw_arc(center: Vector2, radius: float, start_angle: float, end_angle: float, point_count: int, color: Color, width: float = -1.0, antialiased: bool = false) -> void
+CanvasItem.draw_rect(rect: Rect2, color: Color, filled: bool = true, width: float = -1.0, antialiased: bool = false) -> void
+CanvasItem.draw_multiline(points: PackedVector2Array, color: Color, width: float = -1.0, antialiased: bool = false) -> void
+CanvasItem.draw_texture_rect(texture: Texture2D, rect: Rect2, tile: bool, modulate: Color = Color(1, 1, 1, 1), transpose: bool = false) -> void
+CanvasItem.draw_set_transform(position: Vector2, rotation: float = 0.0, scale: Vector2 = Vector2(1, 1)) -> void
+CanvasItem.draw_primitive(points: PackedVector2Array, colors: PackedColorArray, uvs: PackedVector2Array, texture: Texture2D = null) -> void
+CanvasItem.draw_colored_polygon(points: PackedVector2Array, color: Color, uvs: PackedVector2Array = PackedVector2Array(), texture: Texture2D = null) -> void
+CanvasItem.draw_multimesh(multimesh: MultiMesh, texture: Texture2D) -> void
+CanvasItem.draw_mesh(mesh: Mesh, texture: Texture2D, transform: Transform2D = Transform2D(1, 0, 0, 1, 0, 0), modulate: Color = Color(1, 1, 1, 1)) -> void
+--U10
+DisplayServer.get_display_safe_area() -> Rect2i
+DisplayServer.get_display_cutouts() -> Array
+DisplayServer.screen_get_size(screen: int = -1) -> Vector2i
+DisplayServer.window_get_size(window_id: int = 0) -> Vector2i
+DisplayServer.screen_get_usable_rect(screen: int = -1) -> Rect2i
+DisplayServer.screen_get_scale(screen: int = -1) -> float
+Window.get_final_transform() -> Transform2D
+Viewport.get_final_transform() -> Transform2D
+Viewport.get_screen_transform() -> Transform2D
+--U11
+display/window/handheld/orientation = 0
+display/window/size/viewport_width = 1152
+display/window/size/viewport_height = 648
+display/window/size/window_width_override = 0
+display/window/size/window_height_override = 0
+display/window/stretch/mode = "disabled"
+display/window/stretch/aspect = "keep"
+display/window/stretch/scale = 1.0
+display/window/stretch/scale_mode = "fractional"
+display/window/size/resizable = true
+enum DisplayServer.ScreenOrientation: SCREEN_LANDSCAPE=0, SCREEN_PORTRAIT=1, SCREEN_REVERSE_LANDSCAPE=2, SCREEN_REVERSE_PORTRAIT=3, SCREEN_SENSOR_LANDSCAPE=4, SCREEN_SENSOR_PORTRAIT=5, SCREEN_SENSOR=6
+DisplayServer.screen_set_orientation(orientation: DisplayServer.ScreenOrientation, screen: int = -1) -> void
+  hint display/window/stretch/mode -> disabled,canvas_items,viewport
+  hint display/window/stretch/aspect -> ignore,keep,keep_width,keep_height,expand
+  hint display/window/stretch/scale_mode -> fractional,integer
+  hint display/window/handheld/orientation -> Landscape,Portrait,Reverse Landscape,Reverse Portrait,Sensor Landscape,Sensor Portrait,Sensor
+--U12
+ResourceLoader.load(path: String, type_hint: String = "", cache_mode: ResourceLoader.CacheMode = 1) -> Resource
+enum ResourceLoader.CacheMode: CACHE_MODE_IGNORE=0, CACHE_MODE_REUSE=1, CACHE_MODE_REPLACE=2, CACHE_MODE_IGNORE_DEEP=3, CACHE_MODE_REPLACE_DEEP=4
+ResourceLoader.load_threaded_request(path: String, type_hint: String = "", use_sub_threads: bool = false, cache_mode: ResourceLoader.CacheMode = 1) -> Error
+ResourceLoader.exists(path: String, type_hint: String = "") -> bool
+ResourceLoader.has_cached(path: String) -> bool
+--U13
+OS.is_debug_build() -> bool
+OS.has_feature(tag_name: String) -> bool
+--U14
+Object.tr(message: StringName, context: StringName = &"") -> String
+Object.tr_n(message: StringName, plural_message: StringName, n: int, context: StringName = &"") -> String
+Node.atr(message: String, context: StringName = "") -> String
+Node.atr_n(message: String, plural_message: StringName, n: int, context: StringName = "") -> String
+Node.auto_translate_mode : int (class= hint=2 hint_string=Inherit,Always,Disabled)
+TranslationServer.set_locale(locale: String) -> void
+TranslationServer.get_locale() -> String
+TranslationServer.get_loaded_locales() -> PackedStringArray
+TranslationServer.add_translation(translation: Translation) -> void
+TranslationServer.remove_translation(translation: Translation) -> void
+TranslationServer.translate(message: StringName, context: StringName = &"") -> StringName
+TranslationServer.translate_plural(message: StringName, plural_message: StringName, n: int, context: StringName = &"") -> StringName
+TranslationServer.get_tool_locale() -> String
+TranslationServer.standardize_locale(locale: String, add_defaults: bool = false) -> String
+TranslationServer.get_translation_object(locale: String) -> Translation
+TranslationServer.reload_pseudolocalization() -> void
+MISSING TranslationServer.get_main_domain
+TranslationServer.get_or_add_domain(domain: StringName) -> TranslationDomain
+TranslationServer.find_translations(locale: String, exact: bool) -> Array
+TranslationServer.has_translation(translation: Translation) -> bool
+internationalization/locale/translations = PackedStringArray()
+internationalization/locale/fallback = "en"
+internationalization/locale/test = ""
+Translation.get_message(src_message: StringName, context: StringName = &"") -> StringName
+Translation.get_plural_message(src_message: StringName, src_plural_message: StringName, n: int, context: StringName = &"") -> StringName
+Translation.add_message(src_message: StringName, xlated_message: StringName, context: StringName = &"") -> void
+Translation.add_plural_message(src_message: StringName, xlated_messages: PackedStringArray, context: StringName = &"") -> void
+Translation.get_message_count() -> int
+Translation.locale : String (class= hint=32 hint_string=)
+Translation.plural_rules_override : String (class= hint=0 hint_string=)
+  classes: OptimizedTranslation=true TranslationDomain=true ResourceImporterCSVTranslation=true
+--U15
+Time.get_ticks_usec() -> int
+Time.get_ticks_msec() -> int
+Performance.get_monitor(monitor: Performance.Monitor) -> float
+Engine.get_frames_per_second() -> float
+RenderingServer.get_rendering_info(info: RenderingServer.RenderingInfo) -> int
+enum RenderingServer.RenderingInfo: RENDERING_INFO_TOTAL_OBJECTS_IN_FRAME=0, RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME=1, RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME=2, RENDERING_INFO_TEXTURE_MEM_USED=3, RENDERING_INFO_BUFFER_MEM_USED=4, RENDERING_INFO_VIDEO_MEM_USED=5, RENDERING_INFO_PIPELINE_COMPILATIONS_CANVAS=6, RENDERING_INFO_PIPELINE_COMPILATIONS_MESH=7, RENDERING_INFO_PIPELINE_COMPILATIONS_SURFACE=8, RENDERING_INFO_PIPELINE_COMPILATIONS_DRAW=9, RENDERING_INFO_PIPELINE_COMPILATIONS_SPECIALIZATION=10
+enum Performance.Monitor: TIME_FPS=0, TIME_PROCESS=1, TIME_PHYSICS_PROCESS=2, TIME_NAVIGATION_PROCESS=3, MEMORY_STATIC=4, MEMORY_STATIC_MAX=5, MEMORY_MESSAGE_BUFFER_MAX=6, OBJECT_COUNT=7, OBJECT_RESOURCE_COUNT=8, OBJECT_NODE_COUNT=9, OBJECT_ORPHAN_NODE_COUNT=10, RENDER_TOTAL_OBJECTS_IN_FRAME=11, RENDER_TOTAL_PRIMITIVES_IN_FRAME=12, RENDER_TOTAL_DRAW_CALLS_IN_FRAME=13, RENDER_VIDEO_MEM_USED=14, RENDER_TEXTURE_MEM_USED=15, RENDER_BUFFER_MEM_USED=16, PHYSICS_2D_ACTIVE_OBJECTS=17, PHYSICS_2D_COLLISION_PAIRS=18, PHYSICS_2D_ISLAND_COUNT=19, PHYSICS_3D_ACTIVE_OBJECTS=20, PHYSICS_3D_COLLISION_PAIRS=21, PHYSICS_3D_ISLAND_COUNT=22, AUDIO_OUTPUT_LATENCY=23, NAVIGATION_ACTIVE_MAPS=24, NAVIGATION_REGION_COUNT=25, NAVIGATION_AGENT_COUNT=26, NAVIGATION_LINK_COUNT=27, NAVIGATION_POLYGON_COUNT=28, NAVIGATION_EDGE_COUNT=29, NAVIGATION_EDGE_MERGE_COUNT=30, NAVIGATION_EDGE_CONNECTION_COUNT=31, NAVIGATION_EDGE_FREE_COUNT=32, NAVIGATION_OBSTACLE_COUNT=33, PIPELINE_COMPILATIONS_CANVAS=34, PIPELINE_COMPILATIONS_MESH=35, PIPELINE_COMPILATIONS_SURFACE=36, PIPELINE_COMPILATIONS_DRAW=37, PIPELINE_COMPILATIONS_SPECIALIZATION=38, NAVIGATION_2D_ACTIVE_MAPS=39, NAVIGATION_2D_REGION_COUNT=40, NAVIGATION_2D_AGENT_COUNT=41, NAVIGATION_2D_LINK_COUNT=42, NAVIGATION_2D_POLYGON_COUNT=43, NAVIGATION_2D_EDGE_COUNT=44, NAVIGATION_2D_EDGE_MERGE_COUNT=45, NAVIGATION_2D_EDGE_CONNECTION_COUNT=46, NAVIGATION_2D_EDGE_FREE_COUNT=47, NAVIGATION_2D_OBSTACLE_COUNT=48, NAVIGATION_3D_ACTIVE_MAPS=49, NAVIGATION_3D_REGION_COUNT=50, NAVIGATION_3D_AGENT_COUNT=51, NAVIGATION_3D_LINK_COUNT=52, NAVIGATION_3D_POLYGON_COUNT=53, NAVIGATION_3D_EDGE_COUNT=54, NAVIGATION_3D_EDGE_MERGE_COUNT=55, NAVIGATION_3D_EDGE_CONNECTION_COUNT=56, NAVIGATION_3D_EDGE_FREE_COUNT=57, NAVIGATION_3D_OBSTACLE_COUNT=58, MONITOR_MAX=59
+--U16
+Engine.max_fps : int (class= hint=0 hint_string=)
+Engine.max_physics_steps_per_frame : int (class= hint=0 hint_string=)
+Engine.physics_ticks_per_second : int (class= hint=0 hint_string=)
+Engine.physics_jitter_fix : float (class= hint=0 hint_string=)
+  Engine.max_fps runtime=0
+application/run/max_fps = 0
+physics/common/max_physics_steps_per_frame = 8
+physics/common/physics_ticks_per_second = 60
+physics/common/physics_jitter_fix = 0.5
+physics/common/physics_interpolation = false
+display/window/vsync/vsync_mode = 1
+application/run/low_processor_mode = false
+--U17
+  Control prop focus_mode type=int hint=None,Click,All,Accessibility
+  Control prop focus_behavior_recursive type=int hint=Inherited,Disabled,Enabled
+  Control prop mouse_filter type=int hint=Stop,Pass (Propagate Up),Ignore
+  Control prop mouse_behavior_recursive type=int hint=Inherited,Disabled,Enabled
+  Control prop mouse_force_pass_scroll_events type=bool hint=
+  Control prop mouse_default_cursor_shape type=int hint=Arrow,I-Beam,Pointing Hand,Cross,Wait,Busy,Drag,Can Drop,Forbidden,Vertical Resize,Horizontal Resize,Secondary Diagonal Resize,Main Diagonal Resize,Move,Vertical Split,Horizontal Split,Help
+enum Control.FocusMode: FOCUS_NONE=0, FOCUS_CLICK=1, FOCUS_ALL=2, FOCUS_ACCESSIBILITY=3
+enum Control.FocusBehaviorRecursive: FOCUS_BEHAVIOR_INHERITED=0, FOCUS_BEHAVIOR_DISABLED=1, FOCUS_BEHAVIOR_ENABLED=2
+enum Control.MouseBehaviorRecursive: MOUSE_BEHAVIOR_INHERITED=0, MOUSE_BEHAVIOR_DISABLED=1, MOUSE_BEHAVIOR_ENABLED=2
+enum Control.MouseFilter: MOUSE_FILTER_STOP=0, MOUSE_FILTER_PASS=1, MOUSE_FILTER_IGNORE=2
+Control.get_mouse_filter_with_override() -> Control.MouseFilter
+Control.get_focus_mode_with_override() -> Control.FocusMode
+Control.set_mouse_behavior_recursive(mouse_behavior_recursive: Control.MouseBehaviorRecursive) -> void
+Control.set_focus_behavior_recursive(focus_behavior_recursive: Control.FocusBehaviorRecursive) -> void

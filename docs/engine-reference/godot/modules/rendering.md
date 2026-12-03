@@ -71,6 +71,11 @@ Windows default driver: Vulkan; D3D12 only when `rendering/rendering_device/driv
 is set to `d3d12` (Godot source, main/main.cpp at 4.6, 4.7 and 4.7.2)
 ```
 
+### Compatibility 2D (verified, drivers/gles3 at 4.7.2)
+- Consecutive rect/ninepatch/primitive commands batch into one instanced draw while texture, material, clip, blend, filter, repeat and lighting match; every polygon command is its own draw call
+- MultiMesh color and custom data are stored as half floats (FP16); 2D+color+custom `buffer` = 16 floats per instance
+- `RENDER_TOTAL_DRAW_CALLS_IN_FRAME` is populated for canvas rendering
+
 ## Common Mistakes
 - Assuming D3D12 is the default driver on Windows (it is Vulkan through 4.7.2; D3D12 is opt-in)
 - Adding `Compositor` to the scene tree as a node (it is a `Resource`; assign it to the `compositor` property;

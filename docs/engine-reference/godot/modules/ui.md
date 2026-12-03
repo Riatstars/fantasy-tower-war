@@ -69,10 +69,11 @@ func _ready() -> void:
 
 ### Recursive Disable (4.5 — NEW)
 ```gdscript
-# Disable all mouse/focus interactions for a hierarchy
-# Useful for disabling entire menu sections
-%SettingsPanel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-# In 4.5+, this can propagate recursively to children
+# Disable mouse/focus for a whole hierarchy (verified on 4.7.2)
+%SettingsPanel.mouse_behavior_recursive = Control.MOUSE_BEHAVIOR_DISABLED
+%SettingsPanel.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_DISABLED
+# Values: *_INHERITED = 0, *_DISABLED = 1, *_ENABLED = 2
+# Effective result: get_mouse_filter_with_override(), get_focus_mode_with_override()
 ```
 
 ### Localization-Ready UI (best practice)

@@ -1,0 +1,8 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+U4 max+1 = -9223372036854775808
+U4 min = -9223372036854775808 min-1 = 9223372036854775807
+U4 max*2 = -2
+U4 is_debug_build=true
+U13 has debug=true release=false editor=true template=false editor_runtime=true editor_hint=false
+U4 typeof int=2 min/-1 test:

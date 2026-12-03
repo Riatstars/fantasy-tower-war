@@ -1,0 +1,26 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+static FileAccess.open(path: String, flags: FileAccess.ModeFlags) -> FileAccess
+static FileAccess.get_open_error() -> Error
+FileAccess.close() -> void
+FileAccess.store_string(string: String) -> bool
+FileAccess.store_buffer(buffer: PackedByteArray) -> bool
+FileAccess.store_line(line: String) -> bool
+FileAccess.get_as_text() -> String
+FileAccess.flush() -> void
+static FileAccess.file_exists(path: String) -> bool
+FileAccess.get_error() -> Error
+static DirAccess.rename_absolute(from: String, to: String) -> Error
+static DirAccess.remove_absolute(path: String) -> Error
+DirAccess.rename(from: String, to: String) -> Error
+DirAccess.remove(path: String) -> Error
+DirAccess.file_exists(path: String) -> bool
+static DirAccess.dir_exists_absolute(path: String) -> bool
+static DirAccess.make_dir_recursive_absolute(path: String) -> Error
+static DirAccess.copy_absolute(from: String, to: String, chmod_flags: int = -1) -> Error
+user:// globalized = C:/Users/APC/AppData/Roaming/Godot/app_userdata/probe/
+OS.get_user_data_dir = C:/Users/APC/AppData/Roaming/Godot/app_userdata/probe
+store_string returned true type bool
+rename over existing (Windows) err=0 OK b now=AAA a exists=false
+remove missing err=1 Failed
+open missing -> <Object#null> get_open_error=7 File not found

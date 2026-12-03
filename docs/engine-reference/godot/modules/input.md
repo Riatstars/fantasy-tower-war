@@ -74,6 +74,12 @@ func _input(event: InputEvent) -> void:
             confirm_selection()
 ```
 
+### Touch (verified on 4.7.2 source)
+- `InputEventScreenTouch`: `index`, `position`, `pressed`, `canceled`, `double_tap`
+- Android ACTION_CANCEL → ScreenTouch `pressed=false, canceled=true`; iOS touchesCancelled → `pressed=false, canceled=false, position=(-1,-1)`
+- `input_devices/pointing/emulate_mouse_from_touch` default true; `emulate_touch_from_mouse` default false
+- `Input.use_accumulated_input` default true merges consecutive same-index ScreenDrag events
+
 ## Common Mistakes
 - Not testing both mouse and keyboard focus paths (dual-focus in 4.6)
 - Assuming `grab_focus()` affects mouse focus (it only affects keyboard/gamepad in 4.6)

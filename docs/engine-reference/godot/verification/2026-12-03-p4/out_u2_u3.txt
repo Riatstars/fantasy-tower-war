@@ -1,0 +1,111 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+--U2
+static JSON.parse_string(json_string: String) -> Nil
+JSON.parse(json_text: String, keep_text: bool = false) -> Error
+static JSON.stringify(data: Variant, indent: String = "", sort_keys: bool = true, full_precision: bool = false) -> String
+JSON.get_error_line() -> int
+JSON.get_error_message() -> String
+JSON.get_data() -> Nil
+JSON.get_parsed_text() -> String
+  a -> 3.0 type=float
+  b -> 3.0 type=float
+  c -> 0.0 type=float
+  d -> 9.007199e+15 type=float
+  e -> 1000.0 type=float
+  f -> [1.0, 2.0] type=Array
+  g -> 1.2345678901234567e+19 type=float
+  stringify ints-as-float: {"big":9007199254740993,"neg":-2.5,"w":100000000000000000000.0,"x":3.0,"y":3,"z":0.1}
+  stringify sort_keys=true default: {"a":2,"b":1}
+  stringify indent: [
+	1.0,
+	2.5
+]
+  stringify full_precision 0.1: 0.1
+  roundtrip 0.1+0.2: 0.3 full=0.30000000000000004
+  bad parse err=43 Parse error line=1 msg=Expected value, got ''}''
+ERROR: Parse JSON failed. Error at line 0: Expected key
+   at: parse_string (core/io/json.cpp:629)
+   GDScript backtrace (most recent call first):
+       [0] _init (res://probe_u2_u3.gd:17)
+  parse_string bad -> <null>
+--U3
+RandomNumberGenerator.seed : int (class= hint=0 hint_string=)
+RandomNumberGenerator.state : int (class= hint=0 hint_string=)
+RandomNumberGenerator.randf() -> float
+RandomNumberGenerator.randi() -> int
+RandomNumberGenerator.randi_range(from: int, to: int) -> int
+RandomNumberGenerator.randf_range(from: float, to: float) -> float
+RandomNumberGenerator.randfn(mean: float = 0.0, deviation: float = 1.0) -> float
+RandomNumberGenerator.randomize() -> void
+RandomNumberGenerator.rand_weighted(weights: PackedFloat32Array) -> int
+  state after seed=12345: -7751912382566491497
+ERROR: String formatting error: unsupported format character.
+   at: validated_evaluate (core/variant/variant_op.h:829)
+   GDScript backtrace (most recent call first):
+       [0] _init (res://probe_u2_u3.gd:24)
+ERROR: String formatting error: unsupported format character.
+   at: validated_evaluate (core/variant/variant_op.h:829)
+   GDScript backtrace (most recent call first):
+       [0] _init (res://probe_u2_u3.gd:24)
+ERROR: String formatting error: unsupported format character.
+   at: validated_evaluate (core/variant/variant_op.h:829)
+   GDScript backtrace (most recent call first):
+       [0] _init (res://probe_u2_u3.gd:24)
+ERROR: String formatting error: unsupported format character.
+   at: validated_evaluate (core/variant/variant_op.h:829)
+   GDScript backtrace (most recent call first):
+       [0] _init (res://probe_u2_u3.gd:24)
+ERROR: String formatting error: unsupported format character.
+   at: validated_evaluate (core/variant/variant_op.h:829)
+   GDScript backtrace (most recent call first):
+       [0] _init (res://probe_u2_u3.gd:24)
+ERROR: String formatting error: unsupported format character.
+   at: validated_evaluate (core/variant/variant_op.h:829)
+   GDScript backtrace (most recent call first):
+       [0] _init (res://probe_u2_u3.gd:24)
+ERROR: String formatting error: unsupported format character.
+   at: validated_evaluate (core/variant/variant_op.h:829)
+   GDScript backtrace (most recent call first):
+       [0] _init (res://probe_u2_u3.gd:24)
+ERROR: String formatting error: unsupported format character.
+   at: validated_evaluate (core/variant/variant_op.h:829)
+   GDScript backtrace (most recent call first):
+       [0] _init (res://probe_u2_u3.gd:24)
+ERROR: String formatting error: unsupported format character.
+   at: validated_evaluate (core/variant/variant_op.h:829)
+   GDScript backtrace (most recent call first):
+       [0] _init (res://probe_u2_u3.gd:24)
+ERROR: String formatting error: unsupported format character.
+   at: validated_evaluate (core/variant/variant_op.h:829)
+   GDScript backtrace (most recent call first):
+       [0] _init (res://probe_u2_u3.gd:24)
+ERROR: String formatting error: unsupported format character.
+   at: validated_evaluate (core/variant/variant_op.h:829)
+   GDScript backtrace (most recent call first):
+       [0] _init (res://probe_u2_u3.gd:24)
+ERROR: String formatting error: unsupported format character.
+   at: validated_evaluate (core/variant/variant_op.h:829)
+   GDScript backtrace (most recent call first):
+       [0] _init (res://probe_u2_u3.gd:24)
+ERROR: String formatting error: unsupported format character.
+   at: validated_evaluate (core/variant/variant_op.h:829)
+   GDScript backtrace (most recent call first):
+       [0] _init (res://probe_u2_u3.gd:24)
+ERROR: String formatting error: unsupported format character.
+   at: validated_evaluate (core/variant/variant_op.h:829)
+   GDScript backtrace (most recent call first):
+       [0] _init (res://probe_u2_u3.gd:24)
+ERROR: String formatting error: unsupported format character.
+   at: validated_evaluate (core/variant/variant_op.h:829)
+   GDScript backtrace (most recent call first):
+       [0] _init (res://probe_u2_u3.gd:24)
+ERROR: String formatting error: unsupported format character.
+   at: validated_evaluate (core/variant/variant_op.h:829)
+   GDScript backtrace (most recent call first):
+       [0] _init (res://probe_u2_u3.gd:24)
+  randf x16: %.17g, %.17g, %.17g, %.17g, %.17g, %.17g, %.17g, %.17g, %.17g, %.17g, %.17g, %.17g, %.17g, %.17g, %.17g, %.17g
+  randi x16: 1321476956, 17539747, 3348728241, 2863338820, 85463406, 1024873269, 4179236141, 1040420088, 2363282938, 1603148953, 2491055202, 4196633446, 3921778136, 2742593386, 2909386517, 1022020124
+  randi_range(0,99) x8: 56, 47, 41, 20, 6, 69, 41, 88
+  state save/restore equal: true 0.66667300462723
+  default new RNG seed/state: true

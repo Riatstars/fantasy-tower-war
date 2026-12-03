@@ -714,16 +714,35 @@ Open items below remain open after the 2026-12-02 decisions: the ADRs still to w
 ADRs, critical ★ 0001–0007), the Technical Setup gate prerequisites, and the unverified engine
 claims.
 
+### Minimum phone (reference class, decided 2026-12-03)
+
+No physical device is named yet. Every "on the minimum phone" acceptance criterion, the P2 spike
+and ADR-0009's numbers are measured on a device that meets this class and is no faster than it.
+
+| Item | Reference class |
+|---|---|
+| OS | Android 10 (API 29) or newer |
+| SoC | MediaTek Helio G85 class: 2× Cortex-A75 @ 2.0 GHz + 6× Cortex-A55, Mali-G52 MC2 GPU |
+| Graphics | OpenGL ES 3.0+ (Compatibility renderer); Vulkan not required |
+| RAM | 3 GB total (app budget ≤ 512 MB, P1) |
+| Screen | 720 × 1,600 (HD+), ~6.5", 60 Hz |
+| Storage | eMMC 5.1 (the ≤ 50 ms save write is measured on this class) |
+| Example devices | Redmi 9 / Redmi Note 9 (Helio G85), or any 2020–21 phone with the same SoC and GPU |
+| iOS | Set when the iOS target is scheduled (Android first) |
+
+Until a device of this class is in hand, the device criteria and the spike stay open. Desktop
+numbers are not evidence.
+
 ### Technical Setup gate prerequisites
 
 | # | Item | Owner | Feeds |
 |---|---|---|---|
-| P1 | **Device performance budgets**: name the minimum phone (Android first, then iOS); confirm frame 16.6 ms, sim step ≤ 2 ms worst case (marching phases 3–5 ≤ 0.5 ms at 600 pawns, Rope Links ≤ 0.2 ms, Input ≤ 0.1 ms — all GDD "targets to confirm"), HUD draw budget, ≤ 300 draw calls, ≤ 512 MB, save write ≤ 50 ms | technical-director, performance-analyst, user (device) | ADR-0009 |
+| P1 | **Device performance budgets**: minimum phone = the reference class above (Android first; iOS later); confirm frame 16.6 ms, sim step ≤ 2 ms worst case (marching phases 3–5 ≤ 0.5 ms at 600 pawns, Rope Links ≤ 0.2 ms, Input ≤ 0.1 ms — all GDD "targets to confirm"), HUD draw budget, ≤ 300 draw calls, ≤ 512 MB, save write ≤ 50 ms | technical-director, performance-analyst, user (device) | ADR-0009 |
 | P2 | **600-pawn phone spike**: gv-05 layout, 30 ropes, GDScript struct-of-arrays sim + MultiMesh `PawnLayer` (then the `_draw()` fallback if needed); also measures the save write and runs the RNG fixed-output test on the device | performance-analyst, godot-gdscript-specialist, godot-specialist | ADR-0001, ADR-0006, ADR-0009 |
 | P3 | **First mobile export**: no `export_presets.cfg`, no 4.7.2 export templates installed, `commands.build` unset; an Android export must run before P2 can | devops-engineer | ADR-0011 |
-| P4 | **Engine checks** on the installed 4.7.2 for every claim U1–U17 below; confirmed facts added to `docs/engine-reference/godot/` (a Core/Platform page) | godot-specialist | ADR-0003, 0004, 0005, 0006, 0007 |
+| P4 | **Engine checks** on the installed 4.7.2 for every claim U1–U18 below; confirmed facts added to `docs/engine-reference/godot/` (a Core/Platform page). **Done 2026-12-03**: facts in `modules/core-platform.md`, evidence in `verification/2026-12-03-p4/`; device follow-ups (U3, U5, U6, U7, U10, U13) run in P2 | godot-specialist | ADR-0003, 0004, 0005, 0006, 0007 |
 
-### Unverified Godot 4.7 API claims (U1–U17)
+### Unverified Godot 4.7 API claims (U1–U18)
 
 Not covered by `docs/engine-reference/godot/` ("NOT SOURCEABLE" unless marked partly verified).
 An ADR that relies on one is not Accepted until it is checked.
@@ -747,6 +766,9 @@ An ADR that relies on one is not Accepted until it is checked.
 | U15 | `Time.get_ticks_usec()`; `Performance.get_monitor()` (partly verified: `Time` singleton preferred) | Profiling (ADR-0009) |
 | U16 | `Engine.max_fps`; `physics/common/max_physics_steps_per_frame` | Only if AD-1 is ever revisited; not used now |
 | U17 | Property name of the 4.5 recursive Control mouse/focus disable (partly verified: the feature is listed) | Overlay input blocking |
+| U18 | Frame order: input for a frame is delivered before that frame's `_process(delta)`, so phase −1 sees it on the same frame (AD-7) | MatchRunner, Input (ADR-0001, ADR-0007) |
+
+**Results (P4, 2026-12-03):** checked by probes on the installed 4.7.2 and the 4.7.2-stable source; report `docs/engine-reference/godot/verification/2026-12-03-p4/report.md`, facts in `docs/engine-reference/godot/modules/core-platform.md`. Verified: U3, U4, U9, U12, U15, U17, U18. Verified with changes: U1, U2, U5, U7, U8, U11, U16. Partly checked: U10 (Android needs a device), U13 (exports not checked), U14 (CSV import options not checked). **Contradicted: U6** — an iOS touch cancel arrives as `pressed=false, canceled=false` at (-1, -1); only Android sets `canceled=true` (ADR-0007 must treat both as an abort). Each ADR records the changes that apply to it.
 
 ### Other open questions
 
@@ -754,9 +776,9 @@ An ADR that relies on one is not Accepted until it is checked.
 |---|---|---|---|
 | 1 | Write the critical ADRs 0001–0007 from AD-1…AD-8 (all Proposed until the checks they rely on pass) | technical-director via `/architecture-decision` | Before the first story |
 | 2 | Can GDScript hold phases 3–5 within 0.5 ms at 600 pawns on the minimum phone (AC-M43), and the whole frame within 16.6 ms with the HUD drawing them? Spike: gv-05 layout, 600 pawns, 30 ropes, Android first | performance-analyst, godot-gdscript-specialist | Technical Setup, before ADR-0006 and ADR-0009 are Accepted |
-| 3 | Which phone is the "minimum phone" for every device AC? (P1) | producer, user | Before the spike |
+| 3 | ~~Which phone is the "minimum phone" for every device AC? (P1)~~ Resolved 2026-12-03: a reference class (§ Minimum phone); a physical device of that class is still needed for the spike and device ACs | producer, user | Device before the spike |
 | 4 | Mobile export pipeline (P3) | devops-engineer | Technical Setup (ADR-0011) |
-| 5 | Engine checks U1–U17 (P4) | godot-specialist | Before the ADR that relies on each is Accepted |
+| 5 | ~~Engine checks U1–U17 (P4)~~ Done 2026-12-03 (U1–U18, § Results above); device follow-ups in P2 | godot-specialist | — |
 | 6 | Payload and wording of the migration "progress updated" message (who computes X and Y: grant notes from the `wallet`/`stars` steps) | technical-director with economy-designer | ADR-0005/0010, before the first UAT-2 story |
 | 7 | Cross-review items still open in design: P2-W13 (farming mitigation), P2-W2 (1,226 px fixtures), P4-I1 and P4-I2 decided 2026-12-02 (one-write conquest; the migration message) — confirm in the GDDs | game-designer, economy-designer | Not blocking architecture |
 | 8 | `max_steps_per_frame` default (4) and what a dropped step means for the time-based star goal on a struggling phone (time counts steps, so a slowed match is not penalised) | technical-director | ADR-0001 |
